@@ -89,3 +89,8 @@ The Agensi exporter builds candidate packs, **not** published Agensi listings. P
 - If measuring benefit, link a qualified **EvalShot** benchmark; don't claim accuracy from structural CI or a model-free fixture.
 - State which local tests actually ran, which were unavailable and why; preserve pre-existing host compatibility.
 - Keep public changes generic and free of confidential or unrelated project breadcrumbs.
+
+
+## Documentation-only CI budget rule
+
+For a **strictly prose-only** change to `AGENTS.md` or another Markdown guide, verify the actual references and neighboring owner contracts locally. A commit marked `[skip ci]` may be used to avoid a hosted PR run **only** when no executable code, test, policy/schema data, packaging, source manifest or workflow behavior is changed and no required remote check is being represented as passing. Never use `[skip ci]` for runtime, security, data-eligibility or benchmark-behavior changes. A skipped run is **not** a test pass.
