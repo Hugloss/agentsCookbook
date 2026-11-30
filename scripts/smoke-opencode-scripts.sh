@@ -23,17 +23,25 @@ trap cleanup EXIT
 
 global_dir="$temp_root/global opencode"; pi_dir="$temp_root/pi agent"; skills_dir="$temp_root/shared skills"; target_dir="$temp_root/target repo"
 mkdir -p "$target_dir" "$global_dir/agents" "$global_dir/plugins" "$skills_dir" "$temp_root/bin"
+printf '#!/bin/sh\n[ "$1" = --version ] || exit 2\nprintf "1.19.5\\n"\n' >"$temp_root/bin/opencode"
+chmod +x "$temp_root/bin/opencode"
+
+install_with_opencode_v1() {
+  local selected_config="$1"; shift
+  PATH="$temp_root/bin:$PATH" OPENCODE_CONFIG_DIR="$selected_config" \
+    "$repo_root/scripts/link-opencode-local.sh" --global-dir "$selected_config" "$@"
+}
 
 ln -s "$repo_root/.opencode/agents/ping-pong-plan.md" "$global_dir/agents/ping-pong-plan.md"
 ln -s "$repo_root/.agents/skills/plan-gap-scout" "$skills_dir/plan-gap-scout"
 ln -s "$repo_root/adapters/opencode/review-artifact.js" "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN"
 mkdir -p "$pi_dir/extensions"
 ln -s "$repo_root/adapters/pi/review-artifact.js" "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
-"$repo_root/scripts/link-opencode-local.sh" --dry-run --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_with_opencode_v1 "$global_dir" --dry-run --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 [ -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] || fail dry_run_preserves_legacy_pi_extension
 [ -L "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" ] || fail dry_run_preserves_legacy_opencode_plugin
 pass link_dry_run
-"$repo_root/scripts/link-opencode-local.sh" --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 
 assert_link opencode_primary "$global_dir/agents/ping-pong-plan.md" "$repo_root/agents/ping-pong-plan.md"
 assert_link opencode_reviewer "$global_dir/agents/plan-coverage-reviewer.md" "$repo_root/agents/plan-coverage-reviewer.md"
@@ -51,7 +59,8 @@ assert_link pi_artifact_extension "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION"
 [ ! -e "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] && [ ! -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] || fail pi_legacy_extension_not_migrated
 pass pi_extension_directory_complete
 
-"$repo_root/scripts/preflight-opencode-ping-pong.sh" --quick --global-dir "$global_dir" --shared-skill-dir "$skills_dir" "$target_dir" >/dev/null
+PATH="$temp_root/bin:$PATH" OPENCODE_CONFIG_DIR="$global_dir" \
+  "$repo_root/scripts/preflight-opencode-ping-pong.sh" --quick --global-dir "$global_dir" --shared-skill-dir "$skills_dir" "$target_dir" >/dev/null
 pass opencode_quick_preflight
 
 # Regression: catch new numeric model-context requirements, not just the old
@@ -101,21 +110,21 @@ pass pi_preflight_verified_plugin
 ln -s "$repo_root/adapters/pi/review-artifact.js" "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
 if PATH="$temp_root/bin:$PATH" "$repo_root/scripts/preflight-pi-ping-pong.sh" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" "$target_dir" >/dev/null 2>&1; then fail pi_preflight_accepts_duplicate_legacy_extension; fi
 pass pi_preflight_rejects_duplicate_legacy_extension
-"$repo_root/scripts/link-opencode-local.sh" --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 
-"$repo_root/scripts/link-opencode-local.sh" --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" | grep 'status=already_correct' >/dev/null
+install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" | grep 'status=already_correct' >/dev/null
 pass link_idempotent
 
 printf 'unrelated extension\n' >"$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
-if "$repo_root/scripts/link-opencode-local.sh" --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null 2>&1; then fail pi_legacy_conflict_without_force; fi
-"$repo_root/scripts/link-opencode-local.sh" --force --global-dir "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+if install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null 2>&1; then fail pi_legacy_conflict_without_force; fi
+install_with_opencode_v1 "$global_dir" --force --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 find "$pi_dir/extensions" -name "$AC_PI_ARTIFACT_EXTENSION_LEGACY.agents-cookbook-backup-*" -print -quit | grep . >/dev/null || fail pi_legacy_force_backup
 pass pi_legacy_conflict_preserved
 
 force_dir="$temp_root/force"; mkdir -p "$force_dir/agents"; printf 'conflict\n' >"$force_dir/agents/ping-pong-plan.md"
-if "$repo_root/scripts/link-opencode-local.sh" --global-dir "$force_dir" --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null 2>&1; then fail conflict_without_force; fi
+if install_with_opencode_v1 "$force_dir" --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null 2>&1; then fail conflict_without_force; fi
 pass conflict_without_force
-"$repo_root/scripts/link-opencode-local.sh" --force --global-dir "$force_dir" --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null
+install_with_opencode_v1 "$force_dir" --force --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null
 find "$force_dir/agents" -name 'ping-pong-plan.md.agents-cookbook-backup-*' -print -quit | grep . >/dev/null
 pass force_backup
 

@@ -80,14 +80,13 @@ To choose a prompt for a particular task, use [Start here](#start-here) or the
 
 The Markdown prompts are platform-independent. The repository helper installer is currently **tested on Ubuntu/Linux and WSL**; native macOS and native Windows installer support is not claimed yet.
 
-**OpenCode 2 users** should use [prompt-only skills](docs/installation.md#prompt-only-use)
-and skip the default helper install. The helper writes an incompatible V1 plugin
-even when you only intend to use Pi. To set up Pi on the same machine, follow the
-[isolated Pi install](docs/installation.md#install-pi-alongside-opencode-2).
-For an existing server plugin load error, see the [plugin-only cleanup](docs/opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
+The helper links canonical prompts and the Pi adapter. It adds the OpenCode
+artifact plugin only when the selected `opencode` is 1.x and the destination
+matches an OpenCode configuration directory. If you use OpenCode 2, select its
+CLI before installing. For an existing V1 plugin load error, see
+[how to reconcile the old entry](docs/opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
 
-For an OpenCode 1.x installation, clone the repository and inspect what the
-helper would change.
+Clone the repository and inspect what the helper would change.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
@@ -108,7 +107,8 @@ For another native skill-capable environment, copy or import the complete
 `skills/<name>/` folder, including its references and other resources. Loading
 `SKILL.md` directly also requires access to any resources that skill uses.
 
-The full OpenCode integration was checked on 1.19.5. The Pi adapter was checked
+Full OpenCode integration targets 1.x and was checked on 1.19.5. OpenCode 2 can
+use the standalone skills. The Pi adapter was checked
 with Pi 1.4.0 and `pi-open-agents` 0.1.26. Version 0.1.27 changes permission
 inheritance and is incompatible with this reviewer flow. See the [version and evidence boundaries](docs/installation.md#runtime-versions)
 before upgrading a host or extension.
@@ -124,7 +124,7 @@ chosen host after installing its prerequisites:
 
 | Chosen host | Preflight |
 | --- | --- |
-| OpenCode | `scripts/preflight-opencode-ping-pong.sh` |
+| OpenCode 1.x | `scripts/preflight-opencode-ping-pong.sh` |
 | Pi with its agent integration enabled | `scripts/preflight-pi-ping-pong.sh` |
 
 These flow checks are optional for direct skill use. See

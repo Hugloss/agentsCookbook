@@ -4,7 +4,8 @@ The repository source of truth is `agents/` and `skills/`.
 
 Pi uses the same canonical agent files through `pi-open-agents`. `scripts/link-opencode-local.sh` links agents into the configured Pi agent directory, skills into the shared skill directory, and this adapter directory into the Pi extensions directory. Pi discovers `index.js`; the adapter and its `reviewer-tool-boundary.js` helper remain together so relative imports resolve.
 
-If OpenCode 2 runs on the same machine, use the [isolated Pi install](../../docs/installation.md#install-pi-alongside-opencode-2).
+With the OpenCode 2 CLI selected, the helper installs Pi and skips the V1
+plugin. See [installing Pi alongside OpenCode 2](../../docs/installation.md#install-pi-alongside-opencode-2).
 
 Do not maintain Pi-specific behavioral copies unless a proven runtime incompatibility requires one. Runtime differences belong in adapters/install/preflight logic.
 

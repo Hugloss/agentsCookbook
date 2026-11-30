@@ -6,7 +6,7 @@ The repository source of truth is `agents/` and `skills/`. OpenCode runtime disc
 
 - links to canonical agents in the configured OpenCode agent directory;
 - links to canonical skills in the shared skill directory;
-- a small OpenCode 1.x plugin entry in the OpenCode plugin directory, which imports the canonical `review-artifact.js` implementation.
+- when OpenCode 1.x is selected and the destination matches an OpenCode config directory, a small plugin entry that imports the canonical `review-artifact.js` implementation.
 
 The real entrypoint resolves `@opencode-ai/plugin` from OpenCode's own configuration
 dependencies and passes its tool factory to the canonical implementation. A direct
@@ -34,10 +34,10 @@ permissions. Canonical standalone skills remain usable independently of this
 adapter. A V2 port must validate native tool-context identity, permissions, plugin
 registration, service environment ownership, and session-result evidence together.
 
-The installer can still write the incompatible V1 entry into an OpenCode 2
-configuration. Follow the [installation guidance](../../docs/installation.md#install)
-before running the helper. If the V1 entry is already causing a load error, use the
-[plugin-only mitigation](../../docs/opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
+The helper skips the plugin when OpenCode 2 is selected and keeps existing
+entries in place by default. Follow the [installation guidance](../../docs/installation.md#install)
+for CLI and destination selection. If a V2-only configuration contains the
+older entry, see [scoped reconciliation](../../docs/opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
 
 Canonical primaries include Pi's `subagent` permission because the prompts are
 shared across hosts. OpenCode V1 delegates through `task`; full preflight rejects
@@ -74,10 +74,13 @@ These execution-time identity checks are defense-in-depth. They remain effective
 
 Leave `AGENTS_COOKBOOK_RUN_DIR` unset for the normal standalone behavior where reviewers return their full skill-defined artifact directly.
 
-`preflight-opencode-ping-pong.sh --quick` verifies source and installation
-contracts, including the exact generated V1 entry, without invoking OpenCode.
-Full preflight also checks the selected OpenCode version and effective tool
-permissions. The canonical source gate checks the artifact role-binding contract.
+`preflight-opencode-ping-pong.sh --quick` probes the selected CLI version,
+verifies the source and installed links, and checks the exact entry for a
+matching V1 installation. It reports a skip if the entry is absent for an
+unsupported configuration, and fails if an entry remains and needs review.
+Full preflight also checks effective tool permissions on OpenCode 1.x and
+rejects unsupported combinations. The canonical source gate checks the
+artifact role-binding contract.
 
 `check-opencode-session.sh` requires structured native evidence and completed,
 nonempty reviewer results. Failed, pending, empty, malformed, foreign-session or

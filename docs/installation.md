@@ -51,10 +51,10 @@ boundaries inspected on 2026-10-30:
 | `pi-open-agents` 0.1.26 | Concrete integration baseline after the lifecycle and delegation fixes. Pin it explicitly for this flow; run preflight against the actual installation. |
 | `pi-open-agents` 0.1.27 | Native inherited tool ceiling and rule composition block this cookbook's deny-by-default reviewer flow. Preflight rejects it. Later versions require fresh compatibility evidence. |
 
-**Known OpenCode 2 installer gap:** the helper installs the OpenCode V1 plugin
-without checking the host version. OpenCode 2.4.3 was reported to reject the
-entry at server load time. Full preflight rejects V2 independently of the
-installer. See the [failure analysis and V2 migration plan](opencode-v2-plugin-migration.md).
+Older versions of the helper installed the V1 entry regardless of OpenCode
+version. OpenCode 2.4.3 was reported to reject that entry at server load time.
+The current helper skips the V1 plugin when OpenCode 2 is selected. Full
+preflight still rejects V2. See the [failure analysis and V2 migration plan](opencode-v2-plugin-migration.md).
 
 The installer links cookbook files; it does not install, downgrade, or update
 your runtimes or third-party packages. For a Pi installation selected by the
@@ -92,24 +92,26 @@ The installer does not silently overwrite unrelated files. Conflicts fail closed
 
 ## Install
 
-For OpenCode 2, use [prompt-only skills](#prompt-only-use) and skip the helper
-commands for any configuration directory read by an OpenCode 2 server. If you
-already see a server plugin load error, follow the
-[plugin-only cleanup](opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
-
-To install Pi on the same machine, follow the
-[isolated Pi install](#install-pi-alongside-opencode-2) below.
-
-For OpenCode 1.x, or for Pi when OpenCode 2 does not read the default
-OpenCode config directory, install with the default destinations.
+Select the `opencode` binary that will use the configuration directory. The
+helper adds the V1 artifact plugin only when that binary reports version 1.x
+and the destination matches OpenCode's default config directory or an absolute
+`OPENCODE_CONFIG_DIR`. It skips the plugin for V2, a missing or unrecognized
+version, or an unmatched destination. It links the prompts and Pi adapter in
+all of these cases and reports the plugin decision in dry-run output.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
 cd agentsCookbook
+scripts/link-opencode-local.sh --dry-run
 scripts/link-opencode-local.sh
 ```
 
-By default the installer links canonical sources into the host locations derived from your environment. Custom destinations are available through:
+Use OpenCode 2 for standalone skills. If OpenCode 2 reports a load error for
+an existing V1 entry, follow the
+[scoped reconciliation instructions](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+
+The default OpenCode destination is `$XDG_CONFIG_HOME/opencode` when set, or
+`~/.config/opencode`. Custom destinations are available through:
 
 ```text
 --global-dir DIR
@@ -119,20 +121,18 @@ By default the installer links canonical sources into the host locations derived
 
 Use `scripts/link-opencode-local.sh --help` for the exact interface.
 
+For a custom OpenCode configuration, pass its absolute path as both
+`OPENCODE_CONFIG_DIR` and `--global-dir`. Use the same environment when you
+launch OpenCode. A version probe identifies the local CLI. If a V2 server
+also reads that destination, select V2 for linking or use a separate config
+for V1 artifact integration.
+
 ### Install Pi alongside OpenCode 2
 
-From the cookbook checkout, pass `--global-dir` with a separate directory
-that no OpenCode 2 server reads. For example, if the directory below is
-unused by OpenCode 2:
-
-```bash
-scripts/link-opencode-local.sh --dry-run --global-dir "$HOME/.config/agents-cookbook-opencode-v1"
-scripts/link-opencode-local.sh --global-dir "$HOME/.config/agents-cookbook-opencode-v1"
-```
-
-The helper puts the V1 entry in that directory and installs the Pi extension,
-Pi agents and shared skills at their usual destinations. Keep the same
-destination options for updates and removal.
+With OpenCode 2 selected, run the standard helper above. It skips the OpenCode
+plugin and installs the Pi extension, Pi agents and shared skills. If you
+previously installed Pi with a separate `--global-dir`, reuse those destination
+options for updates and removal.
 
 ## What gets installed
 
@@ -140,16 +140,17 @@ The helper installs:
 
 - canonical agent Markdown files into OpenCode and Pi agent locations;
 - canonical skill directories into the shared skill location;
-- a small **V1-only** OpenCode plugin entry that imports the host's V1 SDK and delegates to the canonical review-artifact adapter (currently installed without an OpenCode version guard; see the [V2 migration plan](opencode-v2-plugin-migration.md));
+- for a matching OpenCode 1.x configuration, a small plugin entry that imports the host's V1 SDK and delegates to the canonical review-artifact adapter;
 - the narrow Pi review-artifact extension.
 
 The canonical files remain in the cloned repository. Agents, skills and the Pi
 adapter are linked. The four-line OpenCode entry contains only import/registration
 wiring; behavior remains in the canonical adapter. A symlink for that entry
 would resolve the SDK from the checkout instead of OpenCode's dependency
-directory. Installation migrates the known former plugin symlink and verifies
-the exact generated bytes. A user-modified entry is a conflict; `--force` backs
-it up before replacement.
+directory. For OpenCode 1.x, the helper migrates the known former plugin
+symlink and verifies the exact generated bytes. In that configuration,
+`--force` backs up a conflicting entry before replacement. When the plugin is
+skipped, the helper leaves any existing entry in place by default.
 
 The installer does not install the host itself or Pi's `pi-open-agents` package.
 For the optional Pi agent roles and full review flows, install and enable
@@ -161,10 +162,10 @@ standalone skill does not require the full-flow integration.
 
 ## Removing the cookbook
 
-For **only** the OpenCode 2 artifact-plugin load error, prefer the
-[scoped, plugin-only mitigation](opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released)
-after verifying the generated entry's ownership. The full uninstaller also
-removes cookbook-owned agent/skill links and the Pi extension.
+To address the OpenCode 2 artifact-plugin load error, use
+[scoped reconciliation](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+Use the full uninstaller for removal of the cookbook-owned agent and skill
+links and the Pi extension.
 
 Use the repository-provided uninstaller with the same destination options used for installation:
 
@@ -188,16 +189,12 @@ If you installed with `--force`, the installer may have created timestamped back
 
 Because runtime locations link to the clone, updating the checked-out repository changes the prompt content visible to supported hosts.
 
-For an OpenCode 2 configuration, keep using the [prompt-only path](#prompt-only-use).
-Rerunning the helper against that directory recreates the V1 plugin after
-cleanup. If you installed Pi with an isolated `--global-dir`, keep using that
-destination.
-
-For a compatible OpenCode 1.x or isolated Pi installation, rerun
-`scripts/link-opencode-local.sh` with the same destination options after changing
-the checkout revision. This installs new names and removes retired links owned
-by that checkout, after verifying the current links. Use `--dry-run` to inspect
-reconciliation. Reload or restart the selected host so it discovers updated definitions.
+After changing the checkout revision, rerun `scripts/link-opencode-local.sh`
+with the same destination options and the OpenCode CLI appropriate to that
+destination. The helper adds new names and removes retired links owned by that
+checkout. If you selected OpenCode 2, the helper skips the V1 entry again.
+Use `--dry-run` to inspect updates. Reload or restart the selected host so it
+discovers updated definitions.
 
 For reproducible use, pin the clone to a known commit or tag rather than automatically tracking `main`.
 
@@ -250,7 +247,7 @@ the host you intend to use:
 
 | Selected host | Preflight |
 | --- | --- |
-| OpenCode | `scripts/preflight-opencode-ping-pong.sh` |
+| OpenCode 1.x | `scripts/preflight-opencode-ping-pong.sh` |
 | Pi with `pi-open-agents` enabled | `scripts/preflight-pi-ping-pong.sh` |
 
 These full-flow checks are not prerequisites for loading an individual skill.

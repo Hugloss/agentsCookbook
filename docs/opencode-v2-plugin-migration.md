@@ -1,6 +1,8 @@
 # OpenCode 2 server-plugin load failure: migration rationale and acceptance plan
 
-**Status:** Proposed compatibility work. This document describes a reported failure and its repository-grounded cause; it does **not** provide a V2 implementation or claim native V2 qualification.
+**Status.** The installer gates the V1 plugin and supports explicit
+reconciliation of owned entries in V2-only configurations. The native V2
+plugin and full-flow qualification are still pending.
 
 ## Symptom and impact
 
@@ -10,13 +12,17 @@ An installation using OpenCode **2.4.3** reported that `~/.config/opencode/plugi
 Plugin must export a default definition with an id and an effect or setup function.
 ```
 
-This is a **reported runtime observation**, not a native V2 test performed by this documentation change. The installed entry is rejected before the cookbook's artifact tools can register. The problem affects the optional `review_artifact` and `review_artifact_read` integration; it does not establish that canonical Markdown agents and skills fail to load.
+This reported error occurs before the cookbook's optional `review_artifact`
+and `review_artifact_read` tools register. Canonical Markdown skills can be
+loaded independently of the artifact plugin.
 
-Unsetting `AGENTS_COOKBOOK_RUN_DIR` does **not** avoid the entrypoint schema error: the host still loads and validates the plugin module even though the V1 adapter would have registered no artifact tools.
+The host loads and validates the plugin module even when
+`AGENTS_COOKBOOK_RUN_DIR` is unset.
 
 ## Why it happens
 
-The repository already declares that its full OpenCode integration targets **1.x**, but the local installer has no matching version gate before writing the plugin entry.
+Full OpenCode integration targets **1.x**. Older versions of the helper
+installed the V1 entry without checking OpenCode's version.
 
 1. [`scripts/lib-opencode.sh`](../scripts/lib-opencode.sh) generates a host-local entry that imports `tool` from **`@opencode-ai/plugin`** and exposes only a named factory:
    ```js
@@ -25,33 +31,40 @@ The repository already declares that its full OpenCode integration targets **1.x
    export const AgentsCookbookReviewArtifacts = () => createArtifacts(tool);
    ```
    The `file:///` path above is illustrative; the installer embeds the active checkout location.
-2. [`scripts/link-opencode-local.sh`](../scripts/link-opencode-local.sh) calls `install_opencode_entry` without choosing a plugin format based on the selected OpenCode major version. A successful link operation is therefore **not** evidence that the host will load the entry.
-3. OpenCode 2 expects a **default-exported definition** with a string `id` and an `effect` or `setup` function. The generated V1 entry has no `default` export and does not implement V2 registration.
-4. [`adapters/opencode/review-artifact.js`](../adapters/opencode/review-artifact.js) implements V1 `tool` factories and V1-style execution context. Adding only `export default` would not establish compatible tool registration, identity, permissions, or receipts in V2.
-5. [`scripts/preflight-opencode-ping-pong.sh`](../scripts/preflight-opencode-ping-pong.sh) deliberately rejects unsupported full V2 integration, but that happens **after** or independently of installation; it does not prevent a V1 file from being installed and rejected at startup.
+2. OpenCode 2 expects a **default-exported definition** with a string `id`
+   and an `effect` or `setup` function. The generated V1 entry exports a
+   named factory.
+3. [`adapters/opencode/review-artifact.js`](../adapters/opencode/review-artifact.js)
+   uses V1 tool factories and execution context. V2 also needs its own
+   registration, native caller identity and compatible tool permissions.
 
-This is a **host API/installer compatibility mismatch**, not a bad review prompt or corrupt artifact.
+OpenCode documents the new configuration and plugin contracts.
 
-Upstream migration guidance:
 - [OpenCode V1-to-V2 migration](https://opencode.ai/docs/migrate-v1)
 - [OpenCode plugin migration](https://opencode.ai/docs/build/plugins/migrate-v1)
 
-## Why this needs an update
+## Installer mitigation and V2 plan
 
-- **Broken startup experience:** installing the cookbook can leave a persistent plugin load error on OpenCode 2 even when artifact mode is disabled.
-- **Misleading success:** the installer can report success while native review-artifact tools are unavailable.
-- **Unnecessary collateral damage:** the full `unlink-opencode-local.sh` removes cookbook-owned agents, skills, and Pi integration as well as the plugin; these do not all need removal to address this one error.
-- **Security cannot be guessed:** an unverified V2 shim could silently weaken the reviewer-only write / primary-only read boundary, native caller identity, run-root confinement, and receipt integrity.
-- **Maintainability:** the repository already documents V1-only compatibility, so installation and preflight must make the same supported-version decision.
+### P0 — Gate V1 plugin installation
 
-## Proposed delivery
+[`scripts/link-opencode-local.sh`](../scripts/link-opencode-local.sh) creates
+the V1 entry when the selected `opencode --version` reports 1.x and the
+destination matches the default OpenCode directory or an absolute
+`OPENCODE_CONFIG_DIR`. When that check skips the plugin, the installer still
+links the canonical prompts and Pi adapter. Existing plugin entries stay in
+place by default.
 
-### P0 — Make installation safe for unsupported or undetected hosts
+V1 and V2 can share configuration locations. The version probe identifies the
+local CLI. Use the CLI that serves the destination, or separate the
+configurations if a V2 server also reads the V1 destination. For a shared
+directory that V2 reads, select V2 when running the helper. See
+[OpenCode config migration](https://opencode.ai/docs/migrate-v1#use-your-existing-configuration).
 
-1. Bind the OpenCode major version to the server that will read the selected config directory. V1 and V2 can share config locations. A version probe on `PATH` establishes that binary's version, so use it for selection only when it identifies the host serving the destination. Offer prompt-only use or an isolated config when the host or destination is ambiguous. See [OpenCode config migration](https://opencode.ai/docs/migrate-v1#use-your-existing-configuration).
-2. For a destination verified to serve V1 only, keep the current V1 entry and artifact contracts. For unsupported or unverified destinations, skip installing or replacing the OpenCode artifact plugin and report the reason, selected path, and any existing entry that needs operator attention. Keep canonical prompt linking and the supported Pi setup available.
-3. In a verified V2-only config, reconcile the exact generated V1 entry from this checkout or the same-named legacy symlink to this checkout's canonical OpenCode adapter. Use the existing ownership checks, show the action in dry-run, and preserve modified entries, other checkouts' entries, custom aliases and unrelated files. Leave entries in shared or ambiguous destinations in place pending operator review.
-4. Report an intentional plugin skip in installer and quick-preflight output. Quick preflight checks installed files and links. Full preflight must continue to reject unsupported runtime combinations. Keep install, dry-run and uninstall idempotent, including when the plugin is skipped.
+For a V2-only configuration, explicitly opt in to moving an owned entry.
+The installer and `--quick` preflight report the plugin decision. When V1
+installation is skipped, quick preflight reports an existing entry as requiring
+review. Full preflight runs native tool checks for a selected V1 CLI and its
+matching configuration destination.
 
 ### P1 — Port the bounded artifact integration to native V2
 
@@ -68,9 +81,10 @@ Upstream migration guidance:
 | --- | --- |
 | V1 native installation and plugin load | Existing artifact-off/on behavior passes |
 | Fresh install into a verified V2 config before V2 qualification | V1 entry is absent and installer and quick preflight report the skip |
-| PATH version cannot be tied to the destination server, or both majors use the destination | Existing entries stay untouched, plugin installation is skipped, and the output explains prompt-only use or config isolation |
+| Selected destination does not match the default config directory or absolute `OPENCODE_CONFIG_DIR` | Skip plugin installation and preserve existing entries |
+| Existing entry in a shared config with V2 selected and no reconciliation flag | Skip plugin installation and preserve the existing entry for operator review |
 | Reinstall / dry-run / uninstall | Idempotent, correct ownership checks, dry-run leaves files untouched |
-| Existing V1 generated file or legacy symlink in a V2-only config | Reconcile exact owned forms; preserve and report modified or foreign entries |
+| Explicit reconciliation of an existing entry in a V2-only config | Move exact owned V1 forms outside plugin discovery. Preserve and report modified or foreign entries. |
 | Missing, unsupported or unrecognized OpenCode version | Skip plugin installation with diagnostics and keep prompt and Pi setup available |
 | Native V2 entry in a server with run dir unset | No artifact tools exposed and no loader error |
 | Native V2 entry in a server with a fresh absolute run dir | Both tools register and enforce verified role boundaries in the intended server environment |
@@ -96,46 +110,54 @@ Qualify full-flow support with completed native reviewer results and effective
 permissions in both artifact modes. Record fixture results as local regression
 evidence and model-backed review quality under the existing evaluation contract.
 
-## Temporary operator mitigation (before P0 is released)
+## Reconcile an existing V1 entry
 
-Identify the plugin path from the affected server's error. The installer uses
-`--global-dir` if provided, then `$XDG_CONFIG_HOME/opencode` when set, then
-`~/.config/opencode`. The entry is
-`plugins/agents-cookbook-review-artifact.js` beneath that directory.
-
-From the original cookbook checkout, run the uninstaller in dry-run mode with
-the same environment and any destination options used to install:
+Find `plugins/agents-cookbook-review-artifact.js` in the affected server's
+error and confirm that only OpenCode 2 reads the configuration directory.
+Select the V2 CLI on `PATH` and run these commands from the cookbook checkout
+that installed the entry.
 
 ```sh
-scripts/unlink-opencode-local.sh --dry-run
+opencode --version
+scripts/link-opencode-local.sh --dry-run --reconcile-opencode-v2
 ```
 
-Look for `type=OpenCodeArtifactEntry status=would_remove` or
-`type=LegacyOpenCodeArtifactPlugin status=would_remove` on the exact path
-reported by the server. The first verifies the generated file's bytes and
-the second verifies the known symlink target. If neither matches, leave the
-file in place and investigate its source before changing it.
+The example uses the default directory, `$XDG_CONFIG_HOME/opencode` when set
+or `~/.config/opencode`. For a custom directory supply its absolute path
+as both `OPENCODE_CONFIG_DIR` and `--global-dir`. Include the other destination
+options you normally use for the prompt and Pi links. Confirm the dry-run line
+with `status=would_archive` names the exact entry and its planned backup. Rerun
+with the same options and omit `--dry-run` to apply the move.
 
-Move only the verified entry outside the affected server's plugin discovery
-directories. Restart that server and check the new server log for a
-recurrence of the load error. For the local managed V2 server, use
-`opencode service restart`.
+```sh
+scripts/link-opencode-local.sh --reconcile-opencode-v2
+```
+
+The helper moves an exact generated entry or the known symlink to this
+checkout's adapter into a timestamped backup at the config root, outside
+`plugins/`. The option uses the usual install path for the canonical prompt
+and Pi links. It preserves modified or foreign plugin entries and skips
+symlinked plugin directories. The same ownership and path checks apply with
+`--force`.
+
+Restart the affected server and check the new server log for a recurrence of
+the load error. For the local managed V2 server, use `opencode service restart`.
 For a standalone, foreground or remote server, use that server's launch
 procedure. See [OpenCode server troubleshooting](https://opencode.ai/docs/troubleshooting/#check-the-background-service).
 
-Use the [prompt-only setup](installation.md#prompt-only-use) on V2 until the
-installer is gated. Rerunning the current helper recreates the V1 entry.
-Artifact tools on V2 require a qualified native adapter.
+If the originating checkout predates this option, use
+`scripts/unlink-opencode-local.sh --dry-run` with the original destination
+options. A `would_remove` line of type `OpenCodeArtifactEntry` or
+`LegacyOpenCodeArtifactPlugin` for the exact path establishes ownership.
+Move that entry outside plugin discovery after confirming the config is
+V2-only. For any other result, leave the file in place and investigate its
+source.
 
 ## Boundaries and completion criteria
 
-**Status of this PR.** The changes document the failure, operator mitigation,
-and installer and runtime acceptance criteria.
-
-**P0 is complete** when the installer skips the plugin for unsupported or
-unverified destinations, reconciles both exact owned V1 forms in verified
-V2-only configs, and preserves existing supported V1 and Pi setups. Installer
-and quick-preflight diagnostics must reflect the selected behavior.
+**P0 scope.** The version and destination guard, explicit reconciliation and
+quick-preflight diagnostics cover installation and cleanup. The full V2 flow
+still requires the native plugin and qualification below.
 
 **P1 is complete** when a supported native V2 server loads the plugin and the
 scoped tools pass identity, permission and receipt controls in the intended

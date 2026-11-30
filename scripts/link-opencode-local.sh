@@ -4,24 +4,32 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # shellcheck source=scripts/lib-opencode.sh
 . "$script_dir/lib-opencode.sh"
+# shellcheck source=scripts/lib-opencode-runtime.sh
+. "$script_dir/lib-opencode-runtime.sh"
 
 usage() {
   cat <<'USAGE'
-Usage: scripts/link-opencode-local.sh [--dry-run] [--force] [--global-dir DIR] [--pi-agent-dir DIR] [--shared-skill-dir DIR]
+Usage: scripts/link-opencode-local.sh [--dry-run] [--force] [--reconcile-opencode-v2]
+       [--global-dir DIR] [--pi-agent-dir DIR] [--shared-skill-dir DIR]
 
 Install canonical agents/skills and bounded review-artifact adapters for
-OpenCode and Pi. OpenCode gets a native entry that imports its SDK beside the
-host's dependencies and delegates to the canonical implementation. Artifact
-tools register only when AGENTS_COOKBOOK_RUN_DIR is set for the runtime process.
+OpenCode and Pi. The OpenCode artifact entry is installed only for a selected
+OpenCode 1.x CLI and a config directory it discovers. Artifact tools register
+only when AGENTS_COOKBOOK_RUN_DIR is set for the runtime process.
+
+--reconcile-opencode-v2 moves an exact cookbook-owned V1 entry out of plugin
+discovery. Use it only for a config directory used exclusively by OpenCode 2.
 USAGE
 }
 
-dry_run=false; force=false; global_dir_arg=""; pi_agent_dir_arg=""; shared_skill_dir_arg=""
+dry_run=false; force=false; reconcile_v2=false
+global_dir_arg=""; pi_agent_dir_arg=""; shared_skill_dir_arg=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --help) usage; exit 0 ;;
     --dry-run) dry_run=true ;;
     --force) force=true ;;
+    --reconcile-opencode-v2) reconcile_v2=true ;;
     --global-dir) shift; [ "$#" -gt 0 ] || ac_die "--global-dir requires a directory argument"; global_dir_arg="$1" ;;
     --pi-agent-dir) shift; [ "$#" -gt 0 ] || ac_die "--pi-agent-dir requires a directory argument"; pi_agent_dir_arg="$1" ;;
     --shared-skill-dir) shift; [ "$#" -gt 0 ] || ac_die "--shared-skill-dir requires a directory argument"; shared_skill_dir_arg="$1" ;;
@@ -46,6 +54,21 @@ opencode_plugins_dir="$global_dir/plugins"
 pi_agents_dir="$pi_agent_dir/agents"
 pi_extensions_dir="$pi_agent_dir/extensions"
 
+opencode_plugin=skipped
+adapter_count=1
+if ac_select_opencode_plugin "$global_dir"; then
+  opencode_plugin=v1
+  adapter_count=2
+fi
+if [ "$reconcile_v2" = true ]; then
+  [ "$AC_OPENCODE_MAJOR" = 2 ] || ac_die "--reconcile-opencode-v2 requires OpenCode 2 on PATH"
+  ac_opencode_destination_matches_cli "$global_dir" ||
+    ac_die "--reconcile-opencode-v2 requires the default OpenCode config or a matching OPENCODE_CONFIG_DIR"
+  if [ "$(realpath -m -- "$global_dir")" != "$(realpath -ms -- "$global_dir")" ]; then
+    ac_die "--reconcile-opencode-v2 requires a config directory without symlinked ancestors"
+  fi
+fi
+
 [ -d "$agent_src_dir" ] || ac_die "source agents directory missing: $agent_src_dir"
 [ -d "$skill_src_dir" ] || ac_die "source skills directory missing: $skill_src_dir"
 AC_SKILL_NAMES="$(ac_skill_names "$repo_root")"
@@ -56,7 +79,9 @@ done
 for skill_name in $AC_SKILL_NAMES; do
   [ -f "$skill_src_dir/$skill_name/SKILL.md" ] || ac_die "required skill file missing: $skill_src_dir/$skill_name/SKILL.md"
 done
-[ -f "$opencode_adapter" ] || ac_die "OpenCode adapter missing: $opencode_adapter"
+if [ "$opencode_plugin" = v1 ]; then
+  [ -f "$opencode_adapter" ] || ac_die "OpenCode adapter missing: $opencode_adapter"
+fi
 [ -f "$pi_adapter" ] || ac_die "Pi adapter missing: $pi_adapter"
 [ -f "$pi_adapter_dir/index.js" ] || ac_die "Pi extension entry missing: $pi_adapter_dir/index.js"
 [ -f "$pi_adapter_dir/reviewer-tool-boundary.js" ] || ac_die "Pi extension helper missing: $pi_adapter_dir/reviewer-tool-boundary.js"
@@ -77,7 +102,6 @@ try {
   process.exit(1);
 }
 NODE
-opencode_entry="$(ac_opencode_artifact_entry_source "$opencode_adapter")"
 
 move_to_backup() {
   local path="$1" backup; backup="$(ac_backup_path_for "$path")"
@@ -136,7 +160,7 @@ verify_link() {
 }
 
 install_opencode_entry() {
-  local dest="$opencode_plugins_dir/$AC_OPENCODE_ARTIFACT_PLUGIN" temp_entry
+  local dest="$opencode_plugins_dir/$AC_OPENCODE_ARTIFACT_PLUGIN" temp_entry opencode_entry
   if ac_opencode_artifact_entry_matches "$dest" "$opencode_adapter"; then
     ac_info "ENTRY type=OpenCodeArtifactPlugin status=already_correct path=$dest"; return 0
   fi
@@ -151,6 +175,7 @@ install_opencode_entry() {
   if [ "$dry_run" = true ]; then
     ac_info "ENTRY type=OpenCodeArtifactPlugin status=would_create path=$dest source=$opencode_adapter"; return 0
   fi
+  opencode_entry="$(ac_opencode_artifact_entry_source "$opencode_adapter")"
   temp_entry="$(mktemp "$opencode_plugins_dir/.agents-cookbook-entry.XXXXXX")"
   if ! printf '%s\n' "$opencode_entry" >"$temp_entry" || ! chmod 644 "$temp_entry"; then
     rm -f -- "$temp_entry"; ac_die "could not materialize the OpenCode native entry"
@@ -163,9 +188,38 @@ install_opencode_entry() {
   ac_info "ENTRY type=OpenCodeArtifactPlugin status=created path=$dest source=$opencode_adapter"
 }
 
+skip_opencode_entry() {
+  local dest="$opencode_plugins_dir/$AC_OPENCODE_ARTIFACT_PLUGIN" backup
+  ac_info "ENTRY type=OpenCodeArtifactPlugin status=skipped path=$dest reason=$AC_OPENCODE_PLUGIN_REASON version=${AC_OPENCODE_VERSION:-unknown}"
+  if [ -L "$opencode_plugins_dir" ] || [ -L "$global_dir" ]; then
+    ac_info "ENTRY type=OpenCodeArtifactPlugin status=preserved path=$opencode_plugins_dir reason=symlinked_destination"
+    return
+  fi
+  if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then return; fi
+  if [ "$reconcile_v2" = true ] &&
+     [ "$(realpath -e -- "$opencode_plugins_dir")" = "$(realpath -ms -- "$opencode_plugins_dir")" ] &&
+     { ac_opencode_artifact_entry_matches "$dest" "$opencode_adapter" || link_target_matches "$dest" "$opencode_adapter"; }; then
+    backup="$(ac_backup_path_for "$global_dir/$AC_OPENCODE_ARTIFACT_PLUGIN")"
+    if [ "$dry_run" = true ]; then
+      ac_info "ENTRY type=OpenCodeArtifactPlugin status=would_archive path=$dest backup=$backup"
+    else
+      mv -nT -- "$dest" "$backup"
+      if [ -e "$dest" ] || [ -L "$dest" ]; then
+        ac_die "could not archive $dest; backup destination is in use"
+      fi
+      ac_info "ENTRY type=OpenCodeArtifactPlugin status=archived path=$dest backup=$backup"
+    fi
+  else
+    ac_info "ENTRY type=OpenCodeArtifactPlugin status=preserved path=$dest reason=existing_entry review_required=true"
+    if [ "$AC_OPENCODE_MAJOR" = 2 ] && [ "$reconcile_v2" = false ]; then
+      ac_info "For a verified V2-only config, preview cleanup with the same destination options and --reconcile-opencode-v2 --dry-run."
+    fi
+  fi
+}
+
 ensure_real_dir "$global_dir"
 ensure_real_dir "$opencode_agents_dir"
-ensure_real_dir "$opencode_plugins_dir"
+if [ "$opencode_plugin" = v1 ]; then ensure_real_dir "$opencode_plugins_dir"; fi
 ensure_real_dir "$pi_agent_dir"
 ensure_real_dir "$pi_agents_dir"
 ensure_real_dir "$pi_extensions_dir"
@@ -199,7 +253,7 @@ for skill_name in $AC_SKILL_NAMES; do
   skill_count=$((skill_count + 1))
 done
 
-install_opencode_entry
+if [ "$opencode_plugin" = v1 ]; then install_opencode_entry; else skip_opencode_entry; fi
 link_one "$pi_adapter_dir" "$pi_extensions_dir/$AC_PI_ARTIFACT_EXTENSION" "PiArtifactExtension"
 
 for agent_file in $AC_AGENT_FILES; do
@@ -207,7 +261,7 @@ for agent_file in $AC_AGENT_FILES; do
   verify_link "$agent_src_dir/$agent_file" "$pi_agents_dir/$agent_file" "Pi agent"
 done
 for skill_name in $AC_SKILL_NAMES; do verify_link "$skill_src_dir/$skill_name" "$shared_skill_dir/$skill_name" "shared skill"; done
-if [ "$dry_run" = false ]; then
+if [ "$dry_run" = false ] && [ "$opencode_plugin" = v1 ]; then
   ac_opencode_artifact_entry_matches "$opencode_plugins_dir/$AC_OPENCODE_ARTIFACT_PLUGIN" "$opencode_adapter" || ac_die "post-install verification failed for the OpenCode native entry"
 fi
 verify_link "$pi_adapter_dir" "$pi_extensions_dir/$AC_PI_ARTIFACT_EXTENSION" "Pi artifact extension"
@@ -239,16 +293,16 @@ for candidate in "$global_dir/skills/"*; do
 done
 
 cat <<NEXT_STEPS
-Installed cookbook integration from canonical sources:
+Cookbook integration from canonical sources:
   Source agents:     $agent_src_dir
   Source skills:     $skill_src_dir
   OpenCode agents:   $opencode_agents_dir
-  OpenCode plugin:   $opencode_plugins_dir/$AC_OPENCODE_ARTIFACT_PLUGIN
+  OpenCode plugin:   $opencode_plugin
   Pi agents:         $pi_agents_dir
   Pi extension:      $pi_extensions_dir/$AC_PI_ARTIFACT_EXTENSION
   Shared skills:     $shared_skill_dir
 
 Set AGENTS_COOKBOOK_RUN_DIR to an absolute per-run directory to enable bounded live artifact tools. Leave it unset for normal full-review-output behavior.
 
-SUMMARY status=pass agents_per_runtime=$agent_count skills=$skill_count adapters=2 mandatory_flow_reviewers=9 dry_run=$dry_run
+SUMMARY status=pass agents_per_runtime=$agent_count skills=$skill_count adapters=$adapter_count mandatory_flow_reviewers=9 dry_run=$dry_run opencode_plugin=$opencode_plugin
 NEXT_STEPS

@@ -13,6 +13,7 @@ const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "cookbook-opencode-regress
 const target = path.join(scratch, "target repo")
 const globalDir = path.join(scratch, "opencode config")
 const skillsDir = path.join(scratch, "shared skills")
+const pluginEntry = path.join(globalDir, "plugins", "agents-cookbook-review-artifact.js")
 const bin = path.join(scratch, "bin")
 const trace = path.join(scratch, "export.json")
 const commandLog = path.join(scratch, "commands.jsonl")
@@ -23,6 +24,7 @@ const pass = name => { checks++; console.log(`SMOKE name=${name} status=pass`) }
 
 function run(script, args = [], additions = {}) {
   const env = { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, AC_TEST_REPO: repo,
+    OPENCODE_CONFIG_DIR: globalDir, XDG_CONFIG_HOME: path.join(scratch, "xdg-config"),
     AC_TEST_TRACE: trace, AC_TEST_COMMANDS: commandLog, AC_TEST_VERSION: "1.19.5", ...additions }
   delete env.AGENTS_COOKBOOK_RUN_DIR
   if (additions.AGENTS_COOKBOOK_RUN_DIR) env.AGENTS_COOKBOOK_RUN_DIR = additions.AGENTS_COOKBOOK_RUN_DIR
@@ -67,7 +69,7 @@ try {
   const entry = spawnSync("bash", ["-c", 'source "$1"; ac_opencode_artifact_entry_source "$2"', "entrypoint-fixture",
     path.join(repo, "scripts/lib-opencode.sh"), path.join(repo, "adapters/opencode/review-artifact.js")], { encoding: "utf8" })
   assert.equal(entry.status, 0, entry.stderr)
-  fs.writeFileSync(path.join(globalDir, "plugins/agents-cookbook-review-artifact.js"), entry.stdout)
+  fs.writeFileSync(pluginEntry, entry.stdout)
   fs.writeFileSync(path.join(bin, "opencode"), `#!/usr/bin/env node
 const fs=require("fs"),path=require("path");const args=process.argv.slice(2),repo=process.env.AC_TEST_REPO,variant=process.env.AC_TEST_VARIANT;
 fs.appendFileSync(process.env.AC_TEST_COMMANDS,JSON.stringify(args)+"\\n");
@@ -102,6 +104,39 @@ console.error("Unexpected stub CLI call: "+args.join(" "));process.exit(9);
     expectedStatus(run("check-opencode-effective-reviewers.sh", [target], { AC_TEST_VERSION: version }), 1, `opencode_unsupported_version_${version.replaceAll(" ", "_")}`)
     assert.deepEqual(fs.readFileSync(commandLog, "utf8").trim().split("\n").map(JSON.parse), [["--version"]])
   }
+
+  const quickPreflight = ["--quick", ...preflight]
+  const v2 = { AC_TEST_VERSION: "opencode v2.4.3" }
+  fs.writeFileSync(commandLog, "")
+  const incompatibleEntry = run("preflight-opencode-ping-pong.sh", quickPreflight, v2)
+  expectedStatus(incompatibleEntry, 1, "opencode_v2_quick_preflight_flags_existing_entry")
+  assert.match(incompatibleEntry.stdout, /name=opencode_artifact_plugin status=fail entrypoint_requires_review/)
+  assert.deepEqual(fs.readFileSync(commandLog, "utf8").trim().split("\n").map(JSON.parse), [["--version"]])
+  assert.equal(fs.readFileSync(pluginEntry, "utf8"), entry.stdout)
+
+  fs.unlinkSync(pluginEntry)
+  for (const [scenario, env] of [
+    ["v2", v2],
+    ["unrecognized_version", { AC_TEST_VERSION: "unrecognized output" }],
+    ["undiscovered_config", { OPENCODE_CONFIG_DIR: path.join(scratch, "different config") }],
+  ]) {
+    fs.writeFileSync(commandLog, "")
+    const quick = run("preflight-opencode-ping-pong.sh", quickPreflight, env)
+    expectedStatus(quick, 0, `opencode_${scenario}_quick_preflight_skips_absent_entry`)
+    assert.match(quick.stdout, /name=opencode_artifact_plugin status=skip/)
+    assert.match(quick.stdout, /SUMMARY status=pass .*quick=true .*adapters=0/)
+    assert.deepEqual(fs.readFileSync(commandLog, "utf8").trim().split("\n").map(JSON.parse), [["--version"]])
+
+    fs.writeFileSync(commandLog, "")
+    const full = run("preflight-opencode-ping-pong.sh", preflight, env)
+    expectedStatus(full, 1, `opencode_${scenario}_full_preflight_stops_before_debug_calls`)
+    assert.match(full.stdout, /name=opencode_runtime status=fail/)
+    assert.deepEqual(fs.readFileSync(commandLog, "utf8").trim().split("\n").map(JSON.parse), [["--version"]])
+  }
+  const missingV1Entry = run("preflight-opencode-ping-pong.sh", quickPreflight)
+  expectedStatus(missingV1Entry, 1, "opencode_v1_quick_preflight_requires_entry")
+  assert.match(missingV1Entry.stdout, /name=opencode_artifact_plugin status=fail entrypoint_missing_or_modified/)
+  fs.writeFileSync(pluginEntry, entry.stdout)
 
   checkExport("opencode_completed_review_gate", () => {}, 0)
   for (const status of ["error", "pending", "running", "unknown"]) {

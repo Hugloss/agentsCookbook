@@ -13,12 +13,15 @@ Usage: scripts/preflight-opencode-ping-pong.sh [--global-dir DIR] [--shared-skil
 
 Validate canonical sources, installed OpenCode links, deny-by-default reviewer
 authority, optional bounded artifact transport, and the exact nine-review gate.
+With --quick, check sources and installed paths using only the local CLI version
+probe for runtime selection.
 USAGE
 }
 
 failures=0; quick=false; global_dir_arg=""; shared_skill_dir_arg=""; target_repo=""
 pass() { printf 'CHECK name=%s status=pass %s\n' "$1" "${2:-}"; }
 fail() { failures=$((failures + 1)); printf 'CHECK name=%s status=fail %s\n' "$1" "${2:-}"; }
+skip() { printf 'CHECK name=%s status=skip %s\n' "$1" "${2:-}"; }
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
@@ -72,10 +75,21 @@ for skill_name in $AC_SKILL_NAMES; do
   if [ -f "$path" ]; then skill_count=$((skill_count + 1)); validate_description skill "$skill_name" "$path" "$AC_SKILL_DESCRIPTION_MAX"; check_link "shared_skill_$skill_name" "$shared_skill_dir/$skill_name" "$skill_src_dir/$skill_name"; else fail "source_skill_$skill_name" "missing=$path"; fi
 done
 [ "$skill_count" -eq "$expected_skill_count" ] && pass canonical_skill_count "count=$expected_skill_count" || fail canonical_skill_count "count=$skill_count expected=$expected_skill_count"
-if ac_opencode_artifact_entry_matches "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" "$opencode_adapter"; then
-  pass opencode_artifact_plugin native_entrypoint=owned
+opencode_entry="$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN"
+opencode_selected=false
+opencode_plugin_count=0
+if ac_select_opencode_plugin "$global_dir"; then
+  opencode_selected=true
+  if ac_opencode_artifact_entry_matches "$opencode_entry" "$opencode_adapter"; then
+    opencode_plugin_count=1
+    pass opencode_artifact_plugin "native_entrypoint=owned path=$opencode_entry"
+  else
+    fail opencode_artifact_plugin "entrypoint_missing_or_modified path=$opencode_entry. Rerun scripts/link-opencode-local.sh with the same destinations."
+  fi
+elif [ -e "$opencode_entry" ] || [ -L "$opencode_entry" ]; then
+  fail opencode_artifact_plugin "entrypoint_requires_review reason=$AC_OPENCODE_PLUGIN_REASON version=${AC_OPENCODE_VERSION:-unknown} path=$opencode_entry. See docs/opencode-v2-plugin-migration.md."
 else
-  fail opencode_artifact_plugin "entrypoint_missing_or_modified; rerun scripts/link-opencode-local.sh"
+  skip opencode_artifact_plugin "reason=$AC_OPENCODE_PLUGIN_REASON version=${AC_OPENCODE_VERSION:-unknown} path=$opencode_entry"
 fi
 
 for primary_file in $AC_PRIMARY_AGENT_FILES; do
@@ -102,7 +116,11 @@ if grep -Fq 'Attempt every reviewer exactly once' "$plan_source" && grep -Fq 're
 if [ -d "$repo_root/.opencode/agents" ] || [ -d "$repo_root/.agents/skills" ]; then fail canonical_layout legacy_hidden_source_dirs_present; else pass canonical_layout hidden_source_dirs=absent; fi
 
 if [ "$quick" = false ]; then
-  if ! ac_require_opencode_v1; then fail opencode_runtime unsupported_or_unavailable; else
+  if [ "$opencode_selected" = false ]; then
+    fail opencode_runtime "reason=$AC_OPENCODE_PLUGIN_REASON version=${AC_OPENCODE_VERSION:-unknown}. Select OpenCode 1.x with a matching config directory or use canonical skills directly."
+  elif [ "$opencode_plugin_count" -eq 0 ]; then
+    skip opencode_runtime entrypoint_missing_or_modified
+  else
     pass opencode_runtime "version=$AC_OPENCODE_VERSION adapter=1.x path=$(command -v opencode)"
     artifact_enabled=false; [ -n "${AGENTS_COOKBOOK_RUN_DIR:-}" ] && artifact_enabled=true
     for primary_file in $AC_PRIMARY_AGENT_FILES; do
@@ -126,5 +144,5 @@ const fs=require("fs");let rows;try{rows=JSON.parse(fs.readFileSync(process.argv
   fi
 fi
 
-if [ "$failures" -eq 0 ]; then printf 'SUMMARY status=pass runtime=opencode quick=%s agents=12 skills=%s adapters=1 mandatory_flow_reviewers=9\n' "$quick" "$expected_skill_count"; exit 0; fi
+if [ "$failures" -eq 0 ]; then printf 'SUMMARY status=pass runtime=opencode quick=%s agents=12 skills=%s adapters=%s mandatory_flow_reviewers=9\n' "$quick" "$expected_skill_count" "$opencode_plugin_count"; exit 0; fi
 printf 'SUMMARY status=fail runtime=opencode failures=%s\n' "$failures"; exit 1

@@ -44,7 +44,7 @@ context size to install, preflight or use reusable prompts.
 
 Choose the host to qualify and follow the [installation guide](installation.md#install)
 for that host. Use OpenCode 1.x for the full OpenCode flow. For Pi on a
-machine with OpenCode 2, use the [isolated Pi install](installation.md#install-pi-alongside-opencode-2).
+machine with OpenCode 2, see [installing Pi alongside OpenCode 2](installation.md#install-pi-alongside-opencode-2).
 
 Run the repository checks from this checkout:
 
@@ -87,7 +87,8 @@ scripts/preflight-opencode-ping-pong.sh
 Full preflight checks the effective tool permissions reported by OpenCode.
 If you selected custom destinations, use the matching OpenCode configuration
 and pass the same `--global-dir` and `--shared-skill-dir` options.
-The `--quick` mode verifies source and installation contracts only. See the
+The `--quick` mode probes the CLI version to select the expected installation
+and checks the source and installed files. See the
 [adapter compatibility boundary](../adapters/opencode/README.md#runtime-compatibility).
 
 Run one full planning flow against a bounded real repository task:
