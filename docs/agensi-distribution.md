@@ -17,15 +17,15 @@ for additions, updates, deletions, renames, moves, and publication tracking.
 
 | Route | What it provides | Setup and boundary |
 | --- | --- | --- |
-| OpenCode or Pi native installation | Canonical skills, supported agent wrappers, and host adapters | Follow the [installation guide for your runtime](installation.md#install). Agensi is optional. |
+| OpenCode or Pi native installation | Canonical skills and agents. Pi also gets the native review adapter. | Follow the [installation guide for your runtime](installation.md#install). Agensi is optional. |
 | Agensi | Individual skills selected from a published pack, plus supporting text | Connect a host that supports Agensi's remote MCP server and OAuth sign-in. The host must also have the tools needed for the chosen task. |
 | A ChatGPT environment with personal-skill support | A native skill imported from the canonical folder, including its referenced resources | Use that environment's supported skill-import workflow. Availability depends on the environment; an ordinary chat upload is not proof of persistent installation. |
 | ChatGPT connected to Agensi | Skill instructions loaded through the Agensi connector during use | Follow the current connector setup available to that account. This is separate from native personal-skill installation. |
 
 Agensi currently delivers text through MCP only. It does not install plugins,
-hooks, slash commands, MCP settings, or the cookbook's OpenCode/Pi adapters. Its
+hooks, slash commands, MCP settings, or the cookbook's Pi adapter. Its
 delivery does not establish the permission boundaries or nine-reviewer execution
-of the optional Ping-Pong/Ping-Ping flows. Use the existing native workflow when
+of the optional Ping-Pong/Ping-Ping flows. Use the native Pi workflow when
 those capabilities are required.
 
 Agensi's [connection guide](https://www.agensi.io/docs/mcp-setup) explicitly

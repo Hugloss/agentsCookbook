@@ -9,13 +9,13 @@ Two persistence modes are supported:
 
 ## Live artifact-backed mode
 
-Set an absolute run root before starting OpenCode or Pi:
+Set an absolute run root before starting Pi.
 
 ```bash
 export AGENTS_COOKBOOK_RUN_DIR=/absolute/path/to/runs/<run-id>
 ```
 
-The installed runtime adapters then expose two different capabilities under agent permissions:
+The Pi adapter exposes separate reviewer and primary capabilities under agent permissions.
 
 ```text
 reviewers: review_artifact      # write one own report + compact receipt
@@ -43,12 +43,10 @@ It does **not** accept a path. The adapter chooses:
 <run-root>/receipts/<artifact-id>.json
 ```
 
-Writes use create-only semantics; an existing artifact ID cannot be overwritten. The adapters realpath-check their run subdirectories so a symlink cannot redirect writes outside the configured root.
-
-Both live adapters bind writes to reviewer identity rather than trusting a free-form artifact name:
-
-- OpenCode requires the current reviewer identity in tool context and binds `artifact_id` to it;
-- Pi registers the write tool only inside a recognized delegated cookbook reviewer child, accepts only the nine known reviewer IDs, and requires `artifact_id` to equal `PI_OPEN_AGENTS_NAME`.
+Writes use create-only semantics. The adapter resolves the run subdirectories
+before opening files to keep writes within the configured root. It registers the
+write tool only in a recognized delegated cookbook reviewer child and requires
+the artifact ID to match the reviewer's `PI_OPEN_AGENTS_NAME`.
 
 Pi's top-level process never registers `review_artifact`; it may register only `review_artifact_read`. A directly selected standalone reviewer therefore still works but returns its full report normally. Use `subagent-router` for a one-reviewer Pi run that also needs live low-context persistence.
 
@@ -89,11 +87,11 @@ Receipt hashes are local integrity checks, not signatures. Someone able to
 rewrite both the body and its receipt can change both; a matching receipt also
 does not prove the review's substantive correctness.
 
-For Pi specifically, `pi-open-agents` returns the child `result.output` as the parent-visible subagent tool text and retains the richer child `AgentResult` separately in `details`. In artifact-backed mode the reviewer therefore returns the compact receipt as its final output; the full report remains in the run store unless MASTER selectively reads it. Runtime qualification still verifies this on the deployed Pi/plugin versions.
+`pi-open-agents` returns the child `result.output` as the parent-visible subagent tool text and retains the richer child `AgentResult` separately in `details`. In artifact-backed mode the reviewer therefore returns the compact receipt as its final output; the full report remains in the run store unless MASTER selectively reads it. Runtime qualification still verifies this on the deployed Pi/plugin versions.
 
 ## Post-run fallback export
 
-Runs performed without live artifact mode can be projected afterward from runtime evidence:
+Export reviews from a captured Pi session after a run without live artifact mode.
 
 ```bash
 node scripts/export-review-artifacts.js \
@@ -103,15 +101,10 @@ node scripts/export-review-artifacts.js \
   --run-id <run-id> \
   --subject-id plan-v2 \
   --subject-revision 2
-
-node scripts/export-review-artifacts.js \
-  --runtime opencode \
-  --input /path/to/opencode-export.json \
-  --out runs/<run-id>
 ```
 
-The exporter reads structured native `subagent` or `task` calls and matched
-results. Pi export follows the active session branch. Reviewer success requires
+The exporter reads structured `subagent` calls and matched results on the active
+session branch. Reviewer success requires
 explicit successful completion and usable output; attempted, unfinished and
 unknown work remains separate. Invalid session/entry identities or malformed
 input fail before output is published.

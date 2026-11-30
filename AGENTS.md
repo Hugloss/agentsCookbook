@@ -8,7 +8,7 @@
 
 | Repository / product | Owns | Cookbook must not recreate |
 | --- | --- | --- |
-| **agentsCookbook** | Canonical `skills/`, `agents/`, `flows/`, `protocols/`, distribution and thin OpenCode/Pi adapters | Persistent AI platform, executable job scheduler, independent scorer |
+| **agentsCookbook** | Canonical `skills/`, `agents/`, `flows/`, `protocols/`, distribution, prompt installation and thin Pi adapter | Persistent AI platform, executable job scheduler, independent scorer |
 | [EvalShot](https://github.com/Hugloss/EvalShot) | Frozen evaluation corpora, independent oracles/graders, model-backed benchmark runs and reports, bounded process execution | The canonical skill wording or runtime agent host |
 | [Hashmarks](https://github.com/Hugloss/Hashmarks) | Read-only repository identity, provenance, change/impact and evidence | Reviewer methodologies, code modifications, retry/supervision |
 | [OH-Goon](https://github.com/oh-goon/oh-goon) | Declared Run/Step admission, supervised execution, durable Journal and recovery | A second prompt/skill catalog or standalone independent benchmark oracle |
@@ -23,7 +23,7 @@
 | `agents/` | Thin role, tool authority and report constraints; reviewers deny-by-default | Add arbitrary write/execution/tool permissions to reviewers |
 | `flows/` | Optional selection/orchestration of existing agents and skills | Duplicate specialist invariants or require everyone to run one huge workflow |
 | `protocols/` | Portable context/evidence/run-artifact interchange guidance | Become a second policy engine or override provider context limits |
-| `adapters/opencode/`, `adapters/pi/` | Exact canonical prompt exposure plus narrow host-specific permission and installation compatibility | Drift into a competing source catalog or arbitrary filesystem agent runtime |
+| `adapters/pi/` | Narrow host-specific reviewer permissions and artifact compatibility | Drift into a competing source catalog or arbitrary filesystem agent runtime |
 | `scripts/` | Local install/removal/dry-run, canonical source checks, compatibility preflight and packaging | Model orchestration, independent scoring or general-purpose command execution |
 | `distribution/` | Portable pack metadata/export preparation | Claim packaging implies a published live listing or production deployment |
 
@@ -46,8 +46,8 @@ Use [CONTRIBUTING.md](CONTRIBUTING.md) and `skill-contract-review` for the autho
 
 - **Default reviewer = read-only.** Optional `review_artifact` access is a scoped sink into the configured run root, not general file write; coordinator's `review_artifact_read` is a selective named report read, not unrestricted browsing.
 - Storage is inert until `AGENTS_COOKBOOK_RUN_DIR` is explicitly set. Reject path traversal, foreign run IDs and escapes from the selected root. A fake passing receipt does not authorize arbitrary filesystem writes.
-- Native OpenCode/Pi adapter permissions are distinct. Never broaden a reviewer child process just to satisfy a host upgrade; preserve its deny-by-default contract and run actual native compatibility checks.
-- OpenCode full support currently targets v1.x and Pi's `pi-open-agents` integration has a verified compatibility boundary at **0.1.26**; version 0.1.27 is incompatible with the current read-only inheritance model. Do not assert that unknown future versions work without real tests.
+- Preserve the native deny-by-default reviewer boundary across host upgrades and run actual compatibility checks before claiming support.
+- OpenCode setup exposes canonical prompts only. The native review flow uses Pi and `pi-open-agents` **0.1.26**. Version 0.1.27 is incompatible with the current read-only inheritance model. Do not assert that unknown future versions work without real tests.
 - The **model provider/host owns context limits and compaction**. `protocols/context-discipline.md` is evidence-selection guidance, not a universal token reserve, model window requirement or admission threshold.
 - An installation script may mutate a developer's host configuration. Use its `--dry-run`, conflict backups, exact canonical path checks and documented `--force` controls; never delete user files or follow untrusted symlinks without explicit permission.
 - This is a **public repository**: no private project names, source paths, customer/user screenshots, proprietary prompts, credentials, unreleased model data or private runtime traces in public examples/issues/PRs/CI logs.
@@ -77,7 +77,7 @@ python3 scripts/test-package-agensi.py
 python3 scripts/package-agensi.py --output-dir dist/agensi
 ```
 
-`scripts/preflight-opencode-ping-pong.sh` and `scripts/preflight-pi-ping-pong.sh` are opt-in runtime checks requiring appropriate installed host/version. These are **not** necessary for everyone who loads a single skill. Do not trigger automatic model campaigns or burn GitHub Actions minutes for a docs-only rewrite beyond existing repository policy.
+`scripts/preflight-pi-ping-pong.sh` is the opt-in preflight for the installed Pi reviewer flow. Individual skill use has no preflight prerequisite. Do not trigger automatic model campaigns or burn GitHub Actions minutes for a docs-only rewrite beyond existing repository policy.
 
 The Agensi exporter builds candidate packs, **not** published Agensi listings. Publishing or replacing listings requires a separate explicit submission/approval. It must not upload unrelated local files or private project content.
 

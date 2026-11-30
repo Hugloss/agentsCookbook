@@ -7,7 +7,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 repo_root="$(ac_repo_root_from_script "${BASH_SOURCE[0]}")"
 agent_src_dir="$(ac_agent_source_dir "$repo_root")"; skill_src_dir="$(ac_skill_source_dir "$repo_root")"
 AC_SKILL_NAMES="$(ac_skill_names "$repo_root")"
-opencode_adapter="$(ac_opencode_artifact_adapter "$repo_root")"; pi_adapter="$(ac_pi_artifact_adapter "$repo_root")"
+pi_adapter="$(ac_pi_artifact_adapter "$repo_root")"
 failures=0
 pass() { printf 'CHECK name=%s status=pass %s\n' "$1" "${2:-}"; }
 fail() { failures=$((failures + 1)); printf 'CHECK name=%s status=fail %s\n' "$1" "${2:-}"; }
@@ -76,26 +76,20 @@ done
 for primary_file in $AC_PRIMARY_AGENT_FILES; do
   file="$agent_src_dir/$primary_file"; name="${primary_file%.md}"
   if grep -Fq '  "*": deny' "$file" && grep -q '^  review_artifact_read: allow$' "$file" && ! grep -q '^  review_artifact: allow$' "$file"; then pass "primary_artifact_authority_$name" selective_read=true; else fail "primary_artifact_authority_$name" authority_mismatch; fi
-  # Pi names its native delegation tool subagent; task is OpenCode's key.
   # pi-open-agents enforces exact allowedAgents and maxDepth on execution.
   if grep -q '^  subagent: allow$' "$file" && grep -q '^maxDepth: 1$' "$file"; then pass "primary_pi_delegation_$name" native_subagent=true; else fail "primary_pi_delegation_$name" permission_or_depth_mismatch; fi
 done
 
-for pair in "opencode:$opencode_adapter" "pi:$pi_adapter"; do
-  runtime="${pair%%:*}"; file="${pair#*:}"
-  if [ ! -f "$file" ]; then fail "artifact_adapter_$runtime" missing; continue; fi
-  if grep -Fq 'AGENTS_COOKBOOK_RUN_DIR' "$file" && grep -Fq 'flag: "wx"' "$file" && grep -Fq 'review_artifact_read' "$file" && ! grep -Eq 'path:[[:space:]]*(Type\.|tool\.schema)' "$file"; then pass "artifact_adapter_$runtime" bounded_root=true no_arbitrary_path=true no_overwrite=true; else fail "artifact_adapter_$runtime" safety_contract_mismatch; fi
-done
-
-# Exercise the OpenCode plugin with a foreign working directory and a hostile
-# project-local reviewer list. The adapter must use only its cookbook catalog.
-if opencode_boundary_output="$(node "$repo_root/scripts/check-opencode-reviewer-boundary.js" 2>&1)"; then
-  opencode_boundary_status=0
+if [ ! -f "$pi_adapter" ]; then
+  fail artifact_adapter_pi missing
+elif grep -Fq 'AGENTS_COOKBOOK_RUN_DIR' "$pi_adapter" &&
+     grep -Fq 'flag: "wx"' "$pi_adapter" &&
+     grep -Fq 'review_artifact_read' "$pi_adapter" &&
+     ! grep -Eq 'path:[[:space:]]*Type\.' "$pi_adapter"; then
+  pass artifact_adapter_pi 'bounded_root=true no_arbitrary_path=true no_overwrite=true'
 else
-  opencode_boundary_status=$?
+  fail artifact_adapter_pi safety_contract_mismatch
 fi
-printf '%s\n' "$opencode_boundary_output"
-[ "$opencode_boundary_status" -eq 0 ] || fail opencode_reviewer_runtime_boundary "status=$opencode_boundary_status"
 
 # This Pi family exposes TypeBox through the `typebox` peer used by
 # pi-open-agents. Pin the import contract so syntax-only checks cannot hide a
@@ -107,9 +101,9 @@ else
 fi
 
 # pi-open-agents cannot derive a finite child --tools whitelist from a
-# wildcard permission block. Canonical reviewers intentionally keep wildcard
-# deny-by-default for OpenCode, so the Pi adapter owns an explicit child-process
-# boundary. Prove that contract independently of the runtime package.
+# wildcard permission block. The Pi adapter enforces the canonical reviewers'
+# deny-by-default permissions at the child-process boundary. Prove that contract
+# independently of the runtime package.
 if pi_boundary_output="$(node "$repo_root/scripts/check-pi-reviewer-boundary.js" 2>&1)"; then
   pi_boundary_status=0
 else
@@ -120,5 +114,5 @@ printf '%s\n' "$pi_boundary_output"
 
 if [ -d "$repo_root/.agents/skills" ] || [ -d "$repo_root/.opencode/agents" ]; then fail hidden_source_layout present; else pass hidden_source_layout absent; fi
 
-if [ "$failures" -eq 0 ]; then printf 'SUMMARY status=pass agents=12 skills=%s adapters=2 mandatory_flow_reviewers=9\n' "$expected_skill_count"; exit 0; fi
+if [ "$failures" -eq 0 ]; then printf 'SUMMARY status=pass agents=12 skills=%s adapters=1 mandatory_flow_reviewers=9\n' "$expected_skill_count"; exit 0; fi
 printf 'SUMMARY status=fail failures=%s\n' "$failures"; exit 1

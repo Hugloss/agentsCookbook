@@ -7,17 +7,6 @@ allowedAgents: [plan-improver-model2, plan-improver-model3, plan-validation-desi
 permission:
   "*": deny
   subagent: allow
-  task:
-    "*": deny
-    plan-improver-model2: allow
-    plan-improver-model3: allow
-    plan-validation-designer: allow
-    plan-coverage-reviewer: allow
-    plan-red-team-gate: allow
-    plan-implementation-simulator: allow
-    plan-fact-auditor: allow
-    plan-contract-checker: allow
-    code-performance-optimization-auditor: allow
   read: allow
   grep: allow
   glob: allow
@@ -42,12 +31,8 @@ This file is a reusable routing prompt from Agents Cookbook. It is an optional c
 
 ## Runtime delegation
 
-Use the tool actually exposed:
-
-- OpenCode: `task({ description: "<short label>", prompt: "<body>", subagent_type: "<reviewer>" })`
-- Pi + `pi-open-agents`: `subagent({ agent: "<reviewer>", task: "<body>" })`
-
-Never call both. Exactly one reviewer call must be attempted.
+Use `subagent({ agent: "<reviewer>", task: "<body>" })` with Pi and `pi-open-agents`.
+Attempt exactly one reviewer call.
 
 ## Reviewer selection
 

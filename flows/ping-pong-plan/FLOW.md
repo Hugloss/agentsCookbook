@@ -33,4 +33,4 @@ Each review receives a bounded evidence packet. Later reviewers receive the curr
 
 ## Current runtime note
 
-`ping-pong-plan` currently keeps orchestration instructions inline because its OpenCode/Pi authority contract denies direct skill loading. Do not move this flow file into runtime-required context until both harnesses prove a whitelisted orchestration loader preserves the same authority and reliability.
+`ping-pong-plan` keeps orchestration instructions inline because the Pi coordinator has no direct skill-loading permission. Moving these instructions into a runtime-loaded file would require qualifying a loader that preserves the coordinator's authority.

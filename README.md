@@ -38,14 +38,15 @@ Prompt text, runtime compatibility and behavioral evaluation are qualified
 separately.
 
 - Canonical-source checks verify one source per skill and agent and preserve the catalog and adapter boundary.
-- Runtime preflights check the effective OpenCode or Pi installation, enabled tools, permissions, session evidence and artifact contracts; unsupported combinations fail closed instead of being treated as compatible.
+- Pi preflight checks the installed host, extension and canonical links. Native session and artifact checks cover completed reviewer work and its evidence.
 - EvalShot owns reusable frozen corpora, runners, oracles, scoring and reports. Loading a skill or passing structural CI does not establish behavioral accuracy.
 - Material claims remain scoped to the evidence that produced them: definition review, representative application, native runtime qualification or a model-backed evaluation campaign.
 
 The 2026-10-30 catalog and runtime checkpoint covered 85 skills, 12 agent
-roles, two adapters and nine mandatory reviewers, including focused OpenCode
-and artifact/session regressions plus native OpenCode/Pi compatibility
-checks. Its exact results and limits are recorded in [PR #270](https://github.com/Hugloss/agentsCookbook/pull/270), the [skill review](docs/skill-quality-review-2026-10-30.md), and the [runtime compatibility review](docs/runtime-compatibility-review-2026-10-30.md).
+roles and nine mandatory reviewers. The task and hosts tested at that revision
+are recorded in [PR #270](https://github.com/Hugloss/agentsCookbook/pull/270),
+the [skill review](docs/skill-quality-review-2026-10-30.md), and the
+[historical compatibility review](docs/runtime-compatibility-review-2026-10-30.md).
 
 
 ## Related projects and ownership
@@ -69,7 +70,7 @@ in EvalShot while each responsibility still has one explicit owner.
 
 | You want to use it in | Start here | What you get |
 | --- | --- | --- |
-| OpenCode or Pi | [30-second setup](#30-second-setup) and [installation guide](docs/installation.md) | Skills, supported agent wrappers, and host adapters linked from one checkout. |
+| OpenCode or Pi | [30-second setup](#30-second-setup) and [installation guide](docs/installation.md) | Canonical agents and skills linked from one checkout. Pi also gets the native review adapter. |
 | A native skill-capable environment, including supported ChatGPT environments | [Complete-folder import](docs/installation.md#prompt-only-use) and [delivery routes](docs/agensi-distribution.md#choose-the-delivery-route) | The selected skill and its resources, using the host's supported import workflow. |
 | A host connected to Agensi | [Pack selection and publication](docs/agensi-distribution.md) | Skills and supporting text retrieved through MCP after their listings are published. |
 
@@ -80,11 +81,9 @@ To choose a prompt for a particular task, use [Start here](#start-here) or the
 
 The Markdown prompts are platform-independent. The repository helper installer is currently **tested on Ubuntu/Linux and WSL**; native macOS and native Windows installer support is not claimed yet.
 
-The helper links canonical prompts and the Pi adapter. It adds the OpenCode
-artifact plugin only when the selected `opencode` is 1.x and the destination
-matches an OpenCode configuration directory. If you use OpenCode 2, select its
-CLI before installing. For an existing V1 plugin load error, see
-[how to reconcile the old entry](docs/opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+The helper links canonical agents and skills for OpenCode and Pi. Pi supports
+the full native review flow, including optional artifact tools. For an existing
+OpenCode V1 plugin, see [how to archive the old entry](docs/opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
 
 Clone the repository and inspect what the helper would change.
 
@@ -102,14 +101,12 @@ scripts/link-opencode-local.sh
 
 The installer fails closed on unrelated conflicts unless you explicitly pass `--force`; forced conflicts are moved to timestamped backup paths before links are created.
 
-That installs the same canonical agent and skill sources for OpenCode and Pi.
 For another native skill-capable environment, copy or import the complete
 `skills/<name>/` folder, including its references and other resources. Loading
 `SKILL.md` directly also requires access to any resources that skill uses.
 
-Full OpenCode integration targets 1.x and was checked on 1.19.5. OpenCode 2 can
-use the standalone skills. The Pi adapter was checked
-with Pi 1.4.0 and `pi-open-agents` 0.1.26. Version 0.1.27 changes permission
+The Pi adapter was checked with Pi 1.4.0 and `pi-open-agents` 0.1.26.
+Version 0.1.27 changes permission
 inheritance and is incompatible with this reviewer flow. See the [version and evidence boundaries](docs/installation.md#runtime-versions)
 before upgrading a host or extension.
 
@@ -119,17 +116,10 @@ Check the repository's canonical source contracts with:
 scripts/check-canonical-sources.sh
 ```
 
-If you use the full planning/build agent flow, also run the preflight for your
-chosen host after installing its prerequisites:
-
-| Chosen host | Preflight |
-| --- | --- |
-| OpenCode 1.x | `scripts/preflight-opencode-ping-pong.sh` |
-| Pi with its agent integration enabled | `scripts/preflight-pi-ping-pong.sh` |
-
-These flow checks are optional for direct skill use. See
-[`docs/installation.md`](docs/installation.md) for prerequisites, custom install
-locations, removal guidance, update behavior, and platform support.
+For the full planning or build flow, run
+`scripts/preflight-pi-ping-pong.sh` after installing the Pi prerequisites.
+For host setup, custom destinations, and removal, see the
+[installation guide](docs/installation.md).
 
 ## Portable distribution and Agensi
 
@@ -343,11 +333,9 @@ Prompt methodology is intended to remain portable, but host-specific role metada
 
 ## OpenCode and Pi
 
-OpenCode and Pi consume the same canonical Markdown sources. Full runtime
-integration depends on the [checked host/extension versions](docs/installation.md#runtime-versions).
-Use the [30-second setup](#30-second-setup) to choose the installation path.
-
-Runtime adapters handle the small integration differences required by those hosts. They are not separate behavioral copies of the prompts.
+OpenCode uses the linked Markdown prompts. Pi uses the same sources and
+provides the native review flow with the
+[checked host and extension versions](docs/installation.md#runtime-versions).
 
 For cookbook adapter/session qualification and portable context-use guidance, see [`docs/local-runtime-qualification.md`](docs/local-runtime-qualification.md) and [`protocols/context-discipline.md`](protocols/context-discipline.md). Model context limits and compaction settings belong to the chosen provider and agent host (such as OpenCode or Pi). [EvalShot](https://github.com/Hugloss/EvalShot/blob/main/docs/model-context-observation.md) measures observed context behavior; it does not prescribe a universal model window.
 
@@ -365,9 +353,13 @@ See [EvalShot's evaluation guide](https://github.com/Hugloss/EvalShot/blob/main/
 
 ### Benchmarks and Agent Economics
 
-Benchmark execution, evaluation corpora, and the Agent Economics support toolkit live in **[EvalShot](https://github.com/Hugloss/EvalShot)**. EvalShot owns their runners, tests, configuration, and documentation. This repository owns the canonical skills, agent prompts, flows, protocols, and OpenCode/Pi adapters.
+Benchmark execution, evaluation corpora, and the Agent Economics support toolkit live in **[EvalShot](https://github.com/Hugloss/EvalShot)**. EvalShot owns their runners, tests, configuration, and documentation. This repository owns the canonical skills, agent prompts, flows, protocols, host installation helpers, and the Pi adapter.
 
 When running evaluations with EvalShot, point it at the cookbook checkout you want to test; the skills remain here as one canonical source. See [EvalShot's evaluation guide](https://github.com/Hugloss/EvalShot/blob/main/evals/README.md) and [Agent Economics documentation](https://github.com/Hugloss/EvalShot/blob/main/scripts/agent_economics/README.md).
+
+To reproduce a legacy OpenCode V1 full-flow benchmark, point EvalShot at a
+[pre-retirement cookbook checkout](https://github.com/Hugloss/agentsCookbook/tree/faeddd9e99b5441fcc74c0d1312c95adbe8c475d)
+that contains its V1 session checker.
 
 ## Repository layout
 
@@ -377,7 +369,7 @@ When running evaluations with EvalShot, point it at the cookbook checkout you wa
 | `skills/README.md` | The catalog, categories, and overlap boundaries. |
 | `agents/` | Thin role and coordinator prompts. |
 | `flows/` and `protocols/` | Optional composition recipes and portable evidence/context/output conventions. |
-| `adapters/` | OpenCode/Pi integration. |
+| `adapters/pi/` | Pi reviewer authority and artifact integration. |
 | `distribution/` | Pack metadata and selections of existing catalog categories. |
 | `scripts/` | Installation, validation, packaging, and artifact helpers. |
 | `docs/` | Architecture, usage, publishing, and lifecycle documentation. |

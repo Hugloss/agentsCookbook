@@ -19,7 +19,7 @@ jobs:
       - name: Canonical source contracts
         run: ./scripts/check-canonical-sources.sh
 
-      - name: Adapter smoke tests
+      - name: Installation and Pi smoke tests
         run: ./scripts/smoke-opencode-scripts.sh
 
       - name: Script behavior and installation regressions
@@ -33,7 +33,7 @@ jobs:
 
       - name: JavaScript syntax
         run: |
-          for script in scripts/*.js scripts/*.mjs adapters/opencode/*.js adapters/pi/*.js; do
+          for script in scripts/*.js adapters/pi/*.js; do
             node --check "$script"
           done
 

@@ -28,41 +28,34 @@ function fixture(t, checkoutName = 'checkout', { useDefaultGlobal = false } = {}
   };
   const bin = path.join(temp, 'bin');
   const opencode = path.join(bin, 'opencode');
+  const probe = path.join(temp, 'opencode-probe');
   fs.mkdirSync(bin);
-  fs.writeFileSync(opencode, '#!/bin/sh\n[ "$1" = --version ] || exit 2\nprintf \'%s\\n\' "$COOKBOOK_TEST_OPENCODE_VERSION"\n', { mode: 0o755 });
+  fs.writeFileSync(opencode, '#!/bin/sh\nprintf "called\\n" > "$COOKBOOK_TEST_OPENCODE_PROBE"\nprintf "1.19.5\\n"\n', { mode: 0o755 });
   const env = {
     ...process.env,
     PATH: `${bin}${path.delimiter}${process.env.PATH}`,
     XDG_CONFIG_HOME: xdg,
-    OPENCODE_CONFIG_DIR: destinations.global,
-    COOKBOOK_TEST_OPENCODE_VERSION: '1.19.5',
+    OPENCODE_CONFIG_DIR: path.join(temp, 'another-opencode-config'),
+    COOKBOOK_TEST_OPENCODE_PROBE: probe,
   };
-  if (useDefaultGlobal) delete env.OPENCODE_CONFIG_DIR;
-
-  function omitOpenCode() {
-    for (const program of ['bash', 'basename', 'cat', 'dirname', 'find', 'ln', 'mkdir', 'realpath', 'sort', 'xargs']) {
-      const lookup = spawnSync('bash', ['-c', 'command -v -- "$1"', 'fixture', program], { encoding: 'utf8' });
-      assert.equal(lookup.status, 0, lookup.stderr);
-      fs.symlinkSync(lookup.stdout.trim(), path.join(bin, program));
-    }
-    fs.symlinkSync(process.execPath, path.join(bin, 'node'));
-    fs.unlinkSync(opencode);
-    env.PATH = bin;
-  }
 
   function run(script, extra = [], expected = 0) {
-    const result = spawnSync('bash', [path.join(checkout, 'scripts', script),
-      ...(useDefaultGlobal ? [] : ['--global-dir', destinations.global]), '--pi-agent-dir', destinations.pi,
-      '--shared-skill-dir', destinations.skills, ...extra], {
+    const argv = [path.join(checkout, 'scripts', script)];
+    if (!useDefaultGlobal) argv.push('--global-dir', destinations.global);
+    if (!extra.includes('--reconcile-opencode-v2')) {
+      argv.push('--pi-agent-dir', destinations.pi, '--shared-skill-dir', destinations.skills);
+    }
+    const result = spawnSync('bash', [...argv, ...extra], {
       cwd: checkout, env, encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024,
     });
     assert.ifError(result.error);
     if (expected === 0) assert.equal(result.status, 0, result.stdout + result.stderr);
     else assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.equal(fs.existsSync(probe), false, 'setup probed the retired OpenCode runtime');
     return result;
   }
   return {
-    temp, checkout, destinations, env, omitOpenCode, run,
+    temp, checkout, destinations, run,
     entry: path.join(destinations.global, 'plugins', entryName),
   };
 }
@@ -75,7 +68,7 @@ function isLink(file) {
 test('installation discovers every canonical skill from a checkout with spaces', (t) => {
   const f = fixture(t, 'checkout with spaces', { useDefaultGlobal: true });
   f.run('link-opencode-local.sh');
-  assert.equal(fs.lstatSync(f.entry).isFile(), true);
+  assert.equal(fs.existsSync(path.dirname(f.entry)), false);
   const skills = fs.readdirSync(path.join(f.checkout, 'skills')).filter((name) =>
     fs.existsSync(path.join(f.checkout, 'skills', name, 'SKILL.md')));
   assert.ok(skills.length > 0);
@@ -139,55 +132,6 @@ test('a malformed or inconsistent adapter reviewer catalog is rejected before wr
   }
 });
 
-test('installed OpenCode entry resolves the SDK from the host and canonical behavior from a spaced checkout', async (t) => {
-  const f = fixture(t, 'checkout with spaces');
-  f.run('link-opencode-local.sh');
-  const entry = f.entry;
-  assert.equal(fs.lstatSync(entry).isFile(), true);
-  const sdk = path.join(f.destinations.global, 'node_modules', '@opencode-ai', 'plugin');
-  fs.mkdirSync(sdk, { recursive: true });
-  fs.writeFileSync(path.join(sdk, 'package.json'), '{"type":"module","exports":"./index.js"}\n');
-  fs.writeFileSync(path.join(sdk, 'index.js'), 'const schema={describe(){return this},optional(){return this}};export const tool=Object.assign(value=>value,{schema:{string:()=>schema}});\n');
-  assert.equal(fs.existsSync(path.join(f.checkout, 'node_modules')), false);
-  const previousRunDir = process.env.AGENTS_COOKBOOK_RUN_DIR;
-  process.env.AGENTS_COOKBOOK_RUN_DIR = path.join(f.temp, 'run');
-  try {
-    const loaded = await import(pathToFileURL(entry).href);
-    assert.deepEqual(Object.keys(loaded), ['AgentsCookbookReviewArtifacts']);
-    const { tool } = await loaded.AgentsCookbookReviewArtifacts();
-    const reviewer = 'plan-coverage-reviewer';
-    await tool.review_artifact.execute({ artifact_id: reviewer, summary: 'Entry check.', content: '# Entry check' }, { agent: reviewer, sessionID: 'entry-test' });
-    assert.equal(await tool.review_artifact_read.execute({ artifact_id: reviewer }, { agent: 'ping-pong-plan' }), '# Entry check\n');
-  } finally {
-    if (previousRunDir === undefined) delete process.env.AGENTS_COOKBOOK_RUN_DIR;
-    else process.env.AGENTS_COOKBOOK_RUN_DIR = previousRunDir;
-  }
-});
-
-test('modified OpenCode entries require backup for replacement and survive uninstall', (t) => {
-  const f = fixture(t);
-  f.run('link-opencode-local.sh');
-  const entry = f.entry;
-  const canonical = fs.readFileSync(entry, 'utf8');
-  const modified = `${canonical}// user change\n`;
-  fs.writeFileSync(entry, modified);
-  f.run('link-opencode-local.sh', [], 1);
-  assert.equal(fs.readFileSync(entry, 'utf8'), modified);
-  f.run('link-opencode-local.sh', ['--force']);
-  assert.equal(fs.readFileSync(entry, 'utf8'), canonical);
-  const backups = fs.readdirSync(path.dirname(entry)).filter(name => name.startsWith(`${path.basename(entry)}.agents-cookbook-backup-`));
-  assert.equal(backups.length, 1);
-  assert.equal(fs.readFileSync(path.join(path.dirname(entry), backups[0]), 'utf8'), modified);
-  fs.writeFileSync(entry, modified);
-  f.run('unlink-opencode-local.sh');
-  assert.equal(fs.readFileSync(entry, 'utf8'), modified);
-  assert.equal(fs.readFileSync(path.join(path.dirname(entry), backups[0]), 'utf8'), modified);
-});
-
-function assertPluginSkipped(result) {
-  assert.match(result.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=skipped(?:\s|$)/m);
-}
-
 function assertPromptsAndPiInstalled(f) {
   assert.equal(fs.realpathSync(path.join(f.destinations.global, 'agents', 'ping-pong-plan.md')),
     path.join(f.checkout, 'agents', 'ping-pong-plan.md'));
@@ -199,70 +143,73 @@ function assertPromptsAndPiInstalled(f) {
     path.join(f.checkout, 'skills', 'plan-gap-scout'));
 }
 
-test('skips the native OpenCode entry if host or destination compatibility is unverified', async (t) => {
-  for (const [label, version, useDefaultGlobal] of [
-    ['OpenCode 2', '2.4.3', true],
-    ['unsupported later major', '3.0.0', true],
-    ['unknown version', 'development build', true],
-    ['missing binary', null, true],
-    ['undiscovered custom destination', '1.19.5', false],
-  ]) {
-    await t.test(label, (t) => {
-      const f = fixture(t, 'checkout', { useDefaultGlobal });
-      delete f.env.OPENCODE_CONFIG_DIR;
-      if (version === null) f.omitOpenCode();
-      else f.env.COOKBOOK_TEST_OPENCODE_VERSION = version;
-      assertPluginSkipped(f.run('link-opencode-local.sh'));
-      assert.equal(fs.existsSync(path.dirname(f.entry)), false);
-      assertPromptsAndPiInstalled(f);
-    });
+function createLegacyEntry(f, legacyLink = false) {
+  const adapter = path.join(f.checkout, 'adapters', 'opencode', 'review-artifact.js');
+  assert.equal(fs.existsSync(adapter), false, 'legacy ownership must survive source removal');
+  fs.mkdirSync(path.dirname(f.entry), { recursive: true });
+  if (legacyLink) {
+    fs.symlinkSync(adapter, f.entry);
+    return adapter;
   }
-});
+  // Frozen bytes from the retired installer, including the checkout's file URL.
+  const content = [
+    '// Generated by agentsCookbook. Behavior lives in the canonical adapter.',
+    'import { tool } from "@opencode-ai/plugin";',
+    'import { AgentsCookbookReviewArtifacts as createArtifacts } from ' + JSON.stringify(pathToFileURL(adapter).href) + ';',
+    'export const AgentsCookbookReviewArtifacts = () => createArtifacts(tool);',
+    '',
+  ].join('\n');
+  fs.writeFileSync(f.entry, content);
+  return content;
+}
 
-test('uninstall and repeated relink on OpenCode 2 never recreate the V1 entry', (t) => {
-  const f = fixture(t, 'checkout', { useDefaultGlobal: true });
-  f.run('link-opencode-local.sh');
-  assert.equal(fs.lstatSync(f.entry).isFile(), true);
-  f.env.COOKBOOK_TEST_OPENCODE_VERSION = '2.4.3';
+function reconcileBackups(f) {
+  return fs.readdirSync(f.destinations.global)
+    .filter(name => name.startsWith(entryName + '.agents-cookbook-backup-'))
+    .map(name => path.join(f.destinations.global, name));
+}
+
+test('uninstall and repeated relink never recreate the retired OpenCode plugin', (t) => {
+  const f = fixture(t, 'checkout with spaces', { useDefaultGlobal: true });
+  const content = createLegacyEntry(f);
+
+  const firstInstall = f.run('link-opencode-local.sh');
+  assert.match(firstInstall.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=preserved(?:\s|$)/m);
+  assert.equal(fs.readFileSync(f.entry, 'utf8'), content);
+  assertPromptsAndPiInstalled(f);
+
+  const preview = f.run('unlink-opencode-local.sh', ['--dry-run']);
+  assert.match(preview.stdout, /^UNLINK type=OpenCodeArtifactEntry status=would_remove(?:\s|$)/m);
+  assert.equal(fs.readFileSync(f.entry, 'utf8'), content);
   f.run('unlink-opencode-local.sh');
   assert.equal(fs.existsSync(f.entry), false);
+  assert.deepEqual(fs.readdirSync(path.dirname(f.entry)), []);
 
   for (let repeat = 0; repeat < 2; repeat += 1) {
-    assertPluginSkipped(f.run('link-opencode-local.sh'));
-    assert.equal(fs.existsSync(path.dirname(f.entry)), false);
+    const result = f.run('link-opencode-local.sh');
+    assert.match(result.stdout, /^SUMMARY .*adapters=1 .*opencode_plugin=retired$/m);
+    assert.deepEqual(fs.readdirSync(path.dirname(f.entry)), []);
     assertPromptsAndPiInstalled(f);
   }
 });
 
-function reconcileBackups(f) {
-  return fs.readdirSync(f.destinations.global)
-    .filter(name => name.startsWith(`${entryName}.agents-cookbook-backup-`))
-    .map(name => path.join(f.destinations.global, name));
-}
-
-test('OpenCode 2 only retires exact owned V1 entries on explicit reconciliation', async (t) => {
-  for (const legacy of [false, true]) {
-    await t.test(legacy ? 'legacy symlink' : 'generated file', (t) => {
-      const f = fixture(t, 'checkout', { useDefaultGlobal: true });
-      const adapter = path.join(f.checkout, 'adapters', 'opencode', 'review-artifact.js');
-      f.run('link-opencode-local.sh');
-      const content = fs.readFileSync(f.entry, 'utf8');
+test('one-time reconciliation previews and archives exact legacy entries without setting up links', async (t) => {
+  for (const legacyLink of [false, true]) {
+    await t.test(legacyLink ? 'dangling legacy symlink' : 'generated file', (t) => {
+      const f = fixture(t, 'checkout with spaces');
+      const content = createLegacyEntry(f, legacyLink);
       const userPlugin = path.join(path.dirname(f.entry), 'custom-plugin.js');
       fs.writeFileSync(userPlugin, '// user plugin\n');
-      if (legacy) {
-        fs.unlinkSync(f.entry);
-        fs.symlinkSync(adapter, f.entry);
-      }
-      f.env.COOKBOOK_TEST_OPENCODE_VERSION = '2.4.3';
-      const defaultInstall = f.run('link-opencode-local.sh');
-      assert.match(defaultInstall.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=preserved(?:\s|$)/m);
-      const preview = f.run('link-opencode-local.sh', ['--reconcile-opencode-v2', '--dry-run']);
+      const reconcile = ['--reconcile-opencode-v2'];
+
+      const preview = f.run('link-opencode-local.sh', [...reconcile, '--dry-run']);
       assert.match(preview.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=would_archive(?:\s|$)/m);
-      assert.equal(isLink(f.entry), legacy);
-      assert.equal(legacy ? fs.readlinkSync(f.entry) : fs.readFileSync(f.entry, 'utf8'), legacy ? adapter : content);
+      assert.equal(isLink(f.entry), legacyLink);
+      assert.equal(legacyLink ? fs.readlinkSync(f.entry) : fs.readFileSync(f.entry, 'utf8'), content);
       assert.deepEqual(reconcileBackups(f), []);
 
-      f.run('link-opencode-local.sh', ['--reconcile-opencode-v2']);
+      const result = f.run('link-opencode-local.sh', reconcile);
+      assert.match(result.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=archived(?:\s|$)/m);
       assert.equal(fs.existsSync(f.entry), false);
       assert.equal(isLink(f.entry), false);
       assert.deepEqual(fs.readdirSync(path.dirname(f.entry)), ['custom-plugin.js']);
@@ -270,39 +217,27 @@ test('OpenCode 2 only retires exact owned V1 entries on explicit reconciliation'
       const backups = reconcileBackups(f);
       assert.equal(backups.length, 1);
       const backup = backups[0];
-      assert.equal(isLink(backup), legacy);
-      assert.equal(legacy ? fs.readlinkSync(backup) : fs.readFileSync(backup, 'utf8'), legacy ? adapter : content);
-      assertPromptsAndPiInstalled(f);
+      assert.equal(isLink(backup), legacyLink);
+      assert.equal(legacyLink ? fs.readlinkSync(backup) : fs.readFileSync(backup, 'utf8'), content);
 
-      f.run('link-opencode-local.sh', ['--reconcile-opencode-v2']);
+      const repeated = f.run('link-opencode-local.sh', reconcile);
+      assert.match(repeated.stdout, /^ENTRY type=OpenCodeArtifactPlugin status=absent(?:\s|$)/m);
       assert.deepEqual(reconcileBackups(f), backups);
-      assert.equal(fs.existsSync(f.entry), false);
+      for (const dir of [path.join(f.destinations.global, 'agents'), f.destinations.pi, f.destinations.skills]) {
+        assert.equal(fs.existsSync(dir), false);
+      }
     });
   }
 });
 
-test('reconciliation requires a V2 CLI and a discovered config destination', (t) => {
+test('reconciliation and uninstall preserve a modified entry and a foreign symlink', (t) => {
   const f = fixture(t);
-  f.run('link-opencode-local.sh');
-  const canonical = fs.readFileSync(f.entry, 'utf8');
-  const extra = ['--reconcile-opencode-v2'];
-
-  assert.match(f.run('link-opencode-local.sh', extra, 1).stderr, /requires OpenCode 2 on PATH/);
-  f.env.COOKBOOK_TEST_OPENCODE_VERSION = '2.4.3';
-  delete f.env.OPENCODE_CONFIG_DIR;
-  assert.match(f.run('link-opencode-local.sh', extra, 1).stderr, /matching OPENCODE_CONFIG_DIR/);
-  assert.equal(fs.readFileSync(f.entry, 'utf8'), canonical);
-  assert.deepEqual(reconcileBackups(f), []);
-});
-
-test('OpenCode 2 reconciliation preserves a modified entry and a foreign symlink even with --force', (t) => {
-  const f = fixture(t, 'checkout', { useDefaultGlobal: true });
-  f.run('link-opencode-local.sh');
-  const modified = `${fs.readFileSync(f.entry, 'utf8')}// user change\n`;
+  const modified = createLegacyEntry(f) + '// user change\n';
   fs.writeFileSync(f.entry, modified);
-  f.env.COOKBOOK_TEST_OPENCODE_VERSION = '2.4.3';
-  const extra = ['--force', '--reconcile-opencode-v2'];
-  f.run('link-opencode-local.sh', extra);
+  const reconcile = ['--force', '--reconcile-opencode-v2'];
+  const modifiedResult = f.run('link-opencode-local.sh', reconcile);
+  assert.match(modifiedResult.stdout, /status=preserved .*reason=ownership_not_verified/);
+  f.run('unlink-opencode-local.sh');
   assert.equal(fs.readFileSync(f.entry, 'utf8'), modified);
   assert.deepEqual(reconcileBackups(f), []);
 
@@ -310,7 +245,33 @@ test('OpenCode 2 reconciliation preserves a modified entry and a foreign symlink
   fs.writeFileSync(foreign, '// custom plugin\n');
   fs.unlinkSync(f.entry);
   fs.symlinkSync(foreign, f.entry);
-  f.run('link-opencode-local.sh', extra);
+  const foreignResult = f.run('link-opencode-local.sh', reconcile);
+  assert.match(foreignResult.stdout, /status=preserved .*reason=ownership_not_verified/);
+  f.run('unlink-opencode-local.sh');
   assert.equal(fs.readlinkSync(f.entry), foreign);
   assert.deepEqual(reconcileBackups(f), []);
+});
+
+test('reconciliation and uninstall preserve the entries of a symlinked plugin directory', (t) => {
+  const f = fixture(t);
+  const content = createLegacyEntry(f);
+  const plugins = path.dirname(f.entry);
+  const storedPlugins = path.join(f.temp, 'stored-plugins');
+  fs.renameSync(plugins, storedPlugins);
+  fs.symlinkSync(storedPlugins, plugins);
+
+  const result = f.run('link-opencode-local.sh', ['--reconcile-opencode-v2']);
+  assert.match(result.stdout, /status=preserved .*reason=symlinked_destination/);
+  f.run('unlink-opencode-local.sh');
+  assert.equal(fs.readFileSync(f.entry, 'utf8'), content);
+  assert.deepEqual(reconcileBackups(f), []);
+});
+
+test('destination options reject a missing directory instead of consuming dry-run', (t) => {
+  const f = fixture(t);
+  for (const script of ['link-opencode-local.sh', 'unlink-opencode-local.sh']) {
+    const result = f.run(script, ['--global-dir', '--dry-run'], 1);
+    assert.match(result.stderr, /--global-dir requires a directory argument/);
+  }
+  for (const dir of Object.values(f.destinations)) assert.equal(fs.existsSync(dir), false);
 });

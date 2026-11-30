@@ -7,8 +7,8 @@ const path = require('path');
 const { parsePiSession, collectPiTools, object } = require('./lib-pi-session');
 
 function usage() {
-  process.stdout.write(`Usage: scripts/export-review-artifacts.js --runtime opencode|pi --input FILE --out DIR [options]\n\n`);
-  process.stdout.write('Materialize reviewer outputs from an existing runtime trace without granting reviewers write access.\n\n');
+  process.stdout.write(`Usage: scripts/export-review-artifacts.js --runtime pi --input FILE --out DIR [options]\n\n`);
+  process.stdout.write('Materialize reviewer outputs from an existing Pi session without granting reviewers write access.\n\n');
   process.stdout.write('Pi exports use the active branch. The output directory must be absent or empty.\n\n');
   process.stdout.write('Options:\n');
   process.stdout.write('  --run-id ID              Stable run identifier (default: derived from input bytes).\n');
@@ -36,7 +36,7 @@ function parseArgs(argv) {
     else throw new Error(`Unknown option: ${arg}`);
   }
   if (out.help) return out;
-  if (!['opencode', 'pi'].includes(out.runtime)) throw new Error('--runtime must be opencode or pi.');
+  if (out.runtime !== 'pi') throw new Error('--runtime must be pi.');
   if (!out.input) throw new Error('--input is required.');
   if (!out.outputDir) throw new Error('--out is required.');
   return out;
@@ -113,65 +113,6 @@ function parsePi(raw) {
   return { calls, sessionId: session.header.id, scope: 'active-branch' };
 }
 
-function parseOpenCode(raw) {
-  const root = JSON.parse(raw);
-  if (!object(root) || !object(root.info) || typeof root.info.id !== 'string' || !root.info.id || !Array.isArray(root.messages)) {
-    throw new Error('OpenCode export: expected a native session info object and messages array.');
-  }
-  const calls = [];
-  const messageIds = new Set();
-  const partIds = new Set();
-  for (const message of root.messages) {
-    const info = message && message.info;
-    if (!object(info) || typeof info.id !== 'string' || !info.id || messageIds.has(info.id)
-        || info.sessionID !== root.info.id || !['user', 'assistant'].includes(info.role) || !Array.isArray(message.parts)) {
-      throw new Error('OpenCode export: invalid or duplicate message identity.');
-    }
-    messageIds.add(info.id);
-    const callIds = new Set();
-    for (const part of message.parts) {
-      if (!object(part) || typeof part.id !== 'string' || !part.id || partIds.has(part.id)
-          || part.sessionID !== root.info.id || part.messageID !== info.id || typeof part.type !== 'string') {
-        throw new Error('OpenCode export: invalid or duplicate part identity.');
-      }
-      partIds.add(part.id);
-      if (part.type !== 'tool') continue;
-      if (info.role !== 'assistant' || typeof part.callID !== 'string' || !part.callID || callIds.has(part.callID)) {
-        throw new Error('OpenCode export: invalid or duplicate tool-call identity.');
-      }
-      callIds.add(part.callID);
-      if (part.tool !== 'task') continue;
-      const state = part.state;
-      if (!object(state) || !object(state.input) || typeof state.input.subagent_type !== 'string' || !state.input.subagent_type) {
-        throw new Error('OpenCode export: task is missing structured state or reviewer identity.');
-      }
-      const output = normalizeOutput(state.output);
-      const runtimeStatus = typeof state.status === 'string' && state.status ? state.status : 'unknown';
-      const wrapper = output.match(/^<task\b([^>]*)>[\s\S]*<\/task>$/);
-      const taskState = wrapper && (wrapper[1].match(/\bstate=["']([^"']+)["']/) || [])[1];
-      const nativeWrapper = output.match(/^<task id="[^"]+" state="([^"]+)">\s*(?:<summary>[\s\S]*?<\/summary>\s*)?<task_result>([\s\S]*)<\/task_result>\s*<\/task>$/);
-      const resultEnvelope = output.match(/<task_result>([\s\S]*?)<\/task_result>\s*(?:<\/task>)?$/);
-      const recognizableEnvelope = /^<task(?:\s|>)/.test(output) || /^<task_result>/.test(output) || /^task_id:/.test(output);
-      let status = 'unknown';
-      if (['error', 'failed', 'cancelled', 'canceled', 'aborted'].includes(runtimeStatus) || taskState === 'error') status = 'failed';
-      else if (['running', 'pending'].includes(runtimeStatus) || (state.metadata && state.metadata.background === true) || taskState === 'running') status = 'incomplete';
-      else if (runtimeStatus === 'completed') {
-        if (!output || (resultEnvelope && !normalizeOutput(resultEnvelope[1]))) status = 'failed';
-        else if (recognizableEnvelope && !resultEnvelope) status = 'unknown';
-        else if (/^<task(?:\s|>)/.test(output) && !nativeWrapper) status = 'unknown';
-        else if (wrapper && taskState !== 'completed') status = 'unknown';
-        else status = 'succeeded';
-      }
-      calls.push({
-        reviewer: state.input.subagent_type, runtimeStatus, status, output,
-        error: status === 'failed' ? (normalizeOutput(state.error) || output || 'Reviewer returned no usable output.') : '',
-        toolCallId: part.callID,
-      });
-    }
-  }
-  return { calls, sessionId: root.info.id, scope: 'session' };
-}
-
 function artifactBody(call) {
   if (call.status === 'succeeded' && call.output) return `${call.output.trim()}\n`;
   const reason = call.error || `Runtime status: ${call.runtimeStatus}`;
@@ -192,7 +133,7 @@ function main() {
   const outputDir = path.resolve(options.outputDir);
   const source = fs.readFileSync(inputPath);
   const raw = source.toString('utf8');
-  const parsed = options.runtime === 'pi' ? parsePi(raw) : parseOpenCode(raw);
+  const parsed = parsePi(raw);
   const { calls } = parsed;
   const sourceHash = sha256(source);
   const runId = options.runId || `run-${sourceHash.slice(0, 16)}`;

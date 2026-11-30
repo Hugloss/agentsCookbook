@@ -1,6 +1,6 @@
 # Security Policy
 
-Agents Cookbook is primarily a prompt library, but the repository also contains installation helpers and narrow OpenCode/Pi adapters that run inside developer tooling. Security issues in those integration surfaces should be reported privately when possible.
+Agents Cookbook is a prompt library with installation helpers and a narrow Pi adapter that run inside developer tooling. Security issues in those integration surfaces should be reported privately when possible.
 
 ## Security-sensitive areas
 

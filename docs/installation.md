@@ -31,30 +31,19 @@ It assumes a Unix-like environment with:
 - Node.js for installation/removal ownership checks and repository validation scripts;
 - OpenCode and/or Pi only when you intend to use those runtime integrations.
 
-Scoped OpenCode session checks use the `sqlite3` CLI to inspect the native
-timeline; export-only checks support explicit whole-session scope. The local
-OpenCode regression suite also uses Python 3's standard-library SQLite driver
-for disposable database fixtures.
-
 The helper installer is not currently claimed as native macOS or native Windows support. On those platforms, use the Markdown prompts directly or adapt the install locations for your host.
 
 ## Runtime versions
 
-Release names alone do not establish compatibility. These are the concrete
-boundaries inspected on 2026-10-30:
+The installer links the same canonical prompts for OpenCode and Pi. Pi
+provides the native review flow. The checked Pi versions are from the
+2026-10-30 compatibility review.
 
 | Component | Evidence and integration status |
 | --- | --- |
-| OpenCode 1.19.5 (`opencode-ai`) | Official binary and SDK used for full preflight with artifacts off/on, all 12 agent tool sets/85 skills, and native artifact write/read plus denial controls. The adapter targets the 1.x API. A complete model-backed review flow was not run. |
-| OpenCode 2.2.4 (`@opencode/cli`) | Latest 2.x source checked; 2.2.3 binary probed. The plugin API and CLI differ. Full cookbook preflight rejects 2.x until a native port and qualification exist. Portable skill Markdown remains usable. |
 | Pi 1.4.0 (`@earendil-works/pi-coding-agent`) | Real extension loader and native permission/delegation helpers exercised in an isolated installation. Requires Node.js >=22.19.0. This evidence does not include a model-backed child session. |
 | `pi-open-agents` 0.1.26 | Concrete integration baseline after the lifecycle and delegation fixes. Pin it explicitly for this flow; run preflight against the actual installation. |
 | `pi-open-agents` 0.1.27 | Native inherited tool ceiling and rule composition block this cookbook's deny-by-default reviewer flow. Preflight rejects it. Later versions require fresh compatibility evidence. |
-
-Older versions of the helper installed the V1 entry regardless of OpenCode
-version. OpenCode 2.4.3 was reported to reject that entry at server load time.
-The current helper skips the V1 plugin when OpenCode 2 is selected. Full
-preflight still rejects V2. See the [failure analysis and V2 migration plan](opencode-v2-plugin-migration.md).
 
 The installer links cookbook files; it does not install, downgrade, or update
 your runtimes or third-party packages. For a Pi installation selected by the
@@ -92,12 +81,8 @@ The installer does not silently overwrite unrelated files. Conflicts fail closed
 
 ## Install
 
-Select the `opencode` binary that will use the configuration directory. The
-helper adds the V1 artifact plugin only when that binary reports version 1.x
-and the destination matches OpenCode's default config directory or an absolute
-`OPENCODE_CONFIG_DIR`. It skips the plugin for V2, a missing or unrecognized
-version, or an unmatched destination. It links the prompts and Pi adapter in
-all of these cases and reports the plugin decision in dry-run output.
+Link the canonical agents and skills and the Pi adapter from your cookbook
+checkout. The helper only links prompts for OpenCode and uses no OpenCode CLI.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
@@ -106,9 +91,8 @@ scripts/link-opencode-local.sh --dry-run
 scripts/link-opencode-local.sh
 ```
 
-Use OpenCode 2 for standalone skills. If OpenCode 2 reports a load error for
-an existing V1 entry, follow the
-[scoped reconciliation instructions](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+If the helper reports a V1 plugin left by an earlier installation, follow
+[the scoped archive instructions](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
 
 The default OpenCode destination is `$XDG_CONFIG_HOME/opencode` when set, or
 `~/.config/opencode`. Custom destinations are available through:
@@ -121,18 +105,12 @@ The default OpenCode destination is `$XDG_CONFIG_HOME/opencode` when set, or
 
 Use `scripts/link-opencode-local.sh --help` for the exact interface.
 
-For a custom OpenCode configuration, pass its absolute path as both
-`OPENCODE_CONFIG_DIR` and `--global-dir`. Use the same environment when you
-launch OpenCode. A version probe identifies the local CLI. If a V2 server
-also reads that destination, select V2 for linking or use a separate config
-for V1 artifact integration.
-
-### Install Pi alongside OpenCode 2
-
-With OpenCode 2 selected, run the standard helper above. It skips the OpenCode
-plugin and installs the Pi extension, Pi agents and shared skills. If you
-previously installed Pi with a separate `--global-dir`, reuse those destination
-options for updates and removal.
+Destination options control where the helper writes links. Configure your
+host to discover those paths. For example, pass the custom OpenCode config
+directory as `--global-dir` to the helper and set `OPENCODE_CONFIG_DIR` when
+starting OpenCode. For Pi, match `--pi-agent-dir` to `PI_CODING_AGENT_DIR`.
+If you change `--shared-skill-dir`, configure the custom path in the host's
+skill settings. Use the same destination options for updates and removal.
 
 ## What gets installed
 
@@ -140,25 +118,17 @@ The helper installs:
 
 - canonical agent Markdown files into OpenCode and Pi agent locations;
 - canonical skill directories into the shared skill location;
-- for a matching OpenCode 1.x configuration, a small plugin entry that imports the host's V1 SDK and delegates to the canonical review-artifact adapter;
-- the narrow Pi review-artifact extension.
+- the Pi review-artifact extension.
 
-The canonical files remain in the cloned repository. Agents, skills and the Pi
-adapter are linked. The four-line OpenCode entry contains only import/registration
-wiring; behavior remains in the canonical adapter. A symlink for that entry
-would resolve the SDK from the checkout instead of OpenCode's dependency
-directory. For OpenCode 1.x, the helper migrates the known former plugin
-symlink and verifies the exact generated bytes. In that configuration,
-`--force` backs up a conflicting entry before replacement. When the plugin is
-skipped, the helper leaves any existing entry in place by default.
+The canonical files remain in the cloned repository. Existing V1 OpenCode
+entries stay in place during ordinary linking.
 
 The installer does not install the host itself or Pi's `pi-open-agents` package.
 For the optional Pi agent roles and full review flows, install and enable
 `pi-open-agents` through Pi's normal package workflow before running the Pi
 preflight. See [Pi adapter responsibilities](../adapters/pi/README.md) and
 [local runtime prerequisites](local-runtime-qualification.md#host-compatibility-and-context-selection).
-The preflight checks the applicable runtime/package requirements. Loading a
-standalone skill does not require the full-flow integration.
+Preflight checks the Pi runtime and package requirements.
 
 ## Removing the cookbook
 
@@ -175,10 +145,10 @@ scripts/unlink-opencode-local.sh
 scripts/unlink-opencode-local.sh --global-dir DIR --pi-agent-dir DIR --shared-skill-dir DIR
 ```
 
-The uninstaller removes the exact unmodified generated OpenCode entry and
-recognized cookbook-owned links, including retired names whose source has been
-deleted. Link ownership requires a target in this checkout's same-named
-canonical or known legacy source. It preserves modified native entries, unrelated files, links
+The uninstaller removes recognized cookbook-owned links, including retired
+names whose source has been deleted, and any exact legacy V1 plugin owned by
+this checkout. Link ownership requires a target in this checkout's same-named
+canonical or known legacy source. It preserves modified entries, unrelated files, links
 from other checkouts, and custom aliases. Run it before deleting or moving your
 cookbook checkout so it can still identify the links it owns. Do not recursively
 delete an OpenCode/Pi configuration directory that may contain unrelated user content.
@@ -190,9 +160,8 @@ If you installed with `--force`, the installer may have created timestamped back
 Because runtime locations link to the clone, updating the checked-out repository changes the prompt content visible to supported hosts.
 
 After changing the checkout revision, rerun `scripts/link-opencode-local.sh`
-with the same destination options and the OpenCode CLI appropriate to that
-destination. The helper adds new names and removes retired links owned by that
-checkout. If you selected OpenCode 2, the helper skips the V1 entry again.
+with the same destination options. The helper adds new names and removes
+retired links owned by that checkout.
 Use `--dry-run` to inspect updates. Reload or restart the selected host so it
 discovers updated definitions.
 
@@ -242,16 +211,9 @@ node --test scripts/test-*.js
 node scripts/check-pi-reviewer-boundary.js
 ```
 
-For the optional Ping-Pong/Ping-Ping full review flows, run the preflight for
-the host you intend to use:
-
-| Selected host | Preflight |
-| --- | --- |
-| OpenCode 1.x | `scripts/preflight-opencode-ping-pong.sh` |
-| Pi with `pi-open-agents` enabled | `scripts/preflight-pi-ping-pong.sh` |
-
-These full-flow checks are not prerequisites for loading an individual skill.
-
-These preflight scripts verify repository/runtime contracts; they do not make general guarantees about your model server, operating system, or third-party host implementation.
+For the native Ping-Pong/Ping-Ping review flows, run
+`scripts/preflight-pi-ping-pong.sh` with `pi-open-agents` enabled. This check
+covers the installed Pi flow. Standalone skills load through the host's normal
+skill discovery.
 
 Benchmark execution, the behavioral evaluation corpus, and Agent Economics tooling are maintained separately in [EvalShot](https://github.com/Hugloss/EvalShot). They are not prerequisites for installing or using the cookbook. For model-backed benchmark evaluation of skills, see [EvalShot's evaluation guide](https://github.com/Hugloss/EvalShot/blob/main/evals/README.md). For runtime/profile promotion, follow [local runtime qualification](local-runtime-qualification.md). Ordinary contribution checks follow [evaluation ownership and evidence](../CONTRIBUTING.md#evaluation-ownership-and-evidence).

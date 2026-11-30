@@ -22,26 +22,21 @@ cleanup() { rm -rf "$temp_root"; }
 trap cleanup EXIT
 
 global_dir="$temp_root/global opencode"; pi_dir="$temp_root/pi agent"; skills_dir="$temp_root/shared skills"; target_dir="$temp_root/target repo"
-mkdir -p "$target_dir" "$global_dir/agents" "$global_dir/plugins" "$skills_dir" "$temp_root/bin"
-printf '#!/bin/sh\n[ "$1" = --version ] || exit 2\nprintf "1.19.5\\n"\n' >"$temp_root/bin/opencode"
-chmod +x "$temp_root/bin/opencode"
+mkdir -p "$target_dir" "$global_dir/agents" "$skills_dir" "$temp_root/bin"
 
-install_with_opencode_v1() {
+install_links() {
   local selected_config="$1"; shift
-  PATH="$temp_root/bin:$PATH" OPENCODE_CONFIG_DIR="$selected_config" \
-    "$repo_root/scripts/link-opencode-local.sh" --global-dir "$selected_config" "$@"
+  "$repo_root/scripts/link-opencode-local.sh" --global-dir "$selected_config" "$@"
 }
 
 ln -s "$repo_root/.opencode/agents/ping-pong-plan.md" "$global_dir/agents/ping-pong-plan.md"
 ln -s "$repo_root/.agents/skills/plan-gap-scout" "$skills_dir/plan-gap-scout"
-ln -s "$repo_root/adapters/opencode/review-artifact.js" "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN"
 mkdir -p "$pi_dir/extensions"
 ln -s "$repo_root/adapters/pi/review-artifact.js" "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
-install_with_opencode_v1 "$global_dir" --dry-run --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_links "$global_dir" --dry-run --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 [ -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] || fail dry_run_preserves_legacy_pi_extension
-[ -L "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" ] || fail dry_run_preserves_legacy_opencode_plugin
 pass link_dry_run
-install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_links "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 
 assert_link opencode_primary "$global_dir/agents/ping-pong-plan.md" "$repo_root/agents/ping-pong-plan.md"
 assert_link opencode_reviewer "$global_dir/agents/plan-coverage-reviewer.md" "$repo_root/agents/plan-coverage-reviewer.md"
@@ -51,17 +46,13 @@ assert_link pi_reviewer "$pi_dir/agents/plan-contract-checker.md" "$repo_root/ag
 assert_link shared_skill "$skills_dir/plan-gap-scout" "$repo_root/skills/plan-gap-scout"
 assert_link alternative_route_skill "$skills_dir/alternative-route-challenge" "$repo_root/skills/alternative-route-challenge"
 assert_link performance_skill "$skills_dir/code-performance-optimization-audit" "$repo_root/skills/code-performance-optimization-audit"
-ac_opencode_artifact_entry_matches "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" "$repo_root/adapters/opencode/review-artifact.js" || fail opencode_artifact_native_entry
-pass opencode_artifact_native_entry
+[ ! -e "$global_dir/plugins" ] && [ ! -L "$global_dir/plugins" ] || fail install_creates_opencode_plugin_directory
+pass opencode_prompt_links_only
 assert_link pi_artifact_extension "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION" "$repo_root/adapters/pi"
 [ -f "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION/index.js" ] || fail pi_extension_entry_missing
 [ -f "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION/reviewer-tool-boundary.js" ] || fail pi_extension_helper_missing
 [ ! -e "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] && [ ! -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] || fail pi_legacy_extension_not_migrated
 pass pi_extension_directory_complete
-
-PATH="$temp_root/bin:$PATH" OPENCODE_CONFIG_DIR="$global_dir" \
-  "$repo_root/scripts/preflight-opencode-ping-pong.sh" --quick --global-dir "$global_dir" --shared-skill-dir "$skills_dir" "$target_dir" >/dev/null
-pass opencode_quick_preflight
 
 # Regression: catch new numeric model-context requirements, not just the old
 # 98k values. Scope to canonical prompt/protocol sources; documentation may
@@ -93,7 +84,7 @@ if grep -REiq "$fixed_model_context_pattern" "$repo_root/agents" "$repo_root/flo
   fail numeric_model_context_in_canonical_prompt
 fi
 # Preflight checks flow/adapters, never model-window text or token arithmetic.
-if grep -Eq 'context_([0-9]+k|discipline)=true|grep[[:space:]][^;]*context[[:space:]_-]*(window|size|limit|ceiling)' "$repo_root/scripts/preflight-opencode-ping-pong.sh"; then
+if grep -Eq 'context_([0-9]+k|discipline)=true|grep[[:space:]][^;]*context[[:space:]_-]*(window|size|limit|ceiling)' "$repo_root/scripts/preflight-pi-ping-pong.sh"; then
   fail context_profile_gate_in_preflight
 fi
 pass runtime_owned_model_context
@@ -110,21 +101,21 @@ pass pi_preflight_verified_plugin
 ln -s "$repo_root/adapters/pi/review-artifact.js" "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
 if PATH="$temp_root/bin:$PATH" "$repo_root/scripts/preflight-pi-ping-pong.sh" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" "$target_dir" >/dev/null 2>&1; then fail pi_preflight_accepts_duplicate_legacy_extension; fi
 pass pi_preflight_rejects_duplicate_legacy_extension
-install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+install_links "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 
-install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" | grep 'status=already_correct' >/dev/null
+install_links "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" | grep 'status=already_correct' >/dev/null
 pass link_idempotent
 
 printf 'unrelated extension\n' >"$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY"
-if install_with_opencode_v1 "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null 2>&1; then fail pi_legacy_conflict_without_force; fi
-install_with_opencode_v1 "$global_dir" --force --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
+if install_links "$global_dir" --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null 2>&1; then fail pi_legacy_conflict_without_force; fi
+install_links "$global_dir" --force --pi-agent-dir "$pi_dir" --shared-skill-dir "$skills_dir" >/dev/null
 find "$pi_dir/extensions" -name "$AC_PI_ARTIFACT_EXTENSION_LEGACY.agents-cookbook-backup-*" -print -quit | grep . >/dev/null || fail pi_legacy_force_backup
 pass pi_legacy_conflict_preserved
 
 force_dir="$temp_root/force"; mkdir -p "$force_dir/agents"; printf 'conflict\n' >"$force_dir/agents/ping-pong-plan.md"
-if install_with_opencode_v1 "$force_dir" --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null 2>&1; then fail conflict_without_force; fi
+if install_links "$force_dir" --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null 2>&1; then fail conflict_without_force; fi
 pass conflict_without_force
-install_with_opencode_v1 "$force_dir" --force --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null
+install_links "$force_dir" --force --pi-agent-dir "$temp_root/force-pi" --shared-skill-dir "$temp_root/force-skills" >/dev/null
 find "$force_dir/agents" -name 'ping-pong-plan.md.agents-cookbook-backup-*' -print -quit | grep . >/dev/null
 pass force_backup
 
@@ -143,40 +134,39 @@ while read -r reviewer skill extra; do
 done <<EOF
 $AC_FLOW_REVIEWER_SKILL_MAP
 EOF
-if grep -Fq '^model: $model$' "$repo_root/scripts/preflight-opencode-ping-pong.sh"; then
+if grep -Fq '^model: $model$' "$repo_root/scripts/preflight-pi-ping-pong.sh"; then
   fail preflight_pins_reviewer_model_alias
 fi
 pass operator_owned_model_selection
 
-for adapter in "$repo_root/adapters/opencode/review-artifact.js" "$repo_root/adapters/pi/review-artifact.js"; do
-  grep -Fq 'AGENTS_COOKBOOK_RUN_DIR' "$adapter" || fail artifact_adapter_env "file=$adapter"
-  grep -Fq 'flag: "wx"' "$adapter" || fail artifact_adapter_no_overwrite "file=$adapter"
-  ! grep -Eq 'path:[[:space:]]*(Type\.|tool\.schema)' "$adapter" || fail artifact_adapter_arbitrary_path "file=$adapter"
-done
+pi_adapter="$(ac_pi_artifact_adapter "$repo_root")"
+grep -Fq 'AGENTS_COOKBOOK_RUN_DIR' "$pi_adapter" || fail artifact_adapter_env "file=$pi_adapter"
+grep -Fq 'flag: "wx"' "$pi_adapter" || fail artifact_adapter_no_overwrite "file=$pi_adapter"
+! grep -Eq 'path:[[:space:]]*Type\.' "$pi_adapter" || fail artifact_adapter_arbitrary_path "file=$pi_adapter"
 pass artifact_adapter_static_safety
 
-pi_trace="$temp_root/pi-trace.jsonl"; opencode_trace="$temp_root/opencode-export.json"; pi_artifacts="$temp_root/pi-artifacts"; opencode_artifacts="$temp_root/opencode-artifacts"
-node - "$pi_trace" "$opencode_trace" <<'NODE'
-const fs=require('fs');const [piPath,ocPath]=process.argv.slice(2);
+pi_trace="$temp_root/pi-trace.jsonl"; pi_artifacts="$temp_root/pi-artifacts"
+node - "$pi_trace" <<'NODE'
+const fs=require('fs');const [piPath]=process.argv.slice(2);
 const pi=[{type:'session',version:3,id:'session-artifacts',cwd:'/repo'},{type:'message',id:'u1',parentId:null,message:{role:'user',content:[{type:'text',text:'Review this plan.'}]}},{type:'message',id:'a1',parentId:'u1',message:{role:'assistant',content:[{type:'toolCall',id:'call-1',name:'subagent',arguments:{agent:'plan-coverage-reviewer',task:'review'}}]}},{type:'message',id:'r1',parentId:'a1',message:{role:'toolResult',toolCallId:'call-1',toolName:'subagent',isError:false,content:[{type:'text',text:'review complete'}],details:{agent:'plan-coverage-reviewer',status:'done',output:'# Coverage Design Review\n\n## Meaningful Coverage Gaps\n\nOne realistic gap.'}}},{type:'message',id:'a2',parentId:'r1',message:{role:'assistant',content:[{type:'toolCall',id:'call-2',name:'subagent',arguments:{agent:'plan-red-team-gate',task:'review'}}]}},{type:'message',id:'r2',parentId:'a2',message:{role:'toolResult',toolCallId:'call-2',toolName:'subagent',isError:true,content:[{type:'text',text:'model unavailable'}],details:{agent:'plan-red-team-gate',status:'error',output:''}}}];
 fs.writeFileSync(piPath,`${pi.map(JSON.stringify).join('\n')}\n`);
-const oc={info:{id:'session-opencode-artifacts'},messages:[{info:{id:'msg-1',sessionID:'session-opencode-artifacts',role:'assistant'},parts:[{type:'tool',tool:'task',id:'task-1',messageID:'msg-1',sessionID:'session-opencode-artifacts',callID:'call-1',state:{status:'completed',input:{subagent_type:'plan-fact-auditor'},output:'# Fact Audit Report\n\n## Fact Audit Verdict\n\nPass'}}]}]};fs.writeFileSync(ocPath,`${JSON.stringify(oc)}\n`);
 NODE
 node "$repo_root/scripts/export-review-artifacts.js" --runtime pi --input "$pi_trace" --out "$pi_artifacts" --run-id smoke-pi --subject-id plan-v2 --subject-revision 2 >/dev/null
-node "$repo_root/scripts/export-review-artifacts.js" --runtime opencode --input "$opencode_trace" --out "$opencode_artifacts" --run-id smoke-opencode >/dev/null
-node - "$pi_artifacts" "$opencode_artifacts" <<'NODE'
-const fs=require('fs'),path=require('path');const [piDir,ocDir]=process.argv.slice(2);const pi=JSON.parse(fs.readFileSync(path.join(piDir,'manifest.json'),'utf8')),oc=JSON.parse(fs.readFileSync(path.join(ocDir,'manifest.json'),'utf8'));if(pi.counts.total!==2||pi.counts.succeeded!==1||pi.counts.failed!==1)process.exit(1);if(pi.subject.id!=='plan-v2'||pi.subject.revision!=='2')process.exit(1);const receipt=JSON.parse(fs.readFileSync(path.join(piDir,pi.reviewers[0].receipt),'utf8'));if(!receipt.output_sha256||receipt.reviewer!=='plan-coverage-reviewer'||!receipt.headings.includes('Coverage Design Review'))process.exit(1);if(oc.counts.total!==1||oc.counts.succeeded!==1||oc.reviewers[0].reviewer!=='plan-fact-auditor')process.exit(1);
+node - "$pi_artifacts" <<'NODE'
+const fs = require('fs');
+const path = require('path');
+const [piDir] = process.argv.slice(2);
+const pi = JSON.parse(fs.readFileSync(path.join(piDir, 'manifest.json'), 'utf8'));
+if (pi.counts.total !== 2 || pi.counts.succeeded !== 1 || pi.counts.failed !== 1) process.exit(1);
+if (pi.subject.id !== 'plan-v2' || pi.subject.revision !== '2') process.exit(1);
+const receipt = JSON.parse(fs.readFileSync(path.join(piDir, pi.reviewers[0].receipt), 'utf8'));
+if (!receipt.output_sha256 || receipt.reviewer !== 'plan-coverage-reviewer' || !receipt.headings.includes('Coverage Design Review')) process.exit(1);
 NODE
 pass review_artifact_export
-
-node "$repo_root/scripts/smoke-opencode-runtime.mjs"
-pass opencode_runtime_contract_regressions
 
 for script in "$repo_root"/scripts/*.sh; do bash -n "$script"; done
 node --check "$repo_root/scripts/check-pi-session.js"
 node --check "$repo_root/scripts/export-review-artifacts.js"
-node --check "$repo_root/scripts/smoke-opencode-runtime.mjs"
-node --check "$repo_root/adapters/opencode/review-artifact.js"
 node --check "$repo_root/adapters/pi/index.js"
 node --check "$repo_root/adapters/pi/review-artifact.js"
 node --check "$repo_root/adapters/pi/reviewer-tool-boundary.js"
@@ -189,9 +179,8 @@ rm -- "$global_dir/agents/ping-pong-plan.md"; printf 'user file\n' >"$global_dir
 [ ! -e "$pi_dir/agents/plan-contract-checker.md" ] && [ ! -L "$pi_dir/agents/plan-contract-checker.md" ] || fail unlink_removes_pi_agent
 [ ! -e "$skills_dir/plan-gap-scout" ] && [ ! -L "$skills_dir/plan-gap-scout" ] || fail unlink_removes_shared_skill
 [ ! -e "$skills_dir/alternative-route-challenge" ] && [ ! -L "$skills_dir/alternative-route-challenge" ] || fail unlink_removes_alternative_skill
-[ ! -e "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" ] && [ ! -L "$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN" ] || fail unlink_removes_opencode_adapter
 [ ! -e "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION" ] && [ ! -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION" ] || fail unlink_removes_pi_adapter
 [ ! -e "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] && [ ! -L "$pi_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" ] || fail unlink_removes_legacy_pi_adapter
 pass unlink_safe
 
-printf 'SUMMARY status=pass agents=12 skills=%s adapters=2 mandatory_flow_reviewers=9\n' "$expected_skill_count"
+printf 'SUMMARY status=pass agents=12 skills=%s adapters=1 mandatory_flow_reviewers=9\n' "$expected_skill_count"

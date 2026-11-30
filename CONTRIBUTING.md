@@ -13,7 +13,7 @@ Good contributions usually do one of these:
 - sharpen an existing invariant, proof requirement, or false-positive boundary;
 - add a genuinely missing failure class or discovery question;
 - improve public documentation, examples, portability, or installation clarity;
-- fix OpenCode/Pi adapter behavior without duplicating prompt methodology;
+- fix installation or Pi adapter behavior without duplicating prompt methodology;
 - add evaluation evidence that helps distinguish one skill from neighboring skills.
 
 Avoid adding generic “code quality”, “maintainability”, “best practices”, or “architecture review” mega-skills.
@@ -182,7 +182,7 @@ scripts/smoke-opencode-scripts.sh
 scripts/smoke-run-artifacts.sh
 ```
 
-The GitHub workflow validates canonical prompts, adapters, artifact integrity, reviewer authority, and JavaScript/shell syntax on Ubuntu. These checks run without a benchmark checkout or Python environment. EvalShot owns the benchmark and Agent Economics test suites. Real model-backed OpenCode/Pi qualification remains a host-environment check; follow [local runtime qualification](docs/local-runtime-qualification.md) for the applicable evidence.
+The GitHub workflow validates canonical prompts, installation, the Pi adapter, artifact integrity, reviewer authority, and JavaScript/shell syntax on Ubuntu. These checks run without a benchmark checkout or Python environment. EvalShot owns the benchmark and Agent Economics test suites. For model-backed qualification of the Pi review flow, follow [local runtime qualification](docs/local-runtime-qualification.md).
 
 The distribution step additionally uses the runner's Python 3 standard library
 to check and build [Agensi pack candidates](docs/agensi-distribution.md); it needs

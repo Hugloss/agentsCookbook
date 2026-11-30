@@ -1,5 +1,12 @@
 # Script and runtime compatibility review — 2026-10-30
 
+This report records the runtime behavior and checks at the October checkpoint.
+For the exact reviewed code and commands, see the
+[pinned report and cookbook checkout](https://github.com/Hugloss/agentsCookbook/blob/1a5f9a13924c0b6e0b43ac73ab06474aea056b20/docs/runtime-compatibility-review-2026-10-30.md).
+OpenCode V1 integration has since been retired. See the
+[current installation guide](installation.md) and
+[Pi runtime qualification](local-runtime-qualification.md).
+
 ## Conclusion
 
 The skills review needed a corresponding script review. Strong prompt contracts
@@ -7,11 +14,9 @@ do not compensate for an extension that fails to load, ineffective delegation
 permissions, stale installed definitions, or a validator that counts failed work
 as successful. This review found concrete instances of each.
 
-The repairs extend the same consolidated skill-quality PR. The reproducible
-integration baseline is OpenCode 1.19.5 and Pi 1.4.0 with `pi-open-agents` 0.1.26.
-OpenCode 2 and `pi-open-agents` 0.1.27 have explicit incompatibility boundaries.
-The cookbook does not silently migrate a host, weaken native permission
-inheritance, or treat a package version as proof of a completed review.
+The repaired integration at this checkpoint used OpenCode 1.19.5 and Pi 1.4.0
+with `pi-open-agents` 0.1.26. The audit recorded incompatibilities for OpenCode 2
+and `pi-open-agents` 0.1.27.
 
 The starting cookbook revision for this script review was
 `ae6cf4e1ea01cbbcedffb1e6a8c974bc8ac7fb51`, following the
@@ -217,52 +222,9 @@ Final local checks passed:
 | Pi native 1.4.0 + extension 0.1.27 | Expected incompatibility reproduced: all 3 parent delegation checks fail because the native ceiling removes `read`. |
 | Syntax and whitespace | Script/adapter JavaScript, shell syntax and `git diff --check` pass. |
 
-The repository gates exercise the changed failure paths without installing
-third-party runtimes or calling a model in ordinary CI:
-
-```bash
-scripts/check-canonical-sources.sh
-scripts/smoke-opencode-scripts.sh
-scripts/smoke-run-artifacts.sh
-node --test scripts/test-*.js
-node scripts/check-pi-reviewer-boundary.js
-```
-
-`smoke-opencode-scripts.sh` includes the focused OpenCode CLI/session/adapter
-regressions. Its CLI transport is a fixture; the artifact implementation is real
-with the host's schema factory substituted. The Pi boundary suite models the
-uninitialized loader lifecycle and checks actual adapter functions. Neither is
-described as a native model execution.
-
-The separate, optional `scripts/check-pi-native-compatibility.js` loads explicitly
-supplied installed Pi/extension packages and exercises their real helpers. It
-does not download packages, change user configuration, start a child Pi, or call
-a model. Its injected child-execution dependency is stated in the output.
-
-After selecting the checked OpenCode version and installing the cookbook, the
-native artifact path can be probed without a model call:
-
-```bash
-export AGENTS_COOKBOOK_RUN_DIR="$(mktemp -d)"
-scripts/preflight-opencode-ping-pong.sh
-opencode debug agent plan-coverage-reviewer --tool review_artifact \
-  --params '{"artifact_id":"plan-coverage-reviewer","summary":"Native transport check.","content":"# Native transport check"}'
-opencode debug agent ping-pong-plan --tool review_artifact_read \
-  --params '{"artifact_id":"plan-coverage-reviewer"}'
-node scripts/check-run-artifacts.js --run-dir "$AGENTS_COOKBOOK_RUN_DIR" \
-  --reviewer plan-coverage-reviewer
-```
-
-The corresponding denial controls are a primary calling `review_artifact` and
-the selected reviewer supplying another reviewer's ID; both must fail. Use a
-fresh run directory for each probe, and unset the variable afterward. These
-commands test native transport, not a completed reviewer analysis.
-
-For a future host upgrade, recheck the exact package/source and effective native
-contracts; add a regression for any observed break; then run the appropriate
-native compatibility check. Complete model-backed sessions remain required for
-claims about actual reviewer execution, model quality, context behavior or
-profile promotion. Follow [local runtime qualification](local-runtime-qualification.md).
+The checkpoint's [validation commands and scope](https://github.com/Hugloss/agentsCookbook/blob/1a5f9a13924c0b6e0b43ac73ab06474aea056b20/docs/runtime-compatibility-review-2026-10-30.md#validation-and-maintenance-contract)
+include the retired OpenCode V1 native probes and distinguish them from
+fixture tests. The current Pi guide documents the supported qualification path.
 
 “Platinum” here means explicit contracts, source-grounded compatibility, tested
 failure paths and honest unknowns. This audit does not certify every future host

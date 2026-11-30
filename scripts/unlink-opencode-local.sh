@@ -9,8 +9,8 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/unlink-opencode-local.sh [--dry-run] [--global-dir DIR] [--pi-agent-dir DIR] [--shared-skill-dir DIR]
 
-Remove only this checkout's agent/skill/adapter symlinks and exact unmodified
-OpenCode native entry. Preserve foreign or modified files.
+Remove this checkout's agent, skill and Pi extension symlinks, and any exact
+legacy OpenCode entry. Preserve foreign or modified files.
 USAGE
 }
 
@@ -19,9 +19,9 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --help) usage; exit 0 ;;
     --dry-run) dry_run=true ;;
-    --global-dir) shift; [ "$#" -gt 0 ] || ac_die "--global-dir requires a directory"; global_dir_arg="$1" ;;
-    --pi-agent-dir) shift; [ "$#" -gt 0 ] || ac_die "--pi-agent-dir requires a directory"; pi_agent_dir_arg="$1" ;;
-    --shared-skill-dir) shift; [ "$#" -gt 0 ] || ac_die "--shared-skill-dir requires a directory"; shared_skill_dir_arg="$1" ;;
+    --global-dir) shift; ac_require_directory_arg --global-dir "${1:-}"; global_dir_arg="$1" ;;
+    --pi-agent-dir) shift; ac_require_directory_arg --pi-agent-dir "${1:-}"; pi_agent_dir_arg="$1" ;;
+    --shared-skill-dir) shift; ac_require_directory_arg --shared-skill-dir "${1:-}"; shared_skill_dir_arg="$1" ;;
     --*) usage >&2; ac_die "unknown option: $1" ;;
     *) usage >&2; ac_die "unexpected argument: $1" ;;
   esac
@@ -31,7 +31,6 @@ done
 repo_root="$(ac_repo_root_from_script "${BASH_SOURCE[0]}")"
 agent_src_dir="$(ac_agent_source_dir "$repo_root")"
 skill_src_dir="$(ac_skill_source_dir "$repo_root")"
-opencode_adapter="$(ac_opencode_artifact_adapter "$repo_root")"
 pi_adapter="$(ac_pi_artifact_adapter "$repo_root")"
 pi_adapter_dir="$(dirname -- "$pi_adapter")"
 if [ -n "$global_dir_arg" ]; then global_dir="$(ac_absolute_path "$global_dir_arg")"; elif ! global_dir="$(ac_default_global_dir)"; then ac_die "HOME is not set"; fi
@@ -77,18 +76,18 @@ for candidate in "$global_dir/skills/"*; do
   name="${candidate##*/}"
   remove_owned_link "$candidate" "$repo_root/.opencode/skills/$name" "OlderLegacySkill"
 done
-opencode_entry="$global_dir/plugins/$AC_OPENCODE_ARTIFACT_PLUGIN"
-if ac_opencode_artifact_entry_matches "$opencode_entry" "$opencode_adapter"; then
-  if [ "$dry_run" = true ]; then ac_info "UNLINK type=OpenCodeArtifactEntry status=would_remove path=$opencode_entry"; else rm -- "$opencode_entry"; ac_info "UNLINK type=OpenCodeArtifactEntry status=removed path=$opencode_entry"; fi
-  removed_any=true
-else
-  remove_owned_link "$opencode_entry" "$opencode_adapter" "LegacyOpenCodeArtifactPlugin"
+opencode_plugins_dir="$global_dir/plugins"
+opencode_entry="$opencode_plugins_dir/$AC_LEGACY_OPENCODE_ARTIFACT_PLUGIN"
+if ac_path_has_no_symlinks "$opencode_plugins_dir"; then
+  if ac_legacy_opencode_entry_matches "$opencode_entry" "$repo_root"; then
+    if [ "$dry_run" = true ]; then ac_info "UNLINK type=OpenCodeArtifactEntry status=would_remove path=$opencode_entry"; else rm -- "$opencode_entry"; ac_info "UNLINK type=OpenCodeArtifactEntry status=removed path=$opencode_entry"; fi
+    removed_any=true
+  fi
 fi
 remove_owned_link "$pi_agent_dir/extensions/$AC_PI_ARTIFACT_EXTENSION" "$pi_adapter_dir" "PiArtifactExtension"
 remove_owned_link "$pi_agent_dir/extensions/$AC_PI_ARTIFACT_EXTENSION_LEGACY" "$pi_adapter" "LegacyPiArtifactExtension"
 
 remove_empty_dir "$global_dir/agents"
-remove_empty_dir "$global_dir/plugins"
 remove_empty_dir "$pi_agent_dir/agents"
 remove_empty_dir "$pi_agent_dir/extensions"
 remove_empty_dir "$shared_skill_dir"
