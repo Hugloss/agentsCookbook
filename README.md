@@ -80,7 +80,14 @@ To choose a prompt for a particular task, use [Start here](#start-here) or the
 
 The Markdown prompts are platform-independent. The repository helper installer is currently **tested on Ubuntu/Linux and WSL**; native macOS and native Windows installer support is not claimed yet.
 
-Clone the repository and inspect what the installer would change:
+**OpenCode 2 users** should use [prompt-only skills](docs/installation.md#prompt-only-use)
+and skip the default helper install. The helper writes an incompatible V1 plugin
+even when you only intend to use Pi. To set up Pi on the same machine, follow the
+[isolated Pi install](docs/installation.md#install-pi-alongside-opencode-2).
+For an existing server plugin load error, see the [plugin-only cleanup](docs/opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
+
+For an OpenCode 1.x installation, clone the repository and inspect what the
+helper would change.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
@@ -101,11 +108,9 @@ For another native skill-capable environment, copy or import the complete
 `skills/<name>/` folder, including its references and other resources. Loading
 `SKILL.md` directly also requires access to any resources that skill uses.
 
-**Runtime compatibility:** the full OpenCode integration targets the 1.x API
-(native checks on 1.19.5). OpenCode 2 needs a plugin/API port; full preflight
-rejects it. The Pi adapter was checked with Pi 1.4.0 and `pi-open-agents` 0.1.26;
-0.1.27 changes permission inheritance and is incompatible with this reviewer
-flow. See the [version and evidence boundaries](docs/installation.md#runtime-versions)
+The full OpenCode integration was checked on 1.19.5. The Pi adapter was checked
+with Pi 1.4.0 and `pi-open-agents` 0.1.26. Version 0.1.27 changes permission
+inheritance and is incompatible with this reviewer flow. See the [version and evidence boundaries](docs/installation.md#runtime-versions)
 before upgrading a host or extension.
 
 Check the repository's canonical source contracts with:
@@ -340,10 +345,7 @@ Prompt methodology is intended to remain portable, but host-specific role metada
 
 OpenCode and Pi consume the same canonical Markdown sources. Full runtime
 integration depends on the [checked host/extension versions](docs/installation.md#runtime-versions).
-
-```bash
-scripts/link-opencode-local.sh
-```
+Use the [30-second setup](#30-second-setup) to choose the installation path.
 
 Runtime adapters handle the small integration differences required by those hosts. They are not separate behavioral copies of the prompts.
 
