@@ -10,17 +10,6 @@ permission:
   write: allow
   bash: allow
   subagent: allow
-  task:
-    "*": deny
-    plan-improver-model2: allow
-    plan-improver-model3: allow
-    plan-validation-designer: allow
-    plan-coverage-reviewer: allow
-    plan-red-team-gate: allow
-    plan-implementation-simulator: allow
-    plan-fact-auditor: allow
-    plan-contract-checker: allow
-    code-performance-optimization-auditor: allow
   read: allow
   grep: allow
   glob: allow
@@ -61,12 +50,8 @@ When a reviewer returns a compact artifact receipt, use its bounded `summary` as
 
 ## Runtime delegation
 
-Use only the delegation tool exposed by the runtime:
-
-- OpenCode: `task({ description: "<short label>", prompt: "<body>", subagent_type: "<reviewer>" })`
-- Pi + `pi-open-agents`: `subagent({ agent: "<reviewer>", task: "<body>" })`
-
-Never call both or invent another schema.
+Use `subagent({ agent: "<reviewer>", task: "<body>" })` with Pi and `pi-open-agents`.
+Use the configured reviewer names.
 
 ## Workflow
 

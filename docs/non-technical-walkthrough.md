@@ -19,7 +19,8 @@ The supported local profile assumes a maximum context around 98k tokens, but nor
 
 ## OpenCode and Pi
 
-The same canonical agents and skills are used in both runtimes. Installation scripts expose those sources in the paths each runtime expects. There are not separate behavioral copies that can silently drift.
+The installer links the same agents and skills for both hosts. OpenCode loads
+the prompts for standalone use. Pi can also run the full reviewer flow.
 
 ## Safety and ownership
 

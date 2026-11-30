@@ -8,17 +8,6 @@ allowedAgents: [plan-improver-model2, plan-improver-model3, plan-validation-desi
 permission:
   "*": deny
   subagent: allow
-  task:
-    "*": deny
-    plan-improver-model2: allow
-    plan-improver-model3: allow
-    plan-validation-designer: allow
-    plan-coverage-reviewer: allow
-    plan-red-team-gate: allow
-    plan-implementation-simulator: allow
-    plan-fact-auditor: allow
-    plan-contract-checker: allow
-    code-performance-optimization-auditor: allow
   read: allow
   grep: allow
   glob: allow
@@ -45,12 +34,8 @@ MASTER owns the canonical plan. REVIEWERS provide independent evidence. Only MAS
 
 ## Runtime delegation
 
-Use the delegation tool actually exposed by the runtime:
-
-- OpenCode: `task({ description: "<short label>", prompt: "<body>", subagent_type: "<reviewer>" })`
-- Pi + `pi-open-agents`: `subagent({ agent: "<reviewer>", task: "<body>" })`
-
-Never call both schemas or invent another wrapper. A review counts only when the exact reviewer tool call returns usable output.
+Use `subagent({ agent: "<reviewer>", task: "<body>" })` with Pi and `pi-open-agents`.
+A review counts when the call returns usable output from the expected reviewer.
 
 ## Context discipline
 

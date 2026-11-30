@@ -38,17 +38,14 @@ The scout does not manufacture findings; finding derivation does not replace the
 
 ### Adapters
 
-`adapters/` and installation/preflight scripts bridge canonical sources into OpenCode and Pi. Runtime-specific path conventions do not become repository source conventions.
+`scripts/` links the canonical prompts into OpenCode and Pi. Runtime-specific
+path conventions do not become repository source conventions.
 
-The OpenCode installation has a small real plugin entry beside the host's own
-dependencies. It imports the native SDK helper there and passes it into the
-canonical adapter, avoiding bare SDK resolution from a symlinked checkout.
-The entry contains no storage or permission behavior. Installation, preflight
-and removal verify its exact canonical source URL and bytes.
+The Pi adapter exposes the optional artifact tools when
+`AGENTS_COOKBOOK_RUN_DIR` is set. The tools accept artifact IDs and confine
+storage to the configured per-run root.
 
-Artifact storage tools are inert unless `AGENTS_COOKBOOK_RUN_DIR` is set. They accept artifact IDs rather than arbitrary paths and confine all storage to the configured per-run root.
-
-Pi also has one runtime-authority compatibility responsibility: the checked
+The Pi adapter preserves reviewer authority. The checked
 `pi-open-agents` 0.1.26 cannot derive a finite child `--tools` whitelist from
 canonical reviewer permissions containing `"*"`, even when the wildcard action
 is `deny`. The Pi adapter therefore recognizes cookbook reviewer child processes
@@ -56,7 +53,7 @@ from `PI_OPEN_AGENTS_NAME`/`PI_OPEN_AGENTS_DEPTH`, sets an exact read-only activ
 tool set after the host has initialized the session, and independently blocks
 any tool call outside that set. Canonical primaries explicitly grant Pi's native
 `subagent` action, constrained by the native exact reviewer allowlist and depth
-limit. OpenCode 1 preflight rejects an unexpected enabled tool of that name.
+limit.
 
 This adapter preserves the canonical deny-by-default agent contract. It does not
 override the stricter inheritance added in `pi-open-agents` 0.1.27; preflight
@@ -141,7 +138,7 @@ This distinction prevents new capabilities from silently changing established wo
 
 [EvalShot](https://github.com/Hugloss/EvalShot) owns benchmark execution, evaluation corpora, and the complete Agent Economics support toolkit. The toolkit and its bounded process implementation stay together with their tests and documentation.
 
-Agents Cookbook remains the canonical owner of skills, agents, flows, protocols, and OpenCode/Pi adapters. EvalShot evaluates an explicitly selected cookbook checkout and loads its skill sources and adapter helpers from that checkout. Benchmark runners and evaluation fixtures are maintained in EvalShot rather than copied into runtime adapters.
+Agents Cookbook remains the canonical owner of skills, agents, flows, protocols, host installation helpers, and the Pi adapter. EvalShot evaluates an explicitly selected cookbook checkout. Benchmark runners and evaluation fixtures are maintained in EvalShot.
 
 Cookbook installation and structural validation operate independently of EvalShot. The host still owns model execution, permissions, isolation, and credentials. See [EvalShot's evaluation guide](https://github.com/Hugloss/EvalShot/blob/main/evals/README.md) for the evaluation contract and [Agent Economics documentation](https://github.com/Hugloss/EvalShot/blob/main/scripts/agent_economics/README.md) for optional evidence and verification helpers.
 

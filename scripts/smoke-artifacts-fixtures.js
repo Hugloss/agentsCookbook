@@ -190,15 +190,11 @@ function piExport(specs) {
   specs.forEach((spec, index) => appendTool(entries, { id: spec.id || `call-${index}`, name: 'subagent', args: { agent: spec.reviewer || reviewers[index], task: 'review' }, result: spec.missing ? null : { details: { agent: spec.reviewer || reviewers[index], status: spec.status || 'done', output: spec.output === undefined ? `# Review ${index}\n\nMaterial finding ${index}.` : spec.output }, ...(spec.result || {}) } }, index));
   return entries;
 }
-function ocExport(specs) {
-  return { info: { id: 'session-oc' }, messages: specs.map((spec, index) => ({ info: { id: `message-${index}`, sessionID: 'session-oc', role: 'assistant' }, parts: [{ id: `part-${index}`, messageID: `message-${index}`, sessionID: 'session-oc', type: 'tool', tool: 'task', callID: spec.id || `call-${index}`, state: { status: spec.status || 'completed', input: { subagent_type: spec.reviewer || reviewers[index] }, output: spec.output === undefined ? `# Review ${index}\n\nMaterial finding.` : spec.output, ...(spec.state || {}) } }] })) };
-}
-function exportRun(runtime, value, output = fresh('export'), extraEnv = {}) {
-  const input = fresh(runtime === 'pi' ? 'trace.jsonl' : 'export.json');
+function exportRun(value, output = fresh('export'), extraEnv = {}) {
+  const input = fresh('trace.jsonl');
   if (typeof value === 'string') fs.writeFileSync(input, value);
-  else if (runtime === 'pi') jsonl(input, value);
-  else json(input, value);
-  return { input, output, result: run('export-review-artifacts.js', ['--runtime', runtime, '--input', input, '--out', output], extraEnv) };
+  else jsonl(input, value);
+  return { input, output, result: run('export-review-artifacts.js', ['--runtime', 'pi', '--input', input, '--out', output], extraEnv) };
 }
 function verifyExport(attempt) {
   accepts(attempt.result);
@@ -216,68 +212,43 @@ function verifyExport(attempt) {
 }
 check('exporter_preserves_terminal_and_unknown_states', () => {
   const pi = piExport([{ status: 'done' }, { status: 'running' }, { status: 'future-state' }, { status: 'error' }, { missing: true }, { output: '' }, { status: 'cancelled' }]);
-  assert.deepEqual(verifyExport(exportRun('pi', pi)).reviewers.map((entry) => entry.status), ['succeeded', 'incomplete', 'unknown', 'failed', 'missing', 'failed', 'failed']);
-  const oc = ocExport([{ status: 'completed' }, { status: 'running' }, { status: 'future-state' }, { status: 'error' }, { output: '' }]);
-  assert.deepEqual(verifyExport(exportRun('opencode', oc)).reviewers.map((entry) => entry.status), ['succeeded', 'incomplete', 'unknown', 'failed', 'failed']);
+  assert.deepEqual(verifyExport(exportRun(pi)).reviewers.map((entry) => entry.status), ['succeeded', 'incomplete', 'unknown', 'failed', 'missing', 'failed', 'failed']);
   const unknown = piExport([{}]); delete unknown[3].message.isError;
-  assert.equal(verifyExport(exportRun('pi', unknown)).reviewers[0].status, 'unknown');
-});
-check('exporter_background_launch_is_not_completion', () => {
-  const oc = ocExport([
-    { state: { metadata: { background: true } } },
-    { output: '<task id="child" state="running"><task_result>Partial.</task_result></task>' },
-    { output: '<task id="child" state="error"><task_error>Failed.</task_error></task>' },
-    { output: '<task id="child" state="completed"><task_result> </task_result></task>' },
-    { output: '<task id="child" state="completed"><task_result># Review\n\nFinding.</task_result></task>' },
-    { output: '<task id="child" state="running"><task_result>Truncated' },
-    { output: 'task_id: child\n\n<task_result> </task_result>' },
-    { output: 'task_id: child\n\n<task_result># Review\n\nFinding.</task_result>' },
-    { output: '<task state="completed"><task_result>Missing child identity.</task_result></task>' },
-  ]);
-  assert.deepEqual(verifyExport(exportRun('opencode', oc)).reviewers.map((entry) => entry.status), ['incomplete', 'incomplete', 'failed', 'failed', 'succeeded', 'unknown', 'failed', 'succeeded', 'unknown']);
+  assert.equal(verifyExport(exportRun(unknown)).reviewers[0].status, 'unknown');
 });
 check('exporter_uses_active_branch_and_sequential_call_identity', () => {
   const entries = piExport([{ reviewer: reviewers[0] }]);
   entries.push({ type: 'message', id: 'selected-user', parentId: 'user', message: { role: 'user', content: [{ type: 'text', text: 'New selected branch.' }] } });
   appendTool(entries, { id: 'selected-call', name: 'subagent', args: { agent: reviewers[1], task: 'review' }, result: { details: { agent: reviewers[1], status: 'done', output: '# Selected review' } } }, 'selected');
-  const manifest = verifyExport(exportRun('pi', entries));
+  const manifest = verifyExport(exportRun(entries));
   assert.equal(manifest.scope, 'active-branch'); assert.equal(manifest.counts.total, 1); assert.equal(manifest.reviewers[0].reviewer, reviewers[1]);
-  const reused = verifyExport(exportRun('pi', piExport([{ id: 'provider-reuses-id' }, { id: 'provider-reuses-id' }])));
+  const reused = verifyExport(exportRun(piExport([{ id: 'provider-reuses-id' }, { id: 'provider-reuses-id' }])));
   assert.equal(reused.counts.succeeded, 2);
   assert.notEqual(reused.reviewers[0].output_sha256, reused.reviewers[1].output_sha256);
 });
-check('exporter_ignores_nested_task_shaped_data', () => {
-  const value = ocExport([{}]);
-  value.extra = { tool: 'task', state: { status: 'completed', input: { subagent_type: 'invented-reviewer' }, output: 'fake' } };
-  value.messages[0].parts.push({ id: 'text-part', messageID: 'message-0', sessionID: 'session-oc', type: 'text', text: JSON.stringify(value.extra) });
-  assert.equal(verifyExport(exportRun('opencode', value)).counts.total, 1);
-});
 check('exporter_rejects_malformed_evidence_before_output', () => {
-  const malformed = [
-    ['pi', '{invalid'], ['pi', '{}\n'], ['opencode', '{invalid'], ['opencode', { messages: [] }],
-  ];
-  const dangling = piExport([{}]); dangling[2].parentId = 'missing'; malformed.push(['pi', dangling]);
-  const wrongAgent = piExport([{}]); wrongAgent[3].message.details.agent = reviewers[1]; malformed.push(['pi', wrongAgent]);
-  const wrongResult = piExport([{}]); wrongResult[3].message.toolName = 'read'; malformed.push(['pi', wrongResult]);
-  const duplicate = piExport([{}]); duplicate[3].id = duplicate[2].id; malformed.push(['pi', duplicate]);
-  const wrongSession = ocExport([{}]); wrongSession.messages[0].parts[0].sessionID = 'foreign'; malformed.push(['opencode', wrongSession]);
-  for (const [runtime, value] of malformed) {
-    const attempt = exportRun(runtime, value); rejects(attempt.result); assert.equal(fs.existsSync(attempt.output), false);
+  const malformed = ['{invalid', '{}\n'];
+  const dangling = piExport([{}]); dangling[2].parentId = 'missing'; malformed.push(dangling);
+  const wrongAgent = piExport([{}]); wrongAgent[3].message.details.agent = reviewers[1]; malformed.push(wrongAgent);
+  const wrongResult = piExport([{}]); wrongResult[3].message.toolName = 'read'; malformed.push(wrongResult);
+  const duplicate = piExport([{}]); duplicate[3].id = duplicate[2].id; malformed.push(duplicate);
+  for (const value of malformed) {
+    const attempt = exportRun(value); rejects(attempt.result); assert.equal(fs.existsSync(attempt.output), false);
   }
 });
 check('exporter_preserves_existing_outputs_and_outside_files', () => {
-  const original = exportRun('pi', piExport([{}])); verifyExport(original);
+  const original = exportRun(piExport([{}])); verifyExport(original);
   const before = fs.readFileSync(path.join(original.output, 'manifest.json'));
-  rejects(exportRun('pi', piExport([{ output: '# Replacement' }]), original.output).result, /existing artifacts are not overwritten/);
+  rejects(exportRun(piExport([{ output: '# Replacement' }]), original.output).result, /existing artifacts are not overwritten/);
   assert.deepEqual(fs.readFileSync(path.join(original.output, 'manifest.json')), before);
   const linked = fresh('linked-output'); fs.symlinkSync(original.output, linked, 'dir');
-  rejects(exportRun('pi', piExport([{}]), linked).result); assert.deepEqual(fs.readFileSync(path.join(original.output, 'manifest.json')), before);
-  const empty = fresh('empty-output'); fs.mkdirSync(empty); verifyExport(exportRun('pi', piExport([{}]), empty));
+  rejects(exportRun(piExport([{}]), linked).result); assert.deepEqual(fs.readFileSync(path.join(original.output, 'manifest.json')), before);
+  const empty = fresh('empty-output'); fs.mkdirSync(empty); verifyExport(exportRun(piExport([{}]), empty));
 });
 check('exporter_write_failure_does_not_publish_partial_run', () => {
   const preload = fresh('fault.cjs');
   fs.writeFileSync(preload, "const fs=require('fs'),path=require('path'),original=fs.writeFileSync;fs.writeFileSync=function(file,...args){if(String(file).includes('.cookbook-export-')&&String(file).includes(path.sep+'receipts'+path.sep)){const error=new Error('injected write failure');error.code='ENOSPC';throw error;}return original.call(this,file,...args);};\n");
-  const attempt = exportRun('pi', piExport([{}]), fresh('unpublished'), { NODE_OPTIONS: `--require=${preload}` });
+  const attempt = exportRun(piExport([{}]), fresh('unpublished'), { NODE_OPTIONS: `--require=${preload}` });
   rejects(attempt.result, /injected write failure/);
   assert.equal(fs.existsSync(attempt.output), false);
   assert.equal(fs.readdirSync(scratch).some((name) => name.startsWith('.cookbook-export-')), false);

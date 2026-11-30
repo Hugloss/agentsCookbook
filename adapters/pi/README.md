@@ -4,9 +4,6 @@ The repository source of truth is `agents/` and `skills/`.
 
 Pi uses the same canonical agent files through `pi-open-agents`. `scripts/link-opencode-local.sh` links agents into the configured Pi agent directory, skills into the shared skill directory, and this adapter directory into the Pi extensions directory. Pi discovers `index.js`; the adapter and its `reviewer-tool-boundary.js` helper remain together so relative imports resolve.
 
-With the OpenCode 2 CLI selected, the helper installs Pi and skips the V1
-plugin. See [installing Pi alongside OpenCode 2](../../docs/installation.md#install-pi-alongside-opencode-2).
-
 Do not maintain Pi-specific behavioral copies unless a proven runtime incompatibility requires one. Runtime differences belong in adapters/install/preflight logic.
 
 ## Checked host profile
@@ -25,13 +22,15 @@ The npm host identity is `@earendil-works/pi-coding-agent`; its 1.4.0 package re
 
 Pi also accepts package objects such as `{ "source": "npm:pi-open-agents@0.1.26" }`. `extensions: ["npm:pi-open-agents@0.1.26"]` is not an npm package declaration in this host. Preflight follows project package precedence, recognizes the unfiltered object form and an exact `index.ts` filter, and reports disabled/other filtered declarations as unverified instead of claiming they are loaded. Pi remains the authority for project trust and resource resolution.
 
-Primary agents explicitly grant Pi's `subagent` tool. OpenCode's `task` permission does not grant that native Pi name. The existing `allowedAgents` list restricts the called agent to the exact nine reviewers, and native `maxDepth` prevents reviewer delegation; the native compatibility probe exercises those restrictions.
+Primary agents explicitly grant Pi's `subagent` tool. The `allowedAgents`
+list restricts delegation to the exact nine reviewers, and `maxDepth`
+prevents reviewer delegation. The native probe exercises both restrictions.
 
 Sources: [Pi 1.4.0 loader](https://github.com/earendil-works/pi/blob/v1.4.0/packages/coding-agent/src/core/extensions/loader.ts), [Pi package configuration](https://github.com/earendil-works/pi/blob/v1.4.0/packages/coding-agent/docs/packages.md), [pi-open-agents 0.1.26 delegation](https://github.com/andrea-tomassi/pi-open-agents/blob/e86a547af7c37f7c991a952159d2e65f4f495fd9/src/subagent/tool.ts), and [0.1.27 inheritance](https://github.com/andrea-tomassi/pi-open-agents/blob/725a1ff17ed449cdfc86ceb9f2f37637a2a5a8ff/src/subagent/tool.ts).
 
 ## Reviewer child authority boundary
 
-Canonical reviewer agents use OpenCode-compatible wildcard deny-by-default permissions:
+Canonical reviewer agents use wildcard deny-by-default permissions:
 
 ```yaml
 permission:

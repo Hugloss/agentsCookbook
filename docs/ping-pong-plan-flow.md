@@ -1,6 +1,7 @@
 # Ping-Pong Plan Flow
 
-The same canonical agent definitions run in OpenCode and Pi. Runtime adapters expose them through each harness's discovery and delegation conventions.
+Pi runs the full native planning flow. OpenCode can load the same canonical
+prompts for standalone use.
 
 ## Sources
 
@@ -11,16 +12,15 @@ flows/     compositions
 protocols/ bounded context and run-artifact contracts
 ```
 
-OpenCode and Pi runtime locations are installation targets, not repository sources.
+The installer links these sources into each host's discovery paths.
 
 ## Delegation adapter
 
 ```text
-OpenCode: task({ description, prompt, subagent_type })
-Pi:       subagent({ agent, task })
+subagent({ agent, task })
 ```
 
-OpenCode constrains reviewers with `permission.task`. Pi + `pi-open-agents` uses `allowedAgents` and `maxDepth`. The same canonical Markdown carries both compatible fields.
+In Pi, `pi-open-agents` uses `allowedAgents` and `maxDepth` to constrain delegation.
 
 ## Full planning sequence
 
@@ -66,4 +66,5 @@ A reviewer counts only when the runtime records a real call to the exact reviewe
 
 In Pi artifact-backed mode, `check-pi-session.js` additionally requires evidence that each successful reviewer loaded its exact skill first and called `review_artifact` with its own fixed artifact ID. `check-run-artifacts.js` validates the resulting exact-nine run store, hashes, receipt identities, and summary budgets.
 
-OpenCode full preflight validates effective reviewer/primary tool permissions. Durable run artifacts provide a second independent proof that the bounded artifact writes completed.
+Pi preflight checks installed definitions and configuration. The run artifacts
+provide separate evidence that bounded artifact writes completed.
