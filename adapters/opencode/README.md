@@ -6,7 +6,7 @@ The repository source of truth is `agents/` and `skills/`. OpenCode runtime disc
 
 - links to canonical agents in the configured OpenCode agent directory;
 - links to canonical skills in the shared skill directory;
-- a small native entrypoint in the OpenCode plugin directory, which imports the canonical `review-artifact.js` implementation.
+- a small OpenCode 1.x plugin entry in the OpenCode plugin directory, which imports the canonical `review-artifact.js` implementation.
 
 The real entrypoint resolves `@opencode-ai/plugin` from OpenCode's own configuration
 dependencies and passes its tool factory to the canonical implementation. A direct
@@ -34,6 +34,11 @@ permissions. Canonical standalone skills remain usable independently of this
 adapter. A V2 port must validate native tool-context identity, permissions, plugin
 registration, service environment ownership, and session-result evidence together.
 
+The installer can still write the incompatible V1 entry into an OpenCode 2
+configuration. Follow the [installation guidance](../../docs/installation.md#install)
+before running the helper. If the V1 entry is already causing a load error, use the
+[plugin-only mitigation](../../docs/opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
+
 Canonical primaries include Pi's `subagent` permission because the prompts are
 shared across hosts. OpenCode V1 delegates through `task`; full preflight rejects
 an enabled external `subagent` tool or any other unexpected enabled tool. This
@@ -41,7 +46,9 @@ keeps an unrelated plugin from gaining delegation authority through that alias.
 
 ## Optional artifact-backed review mode
 
-The installed plugin registers no artifact tools unless `AGENTS_COOKBOOK_RUN_DIR` is set to an **absolute per-run directory** before OpenCode starts.
+In OpenCode 1.x, the plugin registers artifact tools only when
+`AGENTS_COOKBOOK_RUN_DIR` is set to an **absolute per-run directory** before
+OpenCode starts.
 
 Example:
 
@@ -67,10 +74,10 @@ These execution-time identity checks are defense-in-depth. They remain effective
 
 Leave `AGENTS_COOKBOOK_RUN_DIR` unset for the normal standalone behavior where reviewers return their full skill-defined artifact directly.
 
-`preflight-opencode-ping-pong.sh` validates source/link contracts in `--quick` mode
-and effective OpenCode tool permissions in full mode. Quick mode does not inspect
-the installed runtime. The canonical source gate additionally checks the artifact
-role-binding contract.
+`preflight-opencode-ping-pong.sh --quick` verifies source and installation
+contracts, including the exact generated V1 entry, without invoking OpenCode.
+Full preflight also checks the selected OpenCode version and effective tool
+permissions. The canonical source gate checks the artifact role-binding contract.
 
 `check-opencode-session.sh` requires structured native evidence and completed,
 nonempty reviewer results. Failed, pending, empty, malformed, foreign-session or

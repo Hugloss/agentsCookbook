@@ -42,24 +42,29 @@ context size to install, preflight or use reusable prompts.
 
 ## 1. Install and preflight
 
-From this repository:
+Choose the host to qualify and follow the [installation guide](installation.md#install)
+for that host. Use OpenCode 1.x for the full OpenCode flow. For Pi on a
+machine with OpenCode 2, use the [isolated Pi install](installation.md#install-pi-alongside-opencode-2).
+
+Run the repository checks from this checkout:
 
 ```bash
-scripts/link-opencode-local.sh
 scripts/check-canonical-sources.sh
 scripts/smoke-opencode-scripts.sh
 scripts/smoke-run-artifacts.sh
-scripts/preflight-opencode-ping-pong.sh
-scripts/preflight-pi-ping-pong.sh
 ```
 
-Do not proceed if a preflight contract fails. Fix the runtime, installation, or canonical sources before claiming the local profile is qualified. Validate the evaluation corpus through EvalShot when performing behavioral qualification in step 5.
+Run the preflight for your chosen host in
+[step 3 for OpenCode](#3-qualify-opencode-full-flow) or
+[step 4 for Pi](#4-qualify-pi-full-flow). Resolve any preflight failure before
+continuing. Validate the evaluation corpus through EvalShot when performing
+behavioral qualification in step 5.
 
 ## 2. Use a fresh artifact root per run
 
 Artifact-backed mode keeps full reviewer reports out of the coordinator's active context.
 
-For OpenCode:
+For OpenCode 1.x:
 
 ```bash
 export AGENTS_COOKBOOK_RUN_DIR="$PWD/.runs/opencode-$(date +%Y%m%d-%H%M%S)"
@@ -72,10 +77,18 @@ Use a different fresh directory for Pi so the exact nine reviewer IDs cannot col
 
 ## 3. Qualify OpenCode full flow
 
-Use the supported OpenCode 1.x adapter and run full preflight first. OpenCode 2
-requires a plugin/API migration and is not qualified by these commands. A passing
-`--quick` preflight checks source links only; it does not inspect native tool
-authority. See the [adapter compatibility boundary](../adapters/opencode/README.md#runtime-compatibility).
+Run full preflight with the OpenCode 1.x adapter and the run directory configured
+above:
+
+```bash
+scripts/preflight-opencode-ping-pong.sh
+```
+
+Full preflight checks the effective tool permissions reported by OpenCode.
+If you selected custom destinations, use the matching OpenCode configuration
+and pass the same `--global-dir` and `--shared-skill-dir` options.
+The `--quick` mode verifies source and installation contracts only. See the
+[adapter compatibility boundary](../adapters/opencode/README.md#runtime-compatibility).
 
 Run one full planning flow against a bounded real repository task:
 

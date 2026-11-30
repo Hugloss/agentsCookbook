@@ -51,14 +51,10 @@ boundaries inspected on 2026-10-30:
 | `pi-open-agents` 0.1.26 | Concrete integration baseline after the lifecycle and delegation fixes. Pin it explicitly for this flow; run preflight against the actual installation. |
 | `pi-open-agents` 0.1.27 | Native inherited tool ceiling and rule composition block this cookbook's deny-by-default reviewer flow. Preflight rejects it. Later versions require fresh compatibility evidence. |
 
-**Known OpenCode 2 installer gap:** as of this documentation change,
-`scripts/link-opencode-local.sh` unconditionally writes the OpenCode **V1**
-review-artifact entry even when OpenCode 2 is installed. V2 rejects that entry
-at server load time because it lacks the required default plugin definition.
-This failure was reported on OpenCode 2.4.3; the previous full preflight's V2
-rejection does not prevent the file from being installed. Read the
-[load-failure analysis, targeted cleanup, and V2 migration plan](opencode-v2-plugin-migration.md)
-before installing into a V2 config. This notice is **not** a code fix.
+**Known OpenCode 2 installer gap:** the helper installs the OpenCode V1 plugin
+without checking the host version. OpenCode 2.4.3 was reported to reject the
+entry at server load time. Full preflight rejects V2 independently of the
+installer. See the [failure analysis and V2 migration plan](opencode-v2-plugin-migration.md).
 
 The installer links cookbook files; it does not install, downgrade, or update
 your runtimes or third-party packages. For a Pi installation selected by the
@@ -96,6 +92,17 @@ The installer does not silently overwrite unrelated files. Conflicts fail closed
 
 ## Install
 
+For OpenCode 2, use [prompt-only skills](#prompt-only-use) and skip the helper
+commands for any configuration directory read by an OpenCode 2 server. If you
+already see a server plugin load error, follow the
+[plugin-only cleanup](opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released).
+
+To install Pi on the same machine, follow the
+[isolated Pi install](#install-pi-alongside-opencode-2) below.
+
+For OpenCode 1.x, or for Pi when OpenCode 2 does not read the default
+OpenCode config directory, install with the default destinations.
+
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
 cd agentsCookbook
@@ -111,6 +118,21 @@ By default the installer links canonical sources into the host locations derived
 ```
 
 Use `scripts/link-opencode-local.sh --help` for the exact interface.
+
+### Install Pi alongside OpenCode 2
+
+From the cookbook checkout, pass `--global-dir` with a separate directory
+that no OpenCode 2 server reads. For example, if the directory below is
+unused by OpenCode 2:
+
+```bash
+scripts/link-opencode-local.sh --dry-run --global-dir "$HOME/.config/agents-cookbook-opencode-v1"
+scripts/link-opencode-local.sh --global-dir "$HOME/.config/agents-cookbook-opencode-v1"
+```
+
+The helper puts the V1 entry in that directory and installs the Pi extension,
+Pi agents and shared skills at their usual destinations. Keep the same
+destination options for updates and removal.
 
 ## What gets installed
 
@@ -166,11 +188,16 @@ If you installed with `--force`, the installer may have created timestamped back
 
 Because runtime locations link to the clone, updating the checked-out repository changes the prompt content visible to supported hosts.
 
-After changing the checkout revision, rerun `scripts/link-opencode-local.sh` with
-the same destination options. This installs new names and removes retired links
-owned by that checkout, after verifying the current links. Use `--dry-run` to
-inspect reconciliation. Reload or restart the selected host so it discovers the
-updated definitions.
+For an OpenCode 2 configuration, keep using the [prompt-only path](#prompt-only-use).
+Rerunning the helper against that directory recreates the V1 plugin after
+cleanup. If you installed Pi with an isolated `--global-dir`, keep using that
+destination.
+
+For a compatible OpenCode 1.x or isolated Pi installation, rerun
+`scripts/link-opencode-local.sh` with the same destination options after changing
+the checkout revision. This installs new names and removes retired links owned
+by that checkout, after verifying the current links. Use `--dry-run` to inspect
+reconciliation. Reload or restart the selected host so it discovers updated definitions.
 
 For reproducible use, pin the clone to a known commit or tag rather than automatically tracking `main`.
 
