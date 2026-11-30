@@ -51,6 +51,15 @@ boundaries inspected on 2026-10-30:
 | `pi-open-agents` 0.1.26 | Concrete integration baseline after the lifecycle and delegation fixes. Pin it explicitly for this flow; run preflight against the actual installation. |
 | `pi-open-agents` 0.1.27 | Native inherited tool ceiling and rule composition block this cookbook's deny-by-default reviewer flow. Preflight rejects it. Later versions require fresh compatibility evidence. |
 
+**Known OpenCode 2 installer gap:** as of this documentation change,
+`scripts/link-opencode-local.sh` unconditionally writes the OpenCode **V1**
+review-artifact entry even when OpenCode 2 is installed. V2 rejects that entry
+at server load time because it lacks the required default plugin definition.
+This failure was reported on OpenCode 2.4.3; the previous full preflight's V2
+rejection does not prevent the file from being installed. Read the
+[load-failure analysis, targeted cleanup, and V2 migration plan](opencode-v2-plugin-migration.md)
+before installing into a V2 config. This notice is **not** a code fix.
+
 The installer links cookbook files; it does not install, downgrade, or update
 your runtimes or third-party packages. For a Pi installation selected by the
 operator, the native package command is:
@@ -109,7 +118,7 @@ The helper installs:
 
 - canonical agent Markdown files into OpenCode and Pi agent locations;
 - canonical skill directories into the shared skill location;
-- a small real OpenCode plugin entry that imports the host's SDK and delegates to the canonical review-artifact adapter;
+- a small **V1-only** OpenCode plugin entry that imports the host's V1 SDK and delegates to the canonical review-artifact adapter (currently installed without an OpenCode version guard; see the [V2 migration plan](opencode-v2-plugin-migration.md));
 - the narrow Pi review-artifact extension.
 
 The canonical files remain in the cloned repository. Agents, skills and the Pi
@@ -129,6 +138,11 @@ The preflight checks the applicable runtime/package requirements. Loading a
 standalone skill does not require the full-flow integration.
 
 ## Removing the cookbook
+
+For **only** the OpenCode 2 artifact-plugin load error, prefer the
+[scoped, plugin-only mitigation](opencode-v2-plugin-migration.md#temporary-operator-mitigation-before-p0-is-released)
+after verifying the generated entry's ownership. The full uninstaller also
+removes cookbook-owned agent/skill links and the Pi extension.
 
 Use the repository-provided uninstaller with the same destination options used for installation:
 
