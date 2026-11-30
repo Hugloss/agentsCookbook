@@ -103,7 +103,10 @@ For another native skill-capable environment, copy or import the complete
 
 **Runtime compatibility:** the full OpenCode integration targets the 1.x API
 (native checks on 1.19.5). OpenCode 2 needs a plugin/API port; full preflight
-rejects it. The Pi adapter was checked with Pi 1.4.0 and `pi-open-agents` 0.1.26;
+rejects it. **The current helper installer can still write an incompatible V1
+plugin entry into OpenCode 2's config**, causing a server load error; see the
+[OpenCode 2 failure analysis and migration plan](docs/opencode-v2-plugin-migration.md)
+before installing or troubleshooting V2. The Pi adapter was checked with Pi 1.4.0 and `pi-open-agents` 0.1.26;
 0.1.27 changes permission inheritance and is incompatible with this reviewer
 flow. See the [version and evidence boundaries](docs/installation.md#runtime-versions)
 before upgrading a host or extension.
