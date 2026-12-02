@@ -1,6 +1,6 @@
 ---
 name: explicit-target-resolution-review
-description: Finds uniquely resolved explicit paths or symbols displaced by weaker inferred candidates, without confusing target intent with ownership proof.
+description: Finds a uniquely resolved path or symbol displaced in target selection by weaker inferred candidates.
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ Standalone, read-only target-selection review.
 
 ## INVARIANT
 
-> **A uniquely resolved explicit target cannot be displaced by weaker inferred evidence, and explicit intent alone does not create stronger ownership authority.**
+> **A uniquely resolved explicit target must survive selection when weaker candidates are added.**
 
 ## HUNT
 
@@ -18,16 +18,15 @@ Hunt for:
 - literal paths or qualified symbols replaced by structural/import/retrieval candidates;
 - module-qualified names compared only to bare symbol names;
 - explicit edit targets lost when dependencies or related symbols appear nearby;
-- request wording order changing which explicit target survives;
-- explicit test-edit intent being laundered into repository ownership.
+- request wording order changing which explicit target survives.
 
 ## PROVE
 
-Show the explicit target, the exact repository evidence that resolves it, the weaker evidence that displaces or reclassifies it, and the resulting wrong selection or authority state. Also verify true duplicate/multi-target ambiguity remains unresolved.
+Show the requested target, the repository evidence that uniquely resolves it, the weaker candidate admitted and the resulting loss or replacement of the target at selection. Verify genuine duplicate or multi-target ambiguity remains explicit.
 
 ## DO NOT REPORT
 
-Do not treat an explicit request as proof of semantic ownership. When the defect is specifically authority gained without proof, use `authority-escalation-review`.
+If selection preserves the right target and a later layer promotes it to repository owner merely because it was requested, `authority-escalation-review` owns that promotion.
 
 ## PREFER
 

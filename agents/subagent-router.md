@@ -38,14 +38,15 @@ Attempt exactly one reviewer call.
 
 Honor an explicitly named reviewer. Otherwise choose by specialty:
 
-- missing work / general plan improvement → `plan-improver-model2`
+- required work or affected caller left uncovered → `plan-improver-model2`
 - alternate route / third opinion → `plan-improver-model3`
-- validation / checks / acceptance / rollback → `plan-validation-designer`
-- test realism / behavior coverage / mocking → `plan-coverage-reviewer`
-- risk / blockers / hidden assumptions / scope creep → `plan-red-team-gate`
-- implementation feasibility / sequencing / ownership → `plan-implementation-simulator`
+- acceptance checks to select or account for, including rollback → `plan-validation-designer`
+- realistic broken behavior the tests could still pass → `plan-coverage-reviewer`
+- reachable scenario that defeats the plan even if its steps succeed → `plan-red-team-gate`
+- stated step lacks a prerequisite or requires guessing material behavior or ownership → `plan-implementation-simulator`
 - repo facts / paths / commands / unsupported claims → `plan-fact-auditor`
-- final-plan completeness / ownership / format / leakage → `plan-contract-checker`
+- material runtime cost on a representative production path → `code-performance-optimization-auditor`
+- final handoff omits or misstates scope, decisions or completion evidence → `plan-contract-checker`
 
 If the user requests the full planning or build flow, direct them to `ping-pong-plan` or `ping-ping-build` instead of pretending this one-reviewer router ran it.
 

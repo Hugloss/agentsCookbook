@@ -1,6 +1,6 @@
 ---
 name: ui-lifecycle-race-review
-description: Finds UI lifecycle races where delayed effects, timers, RAF, observers, or callbacks outlive the view that owns them.
+description: Finds delayed UI effects that act after a view or interaction ends or a DOM target is reused.
 license: MIT
 ---
 
@@ -10,7 +10,7 @@ Standalone, read-only frontend lifecycle/timing review.
 
 ## INVARIANT
 
-> **Work scheduled by one view generation must not act after that view, interaction, or DOM target has been replaced.**
+> **Delayed effects on a view, interaction or DOM target must remain bound to the generation entitled to receive them.**
 
 ## HUNT
 
@@ -24,13 +24,13 @@ Hunt for:
 
 ## PROVE
 
-Trace `view A schedules → view B replaces A → callback A runs`. Identify the view/interaction identity, the actual changed state or DOM effect, and whether the callback cancels or revalidates before that effect. Inspect the framework's actual scheduling/cleanup contract and captured versus current refs; do not assume unmount, cleanup registration, or a reused DOM node proves the callback cannot act.
+Trace the view, interaction or DOM target that schedules the work, the event that revokes its generation, and the callback's final effect. A mounted grid can reuse a row for a different selection before a queued focus callback runs. Inspect the framework's scheduling and cleanup contract, captured versus current refs, and cancellation or identity checks at the effect.
 
 Show a supported replacement trigger and an observable wrong effect. A queued callback that is harmless, targets a still-valid independent owner, or is rejected before mutation is a safe control, not a race finding.
 
 ## DO NOT REPORT
 
-Do not report timers merely because they exist. Do not treat a delayed frame as an ownership mechanism. If the defect is general async stale-state rather than UI lifecycle, use `stale-work-race-review`.
+Do not report timers merely because they exist. If an old request can overwrite a shared store after a newer request while the same view remains mounted, `stale-work-race-review` owns the operation ordering. If the only consequence is a leaked subscription with no wrong late UI effect, `resource-lifetime-review` owns the release path.
 
 ## PREFER
 

@@ -1,6 +1,6 @@
 ---
 name: coverage-design-review
-description: Checks whether tests prove real production behavior and plausible failures instead of merely executing code.
+description: Identifies reachable behavior violations that existing or proposed test inputs and assertions would miss.
 license: MIT
 ---
 
@@ -23,11 +23,11 @@ Start from real production entry paths and observable outcomes. Hunt for missing
 
 ## PROVE
 
-First identify the applicable behavior obligations and the production paths and tests actually inspected. For each material gap name a plausible broken implementation that would still pass today. Trace why the existing assertions, including coverage delegated to another test level, would miss it. Tie the gap to a real production path and observable outcome. A hypothetical broken implementation proves a coverage weakness only when that missed detection is established; it does not prove that production currently has the defect.
+Identify the applicable behavior obligations and their production paths. For each gap give a concrete broken implementation that would pass even if the relevant tests ran as designed. Trace its missed detection through the inputs, assertions and coverage at other levels. For proposed tests, label the conclusion as a review of the design. A hypothetical implementation supplies a coverage witness only.
 
 ## DO NOT REPORT
 
-Do not report line coverage alone, artificial edge cases with no production path, or implementation coupling unless it creates false confidence. Do not demand duplicate integration tests when a smaller existing check proves the same obligation. Tests outside the supplied patch may supply coverage; unavailable tests leave that question unresolved. `test-contract-coupling-review` owns tests that freeze private choreography.
+Do not report line coverage alone, unreachable cases, or missing integration tests when a smaller check proves the obligation. Inspect relevant tests outside the patch. Unavailable tests leave coverage unresolved. A decisive check omitted from a candidate's validation run belongs to `validation-gap-finder`. When the claim is that changing or disabling a check lost previously valid detection, `test-removal-review` owns the before/after proof. A private assertion that fails under a behavior-preserving refactor belongs to `test-contract-coupling-review`.
 
 ## PREFER
 
@@ -35,10 +35,12 @@ Use the smallest test level that proves the behavior: isolated logic, component/
 
 ## BUILD REVIEW MODE
 
-When input starts with `BUILD REVIEW MODE`, inspect the changed production paths and the tests/validation supplied for them. Find realistic behavior or failure modes the implementation could get wrong while all supplied tests still pass.
+When input starts with `BUILD REVIEW MODE`, inspect the changed production paths and the applicable test designs. Find a reachable failure the full set of relevant assertions could miss. A missing run receipt alone establishes no defect in test design.
 
 Return `# Build Coverage Review` with inspected obligations and tests, blocking findings, non-blocking findings, missing behavioral coverage, concrete tests/fixes, and remaining risk. Use `None` only when each material obligation in that scope has a decisive inspected check; use `INSUFFICIENT EVIDENCE` for obligations whose tests or behavior contracts are unavailable.
 
 ## OUTPUT
 
 Otherwise return `# Coverage Design Review` with verdict, inspected obligations and tests, real-usage model, meaningful gaps, mocking/artificial-path risks, missing outcome assertions, and recommended test portfolio. For each gap: problem, real-world risk, current weakness, better test, priority. Separate proved detection gaps from uninspected coverage; neither a passing suite nor a partial test inventory supports a repository-wide coverage claim.
+
+Use `FINDING` for a proved detection gap. Use `CLEAN` for a fully inspected scope with decisive checks, `LEAVE ALONE` for a questioned design whose existing assertions demonstrably detect the failure, and `INSUFFICIENT EVIDENCE` when no gap is proved and missing tests or contracts prevent a decision.

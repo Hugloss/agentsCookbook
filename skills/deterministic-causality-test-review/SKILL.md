@@ -1,6 +1,6 @@
 ---
 name: deterministic-causality-test-review
-description: Finds sleeps, polling, retries, timeout inflation, or scheduler luck used where tests should control causal events directly.
+description: Finds tests that use elapsed time or scheduler luck to establish a required order of events.
 license: MIT
 ---
 
@@ -30,7 +30,7 @@ Do not report bounded polling of an external, operation-correlated completion st
 
 Use controlled promises, barriers, fake clocks where appropriate, explicit callbacks, sequence/operation IDs, and observable completion states. Fix missing production completion contracts when that is the root cause.
 
-Use `event-driven-test-verification` when asked to construct the integration observer; retain this skill for diagnosing the causal defect.
+If the test guesses that a worker ran before an assertion, trace that scheduling assumption here. If it awaits a specific integration observer but the observer can miss the response or accept the wrong operation, `event-driven-test-verification` owns inspection and repair of that observation path.
 
 ## OUTPUT
 

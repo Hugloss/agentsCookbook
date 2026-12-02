@@ -74,6 +74,7 @@ Recommend the smallest correction at the existing owner of the violated contract
 
 ## NEIGHBORING SKILLS
 
+- `plan-gap-scout` maps required work to actions or delivered artifacts. When an omitted registration is traced to wrong behavior on a supported caller in this comparison, report the source defect here and use that same finding to account for the omitted work.
 - `test-removal-review` owns lost failure detection through a specific test or test-execution change; this skill owns whether the source delta fulfills the applicable requirement. Both may inspect source and tests as evidence.
 - `coverage-design-review` owns behavior that tests fail to prove, including plausible broken implementations; this skill requires a violation in the actual candidate.
 - `codebase-finding-derivation` owns the general standard for deriving a finding from an observation; this skill adds a bounded source comparison, changed-contract accounting, and attribution to the delta.

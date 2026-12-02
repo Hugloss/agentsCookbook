@@ -22,7 +22,7 @@ Establish the behavior's input/output contract and show that it does not semanti
 
 ## DO NOT REPORT
 
-Do not label real integration behavior as an isolation failure. Do not create one-implementation interfaces purely for mocking.
+Keep real integration effects required by the asserted behavior. If a supported effect-free path already proves the same obligation, inspect why the test chose the broader workload under `test-work-amplification-review`. Do not create one-implementation interfaces purely for mocking.
 
 ## PREFER
 

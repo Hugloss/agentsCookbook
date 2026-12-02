@@ -1,6 +1,6 @@
 ---
 name: validation-gap-finder
-description: Designs decisive validation with observable checks, failure cases, acceptance criteria, and recovery proof.
+description: Maps change-specific acceptance obligations to decisive checks and audits which required checks actually ran.
 license: MIT
 ---
 
@@ -18,7 +18,7 @@ Hunt for:
 - vague `tests pass` claims;
 - validation scope chosen only from the checks that already pass;
 - missing failure/retry/recovery scenarios;
-- checks that exercise artificial paths;
+- obligations mapped to a check for a different behavior or candidate;
 - acceptance criteria with no binary outcome;
 - rollback/recovery that is untested or unverifiable;
 - skipped checks described as success.
@@ -29,7 +29,7 @@ Establish the behavior obligations from the user request, repository contracts, 
 
 ## DO NOT REPORT
 
-Do not claim proposed validation ran. Do not maximize test count. Do not add checks for behavior outside the declared obligation set merely because more testing is possible. `coverage-design-review` owns the broader question of whether the test portfolio covers real behavior; `baseline-self-authorization-review` owns whether a candidate may change its governing validation oracle.
+A decisive rollback test omitted from the acceptance plan or skipped on the candidate leaves a validation gap. If all selected tests can run and pass a plausible broken implementation, `coverage-design-review` owns the assertion or test-design defect. Record that limitation against the obligation and use a stronger check where one exists. A check at another test level can satisfy the obligation. Keep proposed, skipped and executed results distinct.
 
 ## PREFER
 
@@ -44,3 +44,5 @@ Return `# Build Validation Review` with validation obligations, blocking finding
 ## OUTPUT
 
 Otherwise return `# Validation Design Report` with authoritative behavior obligations, verdict, strategy, automated checks, manual checks, acceptance criteria, failure/edge scenarios, rollback verification, missing repo facts, and concrete fixes.
+
+Call the design complete only when each in-scope obligation has a decisive check and observable pass condition. An established obligation with no such check is a gap. An unavailable governing contract or test body leaves the relevant judgment `INSUFFICIENT EVIDENCE`. Preserve any proved gaps alongside it.

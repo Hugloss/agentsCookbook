@@ -1,6 +1,6 @@
 ---
 name: plan-contract-guard
-description: Checks whether a handoff is scoped, executable, verifiable, recoverable, and free of material ambiguity.
+description: Checks whether the final handoff faithfully conveys the agreed scope, decisions, acceptance evidence and outstanding work.
 license: MIT
 ---
 
@@ -10,29 +10,19 @@ Standalone, read-only final handoff review.
 
 ## INVARIANT
 
-> **A handoff must function as an executable contract, not a collection of intentions.**
+> **The recipient must be able to recover the agreed actions, acceptance conditions and actual completion state from the handoff and its references.**
 
 ## HUNT
 
-Hunt for missing or weak:
-- goal and scope;
-- assumptions;
-- ordered implementation steps or completed-change evidence;
-- concrete files/areas;
-- ownership;
-- risks and edge cases;
-- validation and acceptance criteria;
-- rollback/recovery;
-- material open questions.
-Also hunt for workflow transcripts, scratch ledgers, or reviewer bookkeeping leaked into the deliverable.
+Compare the stated scope, owners and ordered work with the agreed decisions. Check whether references convey the applicable validation and recovery criteria, completed work and open questions. Look for assumptions reported as decisions, partial checks reported as completion, and scratch material leaked into the deliverable.
 
 ## PROVE
 
-Establish the user's requested end state, governing requirements and handoff boundary before assessing the deliverable. Show why each missing item prevents safe execution or objective completion. Blocking open questions, unresolved severe findings, and unverifiable completion fail the contract. Separate a proved omission or contradiction from evidence that could not be inspected. Do not infer repository-wide readiness from a complete-looking document.
+Compare the deliverable with the user's requirements, the decisions actually established and, for completed work, the supplied evidence. Identify what the recipient would do or believe because the handoff omits, contradicts or overstates one of them. A handoff that declares recovery verified while the required check is recorded as skipped misstates completion. One that accurately identifies that pending check conveys the state correctly and must leave readiness open.
 
 ## DO NOT REPORT
 
-Do not fail a handoff for cosmetic structure or optional detail. A requirement may be satisfied by a verified reference to an existing owner; no duplicate section, rollback procedure for an effect-free change, or new validation gate is required merely to fill the checklist.
+An accessible, accurate reference can convey a decision. When a missing implementation action, broken sequence or unrun check prevents acceptance, record its consequence for the handoff and credit the underlying issue once. A distinct handoff finding requires a defect in what was communicated. Missing governing material leaves the reconciliation unresolved.
 
 ## PREFER
 

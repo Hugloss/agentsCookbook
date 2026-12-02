@@ -155,6 +155,8 @@ You do **not** need to run a giant review flow. Pick the smallest prompt that an
 | figure out what is worth investigating in a repo | [`repository-improvement-scout`](skills/repository-improvement-scout/SKILL.md) |
 | decide whether suspicious code is a real finding | [`codebase-finding-derivation`](skills/codebase-finding-derivation/SKILL.md) |
 | check whether a repo-specific claim is actually true | [`fact-grounding-auditor`](skills/fact-grounding-auditor/SKILL.md) |
+| write a learner question with a defensible answer and useful feedback | [`learning-question-authoring`](skills/learning-question-authoring/SKILL.md) |
+| check whether wording, formatting or position gives away a quiz answer | [`question-answer-cue-review`](skills/question-answer-cue-review/SKILL.md) |
 | find stale async work that can overwrite newer state | [`stale-work-race-review`](skills/stale-work-race-review/SKILL.md) |
 | find duplicated semantic decisions | [`semantic-redecision-review`](skills/semantic-redecision-review/SKILL.md) |
 | find obsolete alternate implementation paths | [`alternate-path-removal-review`](skills/alternate-path-removal-review/SKILL.md) |
@@ -270,11 +272,11 @@ Common rules across the library:
 
 ### Review the skills themselves
 
-Use [`skill-contract-review`](skills/skill-contract-review/SKILL.md) when writing or improving a skill. It checks selection from the name/description, required evidence, safe controls, missing inputs, output consistency, executable examples and overlap. It recommends sharpening or splitting only when that resolves a concrete decision gap.
+Use [`skill-contract-review`](skills/skill-contract-review/SKILL.md) when writing or improving a skill. It checks selection, proof, safe controls, missing inputs and verdicts. When ownership changes, it follows a case through the final prompts and their callers to catch findings that both skills claim or neither can prove.
 
 Example request:
 
-> Use skill-contract-review on skills/example/SKILL.md and its relevant references and neighboring skills. Identify material gaps with source evidence and realistic failure scenarios. Check a valid control and missing-evidence behavior. Recommend keep, sharpen or split, and state what was actually validated.
+> Use skill-contract-review on skills/example/SKILL.md and its relevant references and neighboring skills. Identify material gaps with source evidence and realistic failure scenarios. Check a valid control and missing-evidence behavior. Recommend the smallest ownership change the evidence supports and state what was validated.
 
 For substantial changes, apply the revised skill to raw representative tasks with a fresh agent that has not seen the expected answer. Keep definition review, observed agent behavior and execution of generated code separate. "Platinum" is a reliability goal; neither a clean definition review nor structural CI establishes hallucination-free behavior.
 

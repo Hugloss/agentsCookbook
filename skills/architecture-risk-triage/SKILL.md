@@ -1,12 +1,12 @@
 ---
 name: architecture-risk-triage
-description: Routes evidence-backed architecture hotspots to the narrow specialist review that can prove the actual failure class.
+description: Routes a localized architecture hotspot to the specialist whose proof distinguishes the competing explanations.
 license: MIT
 ---
 
 # Architecture Risk Triage
 
-Standalone, read-only discovery/router skill. It identifies where to aim deeper review; it is not a generic architecture rewrite.
+Use this read-only skill when the request identifies an architecture concern, component or path and the specialist is unclear. For open-ended discovery across a repository, `repository-improvement-scout` owns the search for leads. An already justified specialist can be used directly.
 
 ## INVARIANT
 
@@ -14,36 +14,11 @@ Standalone, read-only discovery/router skill. It identifies where to aim deeper 
 
 ## HUNT
 
-Trace important production paths and hunt strong signals:
-- stale async completion or UI work outliving its owner;
-- partial multi-effect commit;
-- retry/redelivery repeating a one-shot effect;
-- leaked, prematurely closed, or ambiguously owned resources;
-- inconsistent failure meaning, retryability, or recovery;
-- repeated semantic decisions;
-- one semantic truth whose authoritative owner changes by caller, outer workflow, entrypoint, lifecycle phase, or independent producer;
-- multiple durable commit paths;
-- resolved facts reconstructed from raw inputs;
-- consumers whose existing observations silently disappear when a canonical semantic owner refines a result from unknown/default to a more precise classification;
-- competing state authorities;
-- invalid state combinations;
-- named/legacy identities, exception sets, compatibility aliases, or fallback recognition that grant behavior not justified by a current semantic owner/consumer;
-- repair, recovery, evidence, or debugging mechanisms that stage their own patches, archives, reports, temporary outputs, or OS/editor metadata inside the subject repository so incidental placement changes canonical source membership, packaging, or qualification;
-- repeated observation;
-- pass-through call chains;
-- obsolete alternate paths;
-- hidden side effects;
-- oversized dependency surfaces;
-- repository wrappers that recreate resolution, cache, retry, lifecycle, rollout, host configuration, package-manager ownership/certification, or other semantics already owned by a native/external tool;
-- preflights that parse native-tool receipts, metadata, filesystem layout, or support tables to certify a state or operation the native tool itself already validates;
-- native-tool workflows that ask operators to reselect model, provider, profile, endpoint, authentication mode, or equivalent host-owned settings even though usable native host configuration already exists;
-- native/project workflows that redundantly redeclare or independently resolve ordinary executables already implied by platform or repository authority;
-- hard admission, certification, release, readiness, or qualification gates driven by source shape, line counts, complexity, debt, formatting, source positions, or other heuristic proxies that do not directly prove the claimed semantic contract;
-- slow, complex, nondeterministic, or implementation-coupled tests.
+Start at the named component or symptom. Trace a caller to the decision, stored state or effect that could explain it. Inspect the nearest competing explanation. For a late write, for example, check whether a newer operation replaced the old one or a view disappeared. For a slow test, locate the cost in fixture construction, the workload the test requests or the production operation itself.
 
 ## PROVE
 
-For each hotspot provide production responsibility, concrete evidence, risk class, and the specialist skill that fits. Prefer three proven hotspots over ten speculative ones.
+For each hotspot identify the responsibility, the observation that selects a specialist and the question that specialist must still prove. For example, two wrappers can suggest competing authority or redundant forwarding. If both only delegate to one resolver, inspect whether either adds a guarantee. If each independently selects the accepted answer, trace the authority instead.
 
 Record the triage boundary: the production/test paths actually inspected and any material path left uninspected, unavailable, or truncated.
 
@@ -53,7 +28,14 @@ Do not deeply solve every category. Do not rank files by size or complexity aest
 
 ## PREFER
 
-Route each hotspot to the narrowest skill. Route path-dependent or producer-dependent ownership of one semantic truth to `single-source-of-truth-review`; route repeated interpretation inside one authority chain to `semantic-redecision-review`; route historical sentinel/classification assumptions exposed by legitimate canonical-owner refinement to `canonical-consumer-contract-review`; route named/legacy identities, exception sets, compatibility residue or fallback recognition acting as unsupported privilege to `hidden-authority-cucumber-attack`; route repair/evidence/temporary artifacts entering source, package or qualification membership by incidental staging to `source-transport-contamination-review`; route competing state representations to `state-authority-review`; route shadow native/external-tool semantics, redundant executable authority, and unnecessary re-decisions of usable native host configuration to `native-tool-authority-review`; route heuristic/source-shape checks promoted into hard qualification authority to `proxy-gate-authority-review`; use `call-chain-collapse-review` only when the defect is no-value indirection rather than split authority. Protect coherent owners. A clean result is only a statement about the completed triage boundary, not proof that the entire repository has no architecture risk.
+Route by the observed decision. Common ambiguous paths include:
+
+- Two producers can set the same accepted fact → `single-source-of-truth-review`. Two state representations can override each other → `state-authority-review`.
+- One authority chain decides the same answer twice → `semantic-redecision-review`. A consumer goes back to raw input despite having the resolved answer → `resolved-fact-regression-review`. A permitted refinement by the owner breaks the consumer → `canonical-consumer-contract-review`.
+- A launcher duplicates native resolution or certifies state already owned by the tool → `native-tool-authority-review`. A hop only forwards → `call-chain-collapse-review`. A wrapper conceals an extra external action → `hidden-side-effect-review`.
+- A name or legacy exception grants unsupported behavior → `hidden-authority-cucumber-attack`. Staging a temporary report changes package membership → `source-transport-contamination-review`. A source-shape heuristic can veto semantic qualification → `proxy-gate-authority-review`.
+
+One traced cause needs one proposed specialist. A route is a question for that specialist to prove.
 
 ## OUTPUT
 
@@ -61,6 +43,6 @@ Return `# Architecture Risk Triage` with:
 - inspection boundary;
 - evidence-backed hotspots and exact specialist routing;
 - uninspected or unavailable paths;
-- `No routed hotspots in inspected scope` when the bounded triage completed cleanly.
+- `No routed hotspots in inspected scope` only when every material path in the requested scope was inspected and none yielded a route.
 
-If the requested triage scope could not be completed, return `INSUFFICIENT EVIDENCE` rather than a clean absence claim.
+If a requested path was unavailable or the evidence cannot distinguish the owners, return `INSUFFICIENT EVIDENCE` for the unresolved scope. Name the missing path or observation and preserve any justified routes.

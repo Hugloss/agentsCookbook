@@ -1,6 +1,6 @@
 ---
 name: completeness-accounting-review
-description: Finds complete/success claims that fail to account for every expected unit, including missing, excluded, malformed, or truncated work.
+description: Finds false completion or success claims caused by missing units, double counting or contradictory terminal outcomes.
 license: MIT
 ---
 

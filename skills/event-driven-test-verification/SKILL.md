@@ -1,6 +1,6 @@
 ---
 name: event-driven-test-verification
-description: Build or repair integration-test verifiers that observe the exact operation outcome within a bounded deadline.
+description: Builds, inspects, or repairs an integration observer that must capture the terminal outcome of the exact operation under test.
 license: MIT
 ---
 
@@ -10,9 +10,9 @@ Construct or repair observation helpers for asynchronous integration and system
 tests. When asked only to review, inspect without editing.
 
 Own the path from arming observation through triggering work, matching its
-outcome, and releasing observer resources. General timing-smell review belongs
-to `deterministic-causality-test-review`; service provisioning and data reset
-are separate concerns. Do not require another skill to complete this workflow.
+outcome, and releasing observer resources. A test that simply sleeps and assumes
+work has finished belongs to `deterministic-causality-test-review` for diagnosis.
+Use this skill to inspect an observer's contract or to build one when requested.
 
 ## INVARIANT
 

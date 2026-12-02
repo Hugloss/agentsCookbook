@@ -1,6 +1,6 @@
 ---
 name: plan-implementation-simulator
-description: Reusable reviewer prompt that dry-runs proposed work for missing steps, ownership, sequencing, feasibility, and validation gaps.
+description: Walks the stated sequence to identify an unmet prerequisite, impossible ordering or unresolved implementation decision.
 mode: subagent
 maxDepth: 0
 skills: [implementation-dry-run]

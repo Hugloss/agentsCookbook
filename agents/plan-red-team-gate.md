@@ -1,6 +1,6 @@
 ---
 name: plan-red-team-gate
-description: Reusable reviewer prompt for blockers, risky ambiguity, missing validation, hidden assumptions, and scope creep.
+description: Challenges a plan or change with reachable counterexamples to its claimed outcome.
 mode: subagent
 maxDepth: 0
 skills: [red-team-leftover-gate]
