@@ -26,7 +26,7 @@ State the inspected operations and workload assumptions. For each finding show t
 
 ## DO NOT REPORT
 
-Do not report unmeasured micro-optimizations, speculative concurrency, or caches without provable identity, freshness, lifetime, and invalidation semantics. Repeated observation that creates one-operation consistency risk belongs primarily in `single-observation-review`.
+Do not report unmeasured micro-optimizations, speculative concurrency, or caches without provable identity, freshness, lifetime, and invalidation semantics. A test can expose a production N+1 query on a representative request. If the avoidable multiplier is the workload the test requests for its assertion, `test-work-amplification-review` owns it. If one operation reacquires an input it already has, check `single-observation-review` and record the saved work with that finding.
 
 ## PREFER
 

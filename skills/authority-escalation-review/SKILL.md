@@ -1,6 +1,6 @@
 ---
 name: authority-escalation-review
-description: Finds candidates, heuristics, diagnostics, scores, or inferred evidence that gain authority without an explicit qualifying proof.
+description: Finds downstream consumers that promote a candidate or bounded fact to ownership, completeness or permission without the required proof.
 license: MIT
 ---
 
@@ -18,11 +18,10 @@ Hunt for transitions such as:
 - candidate → owner;
 - ranked → proven;
 - inferred → authoritative;
-- diagnostic → qualification;
+- diagnostic → confirmed finding;
 - observed → complete;
 - external hint → repository or execution authority;
-- high score → safe/actionable;
-- structural correlation → permission.
+- explicitly selected target → semantic owner.
 
 ## PROVE
 
@@ -31,6 +30,8 @@ Establish the governing contract for the stronger claim independently of the imp
 ## DO NOT REPORT
 
 Do not report a validator or adjudicator that establishes the stronger contract from admissible existing evidence; a new observation is not always necessary. Preserve explicit policy-authorized decisions under uncertainty when they do not misrepresent that uncertainty as a proven fact.
+
+Locate the first unsupported assertion. An analyzer emitting an exact edge it cannot resolve belongs to `static-evidence-overclaim-review`. A valid correlation promoted into a diagnosis belongs to `correlation-causation-boundary-review`. A heuristic used as a hard certification veto belongs to `proxy-gate-authority-review`. Report a downstream consumer here when it adds a distinct unsupported assertion of its own.
 
 ## PREFER
 

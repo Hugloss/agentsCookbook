@@ -44,7 +44,7 @@ When the signal is that several reachable paths independently establish or selec
 
 Also record the **inspection boundary** used for this scouting pass and any material areas that were skipped, truncated, unavailable, or intentionally out of scope.
 
-A lead does not need enough proof to be a finding. It needs enough evidence to justify the next inspection.
+A lead needs enough evidence to justify the next inspection. Suggest the specialist directly when the observation identifies one. If the request already supplies an architecture hotspot and asks which competing invariant fits, `architecture-risk-triage` owns that choice.
 
 ## DO NOT REPORT
 

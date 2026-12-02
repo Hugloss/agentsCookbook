@@ -1,12 +1,12 @@
 ---
 name: stale-work-race-review
-description: Finds async causality races where older work can mutate state owned by a newer identity, generation, or operation.
+description: Finds superseded operations that can still commit to a newer owner's state in a store, worker, service, or client.
 license: MIT
 ---
 
 # Stale Work Race Review
 
-Standalone, read-only system-wide race review across frontend, backend, workers, queues, callbacks, retries, schedulers, and persistence.
+Standalone, read-only review of operations whose commit authority can be revoked while work is pending.
 
 ## INVARIANT
 
@@ -29,6 +29,8 @@ Follow the guard through the final effect. A current-owner check before an `awai
 ## DO NOT REPORT
 
 Async code is not a race by itself. Do not confirm a race without an executable ordering that changes correctness. Teardown alone is not proof if queued callbacks can still run.
+
+Locate the owner that revokes authority. A newer request superseding an older write to a shared result store belongs here, even if a click started both requests. If unmount, view replacement or reuse of a DOM target invalidates a delayed UI effect, `ui-lifecycle-race-review` owns it. A single late callback needs one finding at the boundary that rejects the stale effect.
 
 ## PREFER
 

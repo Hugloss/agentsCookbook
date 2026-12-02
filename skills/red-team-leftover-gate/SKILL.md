@@ -1,6 +1,6 @@
 ---
 name: red-team-leftover-gate
-description: Finds concrete blockers, hidden risk, stale assumptions, leftovers, and scope creep before handoff.
+description: Challenges a plan or change with a reachable scenario that defeats its claimed outcome even when the stated work succeeds.
 license: MIT
 ---
 
@@ -10,27 +10,21 @@ Standalone, read-only adversarial gate for plans, changes, implementation eviden
 
 ## INVARIANT
 
-> **No material blocker should survive because everyone assumed another layer handled it, and a clean gate requires complete evidence for the declared review scope.**
+> **A plan's claimed outcome must hold under the supported conditions in which its steps will run. One reachable counterexample can defeat that claim.**
 
 ## HUNT
 
-Hunt for:
-- unsafe, incomplete, or infeasible work;
-- stale paths, permissions, dependencies, or discovery assumptions;
-- sequencing/ownership gaps;
-- missing validation or recovery;
-- leftovers and parallel paths;
-- scope creep that changes the requested problem.
+Start from an assumption the plan or change relies on. Trace a supported state, caller, failure or interaction under which the work can succeed as described yet the requested outcome fails. Check surviving old paths, recovery and effects outside the authorized scope where they challenge that assumption.
 
 ## PROVE
 
-A blocker must have a concrete failure mode and evidence. Explain location, impact, and the lowest-risk correction.
+Give the assumption, the reachable counterexample, the material consequence and the guard or compatibility rule checked. For example, a migration can succeed while a supported offline writer later restores an obsolete value. A verified retirement rule excluding that writer defeats the counterexample.
 
 Before returning a clean result, state the review boundary and confirm that the material files/paths/evidence needed to judge that boundary were actually inspected. Missing, truncated, stale, or unavailable required evidence is `INSUFFICIENT EVIDENCE`, not clean.
 
 ## DO NOT REPORT
 
-Do not produce generic warnings, duplicate non-blocking style feedback, or label uncertainty as blocking without showing how it prevents safe completion. Do not turn an incomplete review into a clean gate.
+An omitted work item belongs to `plan-gap-scout`, an unexecutable step to `implementation-dry-run`, and an absent acceptance check to `validation-gap-finder`. Cite a specialist defect once if it blocks handoff. A second finding requires an independent failure scenario. A missing fact needed to establish reachability leaves the challenge unresolved.
 
 ## PREFER
 
@@ -38,7 +32,7 @@ Block only material risk. Keep corrections narrow and evidence-driven. Keep the 
 
 ## BUILD REVIEW MODE
 
-When input starts with `BUILD REVIEW MODE`, anchor every finding in changed files, supplied evidence, or a production path affected by the change. Hunt especially for surviving old paths, stale authority, incomplete cleanup, and unproved failure behavior.
+When input starts with `BUILD REVIEW MODE`, ground the counterexample in changed files or a supported production path affected by the change. Show how a surviving old path, stale authority or failure condition defeats the observed success case.
 
 Return `# Build Red-Team Review` with reviewed scope, blocking findings, non-blocking findings, missing validation/evidence, concrete fixes, and remaining risk. Use `None` only when the required build-review scope is complete and clean. Report established findings even when other scope is unresolved; use `INSUFFICIENT EVIDENCE` for the unresolved judgment, never to erase a proved blocker.
 

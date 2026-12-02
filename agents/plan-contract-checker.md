@@ -1,6 +1,6 @@
 ---
 name: plan-contract-checker
-description: Reusable reviewer prompt for plan completeness, ownership, scope, validation, rollback, open questions, and leakage.
+description: Checks the final handoff against the agreed scope, decisions, acceptance evidence and outstanding work.
 mode: subagent
 maxDepth: 0
 skills: [plan-contract-guard]

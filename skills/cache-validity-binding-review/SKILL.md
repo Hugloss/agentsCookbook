@@ -1,6 +1,6 @@
 ---
 name: cache-validity-binding-review
-description: Finds cache hits whose key or validity check omits semantic inputs, authority generation, policy, configuration, or source identity.
+description: Finds lookups that return an intact cached result for changed semantic inputs after key, invalidation and read-time checks.
 license: MIT
 ---
 
@@ -20,20 +20,21 @@ Hunt for caches missing:
 - task/query parameters;
 - policy, visibility, admission, or configuration;
 - schema, producer, tool, or mode identity when semantically relevant;
-- invalidation for durable state changes;
-- integrity revalidation of persisted cache payloads.
+- invalidation for durable state changes.
 
 ## PROVE
 
-Identify one semantic dimension unprotected by the combined key, invalidation, and read-time validity contract. Change only that dimension, trace any invalidation or revalidation it triggers, and show a reachable hit that still returns stale or wrong semantics. A field missing from the key is not sufficient proof when another existing guard prevents that reuse.
+Hold the stored entry intact. Change one semantic input to the computation, trace the key, invalidation and read-time checks, and show a reachable hit returning a result valid only for the old input. A field missing from the key is not sufficient proof when another existing guard prevents that reuse.
 
 ## DO NOT REPORT
 
 Do not report unkeyed timing, counters, or other performance-only diagnostics. Do not require irrelevant environment values in a semantic cache key.
 
+Changed payload bytes accepted under their old digest belong to `evidence-integrity-revalidation-review`. A receipt that authorizes reuse in the wrong context even when handed directly to the consumer belongs to `evidence-provenance-binding-review`. A cache serving as transport for that receipt does not establish a separate lookup defect.
+
 ## PREFER
 
-Keep caches derived and disposable. Bind exact semantic inputs and authoritative generation, and revalidate persisted payload integrity on read.
+Keep caches derived and disposable. Bind the missing semantic input or invalidate at the existing owner when it changes.
 
 ## OUTPUT
 

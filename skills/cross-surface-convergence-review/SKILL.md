@@ -17,7 +17,7 @@ Standalone, read-only public-surface consistency review.
 Hunt across API, CLI, MCP, compact, report, UI, serialized, and persisted projections for:
 - one surface resolving while another remains ambiguous;
 - candidate vs authority status changing by adapter;
-- freshness, completeness, provenance, or visibility disappearing on one surface;
+- adapters assigning different freshness or completeness states to the same evidence;
 - adapter-local reranking or reinterpretation;
 - duplicated semantic logic that drifts between surfaces.
 
@@ -29,6 +29,8 @@ Run or trace the same semantic request through at least two surfaces from the sa
 
 Do not report intentional formatting, naming, transport, or bounded-presentation differences that preserve the same semantic state and authority. Correctly different results for different permissions, policies, versions, or query semantics are not a convergence defect; do not remove an access check to make outputs match.
 
+If a formatter drops an admitted fact required by its output contract, `evidence-projection-preservation-review` owns the loss, even if a second surface exposed it. Use this review for a disagreement that requires comparing equivalent surfaces, such as adapters assigning different verdicts to the same surviving facts.
+
 ## PREFER
 
 Keep one canonical semantic owner and make public surfaces thin projections over it. Compare surfaces through a shared semantic projection in regression tests.
@@ -37,4 +39,4 @@ Keep one canonical semantic owner and make public surfaces thin projections over
 
 Return `# Cross-Surface Convergence Review` with surfaces compared, canonical evidence, divergent fields, authority consequence, duplicated logic to remove, verification.
 
-Use `FINDING` for divergence under a proved equivalent request/context. Bound `CLEAN` to the compared surfaces and supported paths; unknown authorization, policy, configuration, or source equivalence is `INSUFFICIENT EVIDENCE`, not evidence that either surface is wrong.
+Use `FINDING` for divergence under a proved equivalent request/context or `LEAVE ALONE` for an explained policy or presentation difference. Bound `CLEAN` to the compared surfaces and supported paths. Unknown authorization, policy, configuration, or source equivalence is `INSUFFICIENT EVIDENCE`.

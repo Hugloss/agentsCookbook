@@ -149,7 +149,7 @@ Do not use this skill to decide whether Ruff, Pyright, or ty are the correct rep
 
 Do not use this skill as a general coverage audit. `coverage-design-review` owns whether the repository is missing important behavioral coverage beyond what is needed to protect this repair.
 
-Do not treat analyzer diagnostics as proof of a runtime defect. `static-evidence-overclaim-review` owns analyzers or downstream consumers that claim stronger semantic certainty than their proof model supports.
+A diagnostic supports only what its analysis establishes. Use `static-evidence-overclaim-review` when the analyzer itself overstates that proof. Use `authority-escalation-review` when a consumer turns an accurately qualified diagnostic into a confirmed defect.
 
 ## OUTPUT
 

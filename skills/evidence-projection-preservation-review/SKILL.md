@@ -23,7 +23,7 @@ Hunt across model, API, compact, CLI, MCP, report, and UI projections for:
 
 ## PROVE
 
-Trace one admitted source fact from its producer through each projection. Show the exact stage where it disappears, is overwritten, or loses its status/provenance, and demonstrate a downstream consumer that can no longer distinguish absence from exclusion.
+Trace one already admitted fact from its producer through the projection that must carry it or account for it. Show the exact stage where it disappears, is overwritten, or loses its status/provenance, and demonstrate a downstream consumer that can no longer distinguish absence from exclusion. One projection path suffices. If the operation never accounted for an expected input and still declared completion, `completeness-accounting-review` owns that earlier error.
 
 ## DO NOT REPORT
 
@@ -37,4 +37,4 @@ Preserve canonical evidence and project views from it. Carry explicit omission, 
 
 Return `# Evidence Projection Preservation Review` with findings: source fact, projection path, loss point, downstream ambiguity, explicit accounting required, minimal correction, verification.
 
-Use `FINDING` for proved unaccounted evidence loss. A `CLEAN` conclusion requires tracing the named admitted evidence classes through the relevant projections; unknown admission policy or uninspected consumers leave `INSUFFICIENT EVIDENCE`.
+Use `FINDING` for proved unaccounted evidence loss or `LEAVE ALONE` for an explicitly scoped, authorized lossy view. A `CLEAN` conclusion requires tracing the named admitted evidence classes through the relevant projections. Unknown admission policy or uninspected consumers leave `INSUFFICIENT EVIDENCE` where no finding is proved.

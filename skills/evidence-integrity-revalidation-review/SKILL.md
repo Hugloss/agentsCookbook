@@ -18,7 +18,7 @@ Hunt for:
 - previous/current packets compared without rehashing;
 - receipts, snapshots, manifests, or deltas that trust a stored digest field;
 - nested content changed while a top-level identity is retained;
-- identity-bearing fields excluded from verification accidentally;
+- a consumer skipping fields covered by the issuer's claimed content identity;
 - mutation after validation but before reuse;
 - foreign or malformed identities accepted as if valid.
 
@@ -29,6 +29,8 @@ Construct or trace a reachable content mutation that preserves the claimed ident
 ## DO NOT REPORT
 
 Do not report a value whose current content/identity binding is already verified by a trusted owner and cannot change before this use, including a proven immutable storage or transport boundary. Serialization alone does not require redundant hashing; a self-asserted immutability flag or unchecked storage key is not proof.
+
+An intact, correctly verified receipt can still omit the source or policy needed to interpret it. That defect belongs to `evidence-provenance-binding-review`.
 
 ## PREFER
 

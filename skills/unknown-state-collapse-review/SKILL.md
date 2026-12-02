@@ -19,7 +19,7 @@ Hunt for:
 - unknown booleans coerced to false;
 - missing evidence represented as empty evidence;
 - stale or invalid receipts treated as current absence;
-- incomplete scans returned as no findings;
+- an unavailable individual observation serialized as an ordinary value;
 - default values that erase whether a fact was observed;
 - serializers that omit uncertainty and readers that reconstruct certainty.
 
@@ -30,6 +30,8 @@ Trace the richer source state into the collapsed representation, then show a dow
 ## DO NOT REPORT
 
 When the disputed distinction is specifically exception/failure meaning or retryability, use `failure-contract-review`. Do not report an explicit domain contract that intentionally equates the states.
+
+A missing sensor reading recorded as zero loses the state of one value. A search that finds no matching sensors in a partial inventory and concludes none exist makes a claim about the whole search scope. Use `negative-evidence-admissibility-review` for that absence claim, even when its result is stored as `false`.
 
 ## PREFER
 

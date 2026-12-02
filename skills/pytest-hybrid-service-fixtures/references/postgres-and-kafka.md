@@ -233,9 +233,9 @@ Implement the following choices wherever the inspected test contract permits:
 - Reuse existing settings and safe client/pool owners rather than rebuilding the
   application for every assertion. Keep async clients on their owning event loop
   and retain function scope when wider reuse would violate that lifetime.
-- Return as soon as the correlated terminal outcome is observed. Replace fixed
-  completion delays with an event or bounded condition wait, while preserving the
-  required timeout and handling terminal failure immediately.
+- Yield once the service is ready and the fixture has prepared its promised
+  state. If setup can trigger the operation under test, arm its completion
+  observer before that trigger or use a verified replay position.
 - Keep external-only setup free of Docker work, and give parallel workers
   independent state allocations so resets do not interfere.
 

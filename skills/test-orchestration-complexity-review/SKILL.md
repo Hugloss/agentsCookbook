@@ -1,6 +1,6 @@
 ---
 name: test-orchestration-complexity-review
-description: Finds tests that must coordinate too many subsystems, states, mocks, callbacks, or lifecycle steps to prove one behavior.
+description: Finds tests forced to coordinate a production workflow because callers must sequence its collaborators themselves.
 license: MIT
 ---
 
@@ -10,23 +10,23 @@ Standalone, read-only test-complexity-as-architecture-feedback review.
 
 ## INVARIANT
 
-> **If proving one behavior requires orchestrating half the system, inspect the production architecture.**
+> **When production owns a workflow, a caller exercising it should be able to delegate the internal steps.**
 
 ## HUNT
 
-Hunt tests with excessive fixtures, deep mocks, callback choreography, many lifecycle states, complex cleanup, broad dependency bags, branching, or many unrelated assertions.
+Trace tests that act as the workflow coordinator. Look for an application caller and its test both wiring the same callbacks, passing intermediate state between collaborators, or choosing the next internal step in a required transition.
 
 ## PROVE
 
-Trace which production responsibilities force the test to understand those concepts. Separate scenario complexity from architecture-induced complexity. Establish an unnecessary responsibility/dependency and a concrete failure or maintenance consequence before reporting a defect; fixture, mock, callback, or line counts alone are leads. Show how the proposed boundary reduces required concepts while preserving the same behavioral assertion.
+Identify the promised operation and the coordination duty its caller inherits. Trace who owns that duty under the contract, which production interface forces the caller to participate, and what can go wrong or must be kept in sync as a result. Show where the protocol belongs and which behavioral assertion would survive moving it there.
 
 ## DO NOT REPORT
 
-Do not report a complex end-to-end test whose workflow is genuinely complex. Never hide orchestration in a test helper and call the problem solved.
+Keep multi-step workflows whose users must explicitly choose the steps, and tests deliberately exercising their intermediate states. An unrelated external effect required to test a local decision belongs to `test-isolation-boundary-review`. An assertion that freezes private call order while the production caller already delegates the workflow belongs to `test-contract-coupling-review`.
 
 ## PREFER
 
-Reduce production responsibilities, states, or dependencies so the test naturally becomes smaller. Keep real behavior intact.
+Move only the proved coordination duty to its existing production owner. Hiding the sequence in a test helper leaves the caller responsible for it.
 
 ## OUTPUT
 

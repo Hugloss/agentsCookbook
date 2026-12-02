@@ -1,6 +1,6 @@
 ---
 name: hidden-side-effect-review
-description: Finds externally visible side effects hidden behind APIs whose names, types, or boundaries appear observational or pure.
+description: Finds external actions concealed by an API or workflow contract, including commands that imply a narrower effect.
 license: MIT
 ---
 
@@ -20,9 +20,13 @@ Hunt for writes, network calls, subprocesses, scheduling, event emission, naviga
 
 Trace a real production call path and show why the caller cannot reasonably see or order the side effect from the boundary. Explain the concrete sequencing, failure, or ownership risk.
 
+For a tool workflow, compare the actions promised at its entrypoint with the actual invocation and effect. For example, a local preview command that also publishes a result can repeat publication whenever a caller refreshes the preview. Check the documented modes and options. A caller selecting an explicit publish mode is a safe control.
+
 ## DO NOT REPORT
 
 Do not report an effect merely because it is encapsulated. The issue is misleading semantics, hidden ordering, or unclear ownership.
+
+If the invocation is expected but the launcher overrides a decision already made by the tool, `native-tool-authority-review` owns that duplicate decision.
 
 ## PREFER
 

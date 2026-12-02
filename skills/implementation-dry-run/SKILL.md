@@ -1,6 +1,6 @@
 ---
 name: implementation-dry-run
-description: Dry-runs planned or completed work to expose missing steps, ownership, sequencing, feasibility, and proof gaps.
+description: Replays the stated steps to find the first unmet prerequisite, impossible ordering or material choice left to the implementer.
 license: MIT
 ---
 
@@ -18,8 +18,8 @@ For every material step hunt for:
 - missing target files/areas or prerequisites;
 - ownership conflicts and hidden dependencies;
 - impossible or unsafe sequencing;
-- missing cleanup and leftover paths;
-- completion criteria that cannot be observed.
+- steps that consume a result or authority no earlier step provides;
+- two materially different behaviors permitted at the same step.
 
 ## PROVE
 
@@ -27,15 +27,15 @@ State the inspected change boundary and walk its material steps in order against
 
 ## DO NOT REPORT
 
-Do not redesign a usable direction merely to prefer another style. Routine implementation choices, such as local names or an equivalent algorithm satisfying an explicit contract, need not be prescribed. Do not claim implementation or validation was executed unless evidence proves it.
+A migration ordered after its first consumer breaks the walkthrough. A shared migration that runs before both consumers satisfies that prerequisite. An independent caller omitted from a sequence that otherwise executes belongs to `plan-gap-scout`. Routine local choices that satisfy the contract can stay with the implementer. Record a simulation as such.
 
 ## PREFER
 
-Add the smallest missing step, prerequisite, ordering constraint, cleanup, or proof needed to make execution deterministic.
+Name the step, the state it requires and the state the preceding steps leave. Prefer reordering an existing action or resolving the specific open decision.
 
 ## BUILD REVIEW MODE
 
-When input starts with `BUILD REVIEW MODE`, replay the supplied implementation path rather than demanding a plan. Check whether changed files, callers, cleanup, ordering, and validation form a complete shippable sequence.
+When input starts with `BUILD REVIEW MODE`, replay the affected implementation, rollout or recovery sequence from the supplied change. Identify where its next action needs a prerequisite or decision the preceding steps cannot supply.
 
 Return `# Build Implementation Simulation` with inspected scope, blocking findings, non-blocking findings, missing steps/cleanup, missing validation/evidence, concrete fixes, and remaining risk. Use `None` only when all material steps and dependencies within that scope can be traced without unresolved contract assumptions; otherwise mark the unresolved part `INSUFFICIENT EVIDENCE`.
 

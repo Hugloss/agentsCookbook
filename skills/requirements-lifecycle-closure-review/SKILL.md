@@ -83,13 +83,13 @@ Not every simple specification needs every mechanism. Apply only questions made 
 
 Do not report:
 
-- generic missing implementation tasks, callers, migrations, docs, or validation that do not expose an ambiguous lifecycle state; those belong to `plan-gap-scout`;
+- uncovered tasks, callers, migrations or required documents. Use `plan-gap-scout` for the missing work. If the lifecycle is specified and implemented or planned, use `validation-gap-finder` for a missing acceptance check;
 - a plan merely because it lacks low-level code details when its lifecycle contract is already deterministic;
 - an implementation resource leak when the requirements already define correct ownership/teardown; `resource-lifetime-review` owns the implementation defect;
 - inconsistent failure translation across existing code layers; `failure-contract-review` owns that semantic divergence;
 - partial durable commit inside one implementation path when the requirements already model it correctly; `atomic-operation-review` owns the implementation defect;
 - a state representation that can express impossible combinations independent of transition closure; `invalid-state-model-review` owns that question;
-- a general final-handoff omission that does not create lifecycle ambiguity; `plan-contract-guard` or `red-team-leftover-gate` owns those concerns;
+- a final handoff that omits an established lifecycle decision. `plan-contract-guard` owns communicating that decision;
 - absence of recovery, journal, signatures, sequencing, leases, or write-ahead ownership when the reviewed system has no effectful/asynchronous path that requires them.
 
 Do not require distributed-systems machinery for a simple synchronous operation just to make the prompt look rigorous.

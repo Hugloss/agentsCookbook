@@ -1,6 +1,6 @@
 ---
 name: plan-gap-scout
-description: Finds missing work, leftovers, sequencing gaps, cleanup, edge cases, and validation omissions.
+description: Finds required implementation work with no covering step or change, including missed callers, migrations and cleanup.
 license: MIT
 ---
 
@@ -10,25 +10,23 @@ Standalone, read-only completeness review. Amend a usable direction; do not rewr
 
 ## INVARIANT
 
-> **Every material action and leftover required to reach the stated end state must be covered.**
+> **Each directly affected obligation needs an action that covers it.**
 
 ## HUNT
 
 Hunt for:
 - missing callers, migrations, cleanup, deletion, docs, or tests;
-- ownership or affected-area gaps;
-- bad dependency order;
-- edge cases and recovery omissions;
-- obsolete paths that would survive the change;
-- acceptance criteria that fail to prove completion.
+- callers or supported variants left outside an otherwise complete change;
+- required failure or recovery behavior with no implementing action;
+- obsolete paths that would survive the change.
 
 ## PROVE
 
-Establish the requested end state and inspected plan/change boundary, including directly affected callers and obligations. Tie every finding to the user's goal and current repository evidence. Show the consequence of leaving the gap unaddressed. Distinguish work proved missing from work whose status cannot be checked because a material file or contract is unavailable.
+Trace a requirement to a supported caller, transition or deliverable. Check whether a listed action, shared implementation or verified reference already covers it. Report the uncovered obligation, its consequence even if all listed steps succeed, and the smallest amendment. An unavailable caller or requirement leaves coverage unresolved.
 
 ## DO NOT REPORT
 
-Do not invent work, broaden scope, or propose an alternative architecture just for variety. Do not demand a migration, rollback, new test, or document when the affected contract does not need one; an existing referenced step can already own the work. `alternative-route-challenge` owns competing designs.
+One shared migration can cover several entrypoints. If the migration is included but scheduled after the step that needs it, `implementation-dry-run` owns the broken sequence. If the work is covered and its acceptance check is missing, `validation-gap-finder` owns the proof gap. Require new tests or docs here only when they are themselves required deliverables.
 
 ## PREFER
 
@@ -36,10 +34,10 @@ Return the smallest missing work that makes the current direction complete and i
 
 ## BUILD REVIEW MODE
 
-When input starts with `BUILD REVIEW MODE`, inspect the supplied change/evidence for omitted callers, cleanup, leftovers, validation, or incomplete implementation. Do not require plan-shaped sections.
+When input starts with `BUILD REVIEW MODE`, map required work to the supplied change. A missing required migration guide is an uncovered deliverable. A diff that wires only one of two supported dispatchers may also prove a behavioral failure in the other dispatcher. Record that consequence and its evidence once under `source-change-review` in the work map. An absent plan step alone cannot establish what the product does.
 
 Return `# Build Gap Review` with inspected scope, blocking findings, non-blocking findings, missing validation/evidence, concrete fixes, and remaining risk. Use `None` only after all material obligations within that scope were checked; otherwise preserve `INSUFFICIENT EVIDENCE` for unresolved coverage.
 
 ## OUTPUT
 
-Otherwise return `# Plan Gap Review` with inspected scope, missing work/leftovers, ownership and affected areas, sequencing/dependencies, risks/edge cases, validation gaps, and assumptions/missing evidence. A bounded no-gap conclusion requires the same completed obligation check as build review. Keep proved gaps visible even when other obligations remain unknown; incomplete inspection cannot prove the plan complete.
+Otherwise return `# Plan Gap Review` with inspected obligations, covering actions, missing work/leftovers, affected owners, concrete amendments and unresolved evidence. A bounded no-gap conclusion requires the same completed obligation check as build review. Keep proved gaps visible alongside unresolved obligations.

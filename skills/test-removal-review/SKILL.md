@@ -44,7 +44,7 @@ Keep the reviewed checkout unchanged. Run focused checks only within the host's 
 
 Report a material **verification gap** only when the active obligation, valid removed protection, relevant remaining verification, and concrete escaped failure are established. Cite the before/after test locations and the affected production path. State explicitly when current product behavior is unproven.
 
-Report a **product defect** only with evidence of a reachable contract violation, such as an executed reproducer or decisive code trace. Test deletion by itself does not prove broken behavior. Distinguish a pre-existing defect whose detection was removed from a defect introduced by this change.
+Record a **product defect** observed during this review only with independent evidence of a reachable contract violation, such as an executed reproducer or decisive code trace. If its detection was lost, attach that evidence to the verification gap and distinguish a pre-existing defect from one introduced by the change. If an equivalent replacement still catches the defect, report the source evidence separately and judge the test removal on its preserved protection.
 
 When the contract, replacement search, CI scope, or failure sensitivity is unresolved, record an evidence gap and the smallest check needed to resolve it. Do not promote that uncertainty to a product defect or a clean result. Use the project's severity scheme and actual impact; do not make every test deletion a blocker or require a fixed number of findings.
 
@@ -82,12 +82,12 @@ Return `# Test Removal Review` with:
 
 - **Scope and evidence:** base/candidate revisions, inspected changes, applicable gates, and limits.
 - **Requirement/evidence map:** for each affected behavior, identify the changed test/check, requirement and authority, current applicability, removal rationale and old-test validity, replacement protection and execution status, and conclusion. Group equivalent cases without hiding omitted variants.
-- **Findings:** distinguish verification gaps from product defects; give evidence locations, triggering conditions, consequence, smallest correction, and decisive verification. Use `None` if none meet the threshold.
+- **Findings:** give the lost detection, evidence locations, triggering conditions, consequence, smallest correction, and decisive verification. Distinguish any independently observed product defect. Use `None` if no verification gap meets the threshold.
 - **Justified removals and unresolved evidence:** explain accepted changes, acknowledged residual risk, missing information, and checks not run.
 
 End with exactly one bounded verdict:
 
-- `FINDING` — at least one material verification gap or product defect meets the proof threshold; retain any unresolved scope explicitly.
+- `FINDING` — the test or execution change caused at least one material loss of required failure detection. Retain any unresolved scope explicitly.
 - `CLEAN` — the complete declared comparison was inspected and no loss of required protection was found; state if there were no relevant changes.
 - `LEAVE ALONE` — the examined removals are positively justified by contract/test correction or adequate replacement, with no unresolved question material to that conclusion.
 - `INSUFFICIENT EVIDENCE` — no finding is established and a material part of the contract, comparison, replacement protection, or execution obligation remains unresolved.

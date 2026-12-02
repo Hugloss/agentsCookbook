@@ -1,12 +1,12 @@
 ---
 name: test-work-amplification-review
-description: Finds tests whose small behavioral assertion triggers disproportionate production work and traces the architectural cause.
+description: Finds tests that exercise more production data, operations, or entrypoints than their assertions require.
 license: MIT
 ---
 
 # Test Work Amplification Review
 
-Standalone, read-only review of avoidable test and production work.
+Standalone, read-only review of the workload a test asks production to perform.
 
 ## INVARIANT
 
@@ -14,22 +14,22 @@ Standalone, read-only review of avoidable test and production work.
 
 ## HUNT
 
-Start with available timing evidence or inspect the requested test paths directly. Hunt for repository-wide scans, filesystem/subprocess work, full bootstrap, repeated parsing, excessive database setup, broad validation, unrelated integration work, and repeated production operations. Timing collection is not a prerequisite for removing demonstrably unnecessary work.
+Trace the input size, repetitions and entrypoints chosen by the test or its helpers. For example, a test may submit every record in a sample catalog to exercise rejection of one invalid record. Inspect what those extra records contribute to the assertion.
 
 ## PROVE
 
-Show `test → behavior → production path → repeated or broad work` and why that work is unnecessary for the established assertion or integration contract. Trace frequency, input size, or unrelated operations where timing is unavailable; a slow-looking name or test duration alone does not prove amplification. Separate fixture overhead from production cost and preserve required failure detection.
+Show the asserted behavior, where the test multiplies the work, and a smaller real workload that reaches the required boundary and would detect the same failure. Count operations or trace their input size when timings are unavailable. If scale, batching, or mixed inputs trigger the behavior, preserve the conditions that expose it.
 
 ## DO NOT REPORT
 
-Do not report a legitimately expensive integration test when the cost is exactly what it exists to verify. Do not make tests faster by mocking away meaningful behavior.
+Keep workloads required for integration, scale or isolation. Attribute repeated construction across test lifetimes to `repeated-test-setup-review`. An unrelated effect forced by the only production API belongs to `test-isolation-boundary-review`. Excess work inside a single necessary production call belongs to `code-performance-optimization-audit` even when a test first exposes it.
 
 ## PREFER
 
-Remove unnecessary work at its actual production or fixture owner. Keep assertions, isolation, and behavioral fidelity. Verify the affected behavior after the change; measure before/after only when a quantified speedup or performance budget must be established. Do not invent savings from a shorter test body.
+Reduce the data, repetitions or scope at the test caller that selects them. Use an existing narrower entrypoint only when it preserves the required integration path and assertion. Verify the behavior after the change. Measure before and after for a quantified speedup or performance budget.
 
 ## OUTPUT
 
 Return `# Test Work Amplification Review` with inspected tests, asserted behavior, avoidable work path, evidence, smallest correction, and functional verification. Separate observed timings from inferred cost shape.
 
-Report `FINDING` only for proved unnecessary work. A scoped `CLEAN` requires the selected assertions and their setup/production paths to be traced; `LEAVE ALONE` fits work required by the real integration contract. Unavailable cost attribution or behavioral purpose remains `INSUFFICIENT EVIDENCE`, not a fabricated optimization.
+Report `FINDING` for proved excess work selected by the test. A scoped `CLEAN` requires tracing the selected assertions and their setup and production paths. Use `LEAVE ALONE` for work required by the real test contract and `INSUFFICIENT EVIDENCE` when cost attribution or behavioral purpose remains unknown.

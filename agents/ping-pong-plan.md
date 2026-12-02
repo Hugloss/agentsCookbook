@@ -96,15 +96,15 @@ TASK:
 
 Reviewer tasks:
 
-- `plan-improver-model2`: find missing work, leftovers, ownership, sequencing, cleanup, risks, and validation; return concrete amendments.
+- `plan-improver-model2` identifies required work with no covering action.
 - `plan-improver-model3`: challenge central assumptions and return a genuinely different complete route with evidence and tradeoffs.
 - `plan-validation-designer`: design automated/manual checks, acceptance criteria, failure scenarios, and rollback verification.
 - `plan-coverage-reviewer`: test whether proposed coverage follows real usage and catches realistic failures.
-- `plan-red-team-gate`: find blockers, high-risk ambiguity, missing validation, and scope creep.
-- `plan-implementation-simulator`: dry-run implementation for missing steps, ownership, sequencing, feasibility, and validation gaps.
+- `plan-red-team-gate` challenges an assumption with a reachable scenario that defeats the plan.
+- `plan-implementation-simulator` walks the stated steps for unmet prerequisites, broken order or material choices left open.
 - `plan-fact-auditor`: verify repo claims, paths, commands, assumptions, and evidence.
 - `code-performance-optimization-auditor`: find material runtime cost from scaling, repeated work, I/O, memory, batching, caching, and contention.
-- `plan-contract-checker`: check completeness, ownership, intent, validation, rollback, leakage, and decision completeness.
+- `plan-contract-checker` reconciles the final handoff with scope, decisions, acceptance criteria and open work.
 
 For later gates, include prior decisions only when they materially affect that review.
 

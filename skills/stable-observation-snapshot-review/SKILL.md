@@ -1,6 +1,6 @@
 ---
 name: stable-observation-snapshot-review
-description: Finds multi-read observations that combine facts from different revisions or generations without binding them to one stable snapshot.
+description: Finds required component reads that combine incompatible source revisions in a result promised as one snapshot.
 license: MIT
 ---
 
@@ -24,11 +24,13 @@ Hunt for:
 
 ## PROVE
 
-Construct or trace an interleaving where source state changes between component reads. Show the final observation combines mutually incompatible facts while still presenting itself as one coherent result.
+Establish the caller's single-revision guarantee and why the observation needs each component. Trace an interleaving that yields a combination no allowed revision contained. For example, a manifest and separately stored payload may each be necessary, yet the payload read after publication can belong to a newer manifest. Check the actual transaction, snapshot or revision guards before reporting.
 
 ## DO NOT REPORT
 
 Do not report explicitly streaming/eventual-consistency APIs that declare per-item revisions and never claim a coherent snapshot.
+
+If reusing an already sufficient first artifact eliminates both the second read and the mismatch, `single-observation-review` owns that reread. If necessary components still span revisions after eliminating redundant work, trace their remaining consistency defect here.
 
 ## PREFER
 
@@ -38,4 +40,4 @@ Bind observations to one generation/revision, use stable read primitives, revali
 
 Return `# Stable Observation Snapshot Review` with logical observation, component reads, revision/generation mismatch, impossible combined result, correction, and verification.
 
-Use `FINDING` for a reachable incoherent observation. Bound `CLEAN` to the inspected logical reads, mutation sources, and snapshot guards; unknown consistency guarantees or untraced concurrent writers are `INSUFFICIENT EVIDENCE`.
+Use `FINDING` for a reachable incoherent observation. Bound `CLEAN` to the inspected logical reads, mutation sources, and snapshot guards. Use `LEAVE ALONE` when a proved snapshot guard or declared per-item contract explains the suspected case. Unknown consistency guarantees or untraced concurrent writers are `INSUFFICIENT EVIDENCE` when they prevent a verdict.

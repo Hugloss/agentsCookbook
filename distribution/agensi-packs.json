@@ -3,9 +3,10 @@
     {
       "id": "review-planning",
       "name": "Agents Cookbook: Review and Planning",
-      "summary": "Review source and test changes, find missing work, ground repository claims, and prepare evidence-backed implementation plans with focused skills.",
+      "summary": "Review source and test changes, ground repository claims, and prepare implementation plans. Includes skills for drafting educational questions and reviewing unintended answer cues.",
       "catalog_sections": [
         "Skill authoring",
+        "Educational questions",
         "Change review",
         "Planning and evidence",
         "Discovery"

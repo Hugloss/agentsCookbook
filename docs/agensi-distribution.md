@@ -50,6 +50,10 @@ The initial catalog contains 85 skills:
 | Architecture and Simplicity (`architecture-simplicity`) | Competing authorities, repeated decisions, unnecessary paths, and hidden effects. | 19 |
 | Testing and Isolation (`testing`) | Integration fixtures, event completion, test setup, isolation, and behavioral test boundaries. | 10 |
 
+The current **Review and Planning** pack also includes educational question
+authoring and answer-cue review. Bring the learning objective, the bank's
+authoring contract and a learner-facing preview when reviewing a delivery cue.
+
 Start with the pack matching the immediate task. A source/test change review is
 in **Review and Planning**; constructing or restructuring integration tests is
 in **Testing and Isolation**. Choose one relevant skill inside the pack. A pack
