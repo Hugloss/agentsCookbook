@@ -128,6 +128,7 @@ behavioral evidence.
 
 ## Structural simplicity
 
+- `extension-point-review` — Trace a new type or plugin to find shared code that still requires a name-specific edit.
 - `single-observation-review` — Find an operation reacquiring input already available at the required scope and freshness.
 - `call-chain-collapse-review` — Find forwarding layers that add no meaningful guarantee.
 - `native-tool-authority-review` — Find repository layers that recreate semantics already owned by native tools.
@@ -180,6 +181,7 @@ Choose the skill whose evidence would settle the question. When several skills s
 
 ### Semantic ownership and execution
 
+- **Adding a variant.** Use `extension-point-review` when a new registration within an existing contract still requires edits in shared callers. Use `canonical-consumer-contract-review` for lost behavior after a refinement of an existing result, or `semantic-redecision-review` for the same decision made twice within one operation.
 - **Who decides.** `single-source-of-truth-review` needs two independently accepted authorities. Within one authority chain, a consumer that ignores an available resolved result and goes back to raw inputs belongs to `resolved-fact-regression-review`. Repeated interpretation within that chain belongs to `semantic-redecision-review`. A consumer that loses required behavior on a legitimate refinement of the sole owner's result belongs to `canonical-consumer-contract-review`. All four support `FINDING`, bounded `CLEAN`, justified `LEAVE ALONE` and `INSUFFICIENT EVIDENCE`.
 - **State and identity.** `state-authority-review` needs competing representations driving decisions about one state. `orthogonal-state-axis-review` identifies a *legal* combination the model loses. `invalid-state-model-review` identifies an *impossible* combination the model admits. `semantic-identity-invariance-review` checks that an identity changes exactly with the semantics it claims to cover. `identifier-scope-uniqueness-review` checks that an identifier is unique where it is used.
 - **Launch and configuration.** A required variation blocked by a fixed operational value goes to `hardcoded-config-scout`. Competing defaults for one operator action go to `entrypoint-authority-review`. A wrapper that independently decides something the selected native tool already owns goes to `native-tool-authority-review`. A wrapper that merely forwards without a guarantee goes to `call-chain-collapse-review`. An unadvertised external action goes to `hidden-side-effect-review`. Unnecessarily broad inputs go to `dependency-surface-review`.
