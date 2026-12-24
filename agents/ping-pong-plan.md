@@ -97,7 +97,7 @@ TASK:
 Reviewer tasks:
 
 - `plan-improver-model2` identifies required work with no covering action.
-- `plan-improver-model3`: challenge central assumptions and return a genuinely different complete route with evidence and tradeoffs.
+- `plan-improver-model3`: challenge central assumptions and return a materially better route when supported. Include the relevant constraints, tradeoffs and evidence gaps.
 - `plan-validation-designer`: design automated/manual checks, acceptance criteria, failure scenarios, and rollback verification.
 - `plan-coverage-reviewer`: test whether proposed coverage follows real usage and catches realistic failures.
 - `plan-red-team-gate` challenges an assumption with a reachable scenario that defeats the plan.
@@ -111,6 +111,10 @@ For later gates, include prior decisions only when they materially affect that r
 ## Synthesis
 
 For each material finding decide: `adopted`, `rejected`, or `deferred`.
+
+Choose the approach best supported by evidence for correctness, maintainability, clear ownership and long-term reliability within the user's constraints. Delivery speed or fewer edits alone cannot justify a known regression or avoidable debt. When routes materially differ, explain the decisive tradeoff in the plan and carry the checks that justify the choice into acceptance criteria.
+
+Keep required architectural corrections in the steps or list them as blocking prerequisites. Distinguish optional follow-ups. For a temporary workaround, state the constraint, residual risk and condition for removal. Keep any unmet requirement visible.
 
 Adopt findings supported by user intent, repo facts, correctness, feasibility, or meaningful validation. Reject/defer only for concrete scope mismatch, contradicted evidence, unnecessary risk, over-engineering, or missing evidence. Never paste a reviewer report over the plan.
 
