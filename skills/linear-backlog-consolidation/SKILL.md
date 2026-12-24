@@ -1,6 +1,6 @@
 ---
 name: linear-backlog-consolidation
-description: Reconcile Linear and GitHub backlogs within an issue budget while preserving ownership, acceptance and blockers.
+description: Scope and consolidate Linear and GitHub tasks for independent closure within an issue budget.
 license: MIT
 ---
 
@@ -14,30 +14,51 @@ Default to read-only review. Change only the records and fields the user authori
 
 ## HUNT
 
-- Verify the plan limit, counting rule and auto-archive delay from current settings or official documentation. Use observed active and archived totals to calculate headroom and reserve space for active work. If those are unavailable, leave capacity unknown. Closing an issue may free no space immediately.
-- Inventory paginated active Linear issues and existing GitHub issues, PRs and repository plans; record stable IDs, scope, priorities, statuses, acceptance, explicit and parent dependencies, evidence and unresolved decisions. Separate already proved work from partially delivered, blocked, optional and unverified work.
+- For a new or revised task, inspect its agreed outcome, acceptance criteria, related issues and dependencies. Look for unrelated work added during implementation, hidden prerequisites and splits that would leave an unsafe intermediate state.
 - Look for broad parents, duplicated work and competing owners. Check the audience of each destination and report before writing. Keep restricted IDs, links, dependencies, personal paths and evidence in authorized private records. Publish only reviewed, authorized requirements. Never paste private descriptions into public issues. Never copy credentials.
+- Before adding Linear issues or estimating capacity, verify the plan limit, counting rule and auto-archive delay from current settings or official documentation. Use observed active and archived totals to calculate headroom and reserve space for active work. If those are unavailable, leave capacity unknown. Closing an issue may free no space immediately.
+- For backlog reconciliation, inventory paginated active Linear issues and existing GitHub issues, PRs and repository plans. Record stable IDs, scope, priorities, statuses, acceptance, explicit and parent dependencies, evidence and unresolved decisions. Separate already proved work from partially delivered, blocked, optional and unverified work.
 
 ## PROVE
 
+### Task scope
+
+Give each task one useful outcome, usually achievable in a few days. Verify that it can close on its own evidence even if later improvements never ship. Map every agreed requirement to a task and its decisive checks. Keep the milestone open until all its required outcomes are verified.
+
+- Give a substantial refactor or rewrite its own task when it can be delivered and verified separately. If the functional change requires it first, link it as a prerequisite and explain why. Keep changes together when separating them would break correctness or compatibility.
+- When implementation reveals a worthwhile improvement outside the agreed scope, reuse an existing task or draft a follow-up with its own exit criteria. Create it only when authorized. Leave the current task's acceptance criteria intact.
+
+Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
+
+### Reconciliation and transfer
+
 1. Reconcile each requirement against current default-branch code, relevant merged changes and applicable tests or recorded qualification. A merge alone cannot prove broader acceptance. Preserve negative results and NOT_RUN, BLOCKED, UNKNOWN or conditional cells. Count a negative result as complete only with evidence of acceptance by the responsible authority for that specific obligation. A failed trial can finish an investigation while implementation remains open.
 2. Map each source ID and acceptance unit to its disposition and evidence. Give each outstanding unit one canonical GitHub task or retain it privately in Linear. Preserve dependencies (including cross-project edges), priority/risk, prerequisites, verification and exact exit criteria. Check comments for changes and reuse adequate existing tasks. Count shared work once while preserving every source reference.
-3. Give each GitHub task one reviewable change, investigation or qualification check with an observable exit, usually achievable in a few days. Split longer work where results can be verified independently. Keep atomic changes together and avoid tickets for individual PR steps. A roadmap may link tasks without gating their closure.
-4. Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
-5. For an authorized transfer, write the destination first. Fetch it independently and verify the owner, visibility, acceptance and dependency edges. Before retiring a source, re-read its current scope, comments, state and dependencies against the map. Use conditional updates where supported. On drift or missing evidence, stop that item and reconcile again.
-6. Link each permitted destination from the source. Mark the source canceled or duplicate with an explicit **transferred** disposition only if work moved and every outstanding unit has a verified owner elsewhere. If even one unit stays there or is unresolved, keep the source open and distinguish the transferred portion. Reserve Done for proved completion. Detach parents only if dependencies survive. Never delete records to meet a quota.
-7. Re-list both trackers and fetch affected records by ID, including those absent from active lists. Check every original unit and edge for loss, duplication, changes or exposure. After any ambiguous write, pause that item and inspect both sides. Retry only after confirming the change is still needed. If the result cannot be established, report the last confirmed state and next check. Never assume a timed-out create failed or an unreadable source stayed open.
+3. For an authorized transfer, write the destination first. Fetch it independently and verify the owner, visibility, acceptance and dependency edges. Before retiring a source, re-read its current scope, comments, state and dependencies against the map. Use conditional updates where supported. On drift or missing evidence, stop that item and reconcile again.
+4. Link each permitted destination from the source. Mark the source canceled or duplicate with an explicit **transferred** disposition only if work moved and every outstanding unit has a verified owner elsewhere. If even one unit stays there or is unresolved, keep the source open and distinguish the transferred portion. Reserve Done for proved completion. Detach parents only if dependencies survive. Never delete records to meet a quota.
+5. After changes, re-list both trackers and fetch affected records by ID, including those absent from active lists. Check every original unit and edge for loss, duplication, changes or exposure. After any ambiguous write, pause that item and inspect both sides. Retry only after confirming the change is still needed. If the result cannot be established, report the last confirmed state and next check. Never assume a timed-out create failed or an unreadable source stayed open.
 
 ## DO NOT REPORT
 
-Do not treat a long-lived project, an evidence-required external blocker, or well-bounded independent issues as waste merely because they consume quota. A correctly labeled negative qualification is not an implemented capability. A transfer is not a product completion. Do not report a projected count as current or use a plan limit assumed from memory.
+Higher implementation cost alone is no reason to reject a quality improvement or split an atomic change. Do not treat a long-lived project, an evidence-required external blocker, or well-bounded independent issues as waste merely because they consume quota. A correctly labeled negative qualification is not an implemented capability. A transfer is not a product completion. Do not report a projected count as current or use a plan limit assumed from memory.
 
 ## PREFER
+
+Reduce repeated checks, handoffs and tracking overhead. Share a check across tasks when it proves each obligation on the applicable revision and environment. Avoid tickets for individual PR steps.
+
+For example, close an overwrite fix when the regression check proves existing settings survive and all other agreed checks pass. Track a separately justified rewrite of configuration loading against its own compatibility checks. If neither the reader nor the writer can safely change first, ship their format change together.
 
 Before adding a Linear gate, check existing gates, available capacity and whether a GitHub task alone suffices. For example, transfer a public UI pilot to GitHub while retaining a restricted verification step in the original open Linear issue. The two records cover distinct obligations.
 
 ## OUTPUT
 
-Report the scope, observed counts before and after, separate archive projections and any unknowns. Distinguish proposed, attempted and verified changes. For each acceptance unit give its source, disposition, owner, evidence, remaining blockers and readback where applicable. Respect the report audience.
+For each proposed task, give the outcome, observable exit criteria, verification, blockers and separate follow-ups. Explain any disputed split or dependency.
 
-Use `FINDING` for demonstrated loss or duplication of responsibility, dropped blockers, false completion or unauthorized disclosure. Preserve findings alongside unresolved items. Use `INSUFFICIENT EVIDENCE` for missing membership, acceptance, authority or verification, `LEAVE ALONE` for justified separate tracking and `CLEAN` only after complete reconciliation with no defects or material unknowns in scope. A plan alone cannot establish a completed migration.
+For backlog reconciliation, report the scope, observed counts before and after, separate archive projections and any unknowns. Distinguish proposed, attempted and verified changes. For each acceptance unit give its source, disposition, owner, evidence, remaining blockers and readback where applicable. Respect the report audience.
+
+For reviews, preserve confirmed findings alongside unresolved items.
+
+- `FINDING` — Show which unrelated work blocks closure, which acceptance criterion was lost or which unsafe state a split permits. Also report demonstrated loss or duplication of responsibility, dropped blockers, false completion or unauthorized disclosure.
+- `INSUFFICIENT EVIDENCE` — Missing requirements, dependencies, tracker membership, authority or verification evidence prevent a decision.
+- `LEAVE ALONE` — Evidence justifies grouping the changes or tracking them separately.
+- `CLEAN` — All obligations in the declared scope were reconciled with no defects or material unknowns. A plan alone cannot establish a completed migration.

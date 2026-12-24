@@ -43,7 +43,7 @@ behavioral evidence.
 
 ## Planning and evidence
 
-- `linear-backlog-consolidation` — Reconcile Linear and GitHub work into short delivery gates while preserving every outstanding obligation and issue budget.
+- `linear-backlog-consolidation` — Create, resize and consolidate Linear and GitHub tasks that can close independently while preserving acceptance, blockers and issue budgets.
 
 - `plan-gap-scout` — Find required work with no covering action, including missed callers, migrations and cleanup.
 - `alternative-route-challenge` — Challenge a plan with a genuinely different evidence-backed route.
@@ -166,7 +166,7 @@ Choose the skill whose evidence would settle the question. When several skills s
 
 ### Discovery, planning and handoff
 
-- **Tracker consolidation.** Use `linear-backlog-consolidation` when moving or resizing Linear/GitHub work without losing implementation ownership or acceptance. `plan-gap-scout` checks missing actions within a plan; `plan-contract-guard` checks the final handoff, not live tracker membership.
+- **Tracker tasks.** Use `linear-backlog-consolidation` to scope new Linear or GitHub issues, separate follow-ups or transfer work without losing ownership or acceptance. `alternative-route-challenge` evaluates a different implementation approach. `plan-gap-scout` checks missing actions within a plan and `plan-contract-guard` checks the final handoff.
 
 - **Starting evidence.** For an open-ended search, `repository-improvement-scout` returns leads and a next inspection. For a localized architecture hotspot with competing explanations, `architecture-risk-triage` selects the specialist. Use `codebase-finding-derivation` to decide if an investigated signal proves a defect, or `fact-grounding-auditor` to verify an existing repository claim.
 - **Missing work or broken order.** A required deliverable or caller migration with no covering action goes to `plan-gap-scout`. When the diff proves that a missed caller now behaves incorrectly, `source-change-review` owns that finding. Cite its consequence in the build work map. A migration listed after the step that needs it goes to `implementation-dry-run`. If an effectful specification itself permits conflicting outcomes after a partial failure, use `requirements-lifecycle-closure-review`.
