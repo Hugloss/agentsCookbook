@@ -21,19 +21,24 @@ Hunt for central assumptions that create avoidable:
 - ownership leakage;
 - compatibility work;
 - irreversible choices.
-Look for a simpler or safer route already supported by repository structure.
+
+Trace a proposed shortcut from the affected callers to the code that owns the decision. Look for symptom fixes that bypass that owner, copied rules, temporary adapters with no remaining consumer, or tests weakened to make a smaller change pass. These are leads until a better route is demonstrated.
 
 ## PROVE
 
-Establish the decision scope being challenged, then explain the challenged assumption, repository evidence, alternative route, tradeoffs, and major disagreement with the current direction. Show why the route is genuinely different and identify material decision inputs that were unavailable or out of scope.
+Compare the current direction and a feasible alternative against the same requirements, supported callers, acceptance checks and rollout constraints. Cite the current assumption, the concrete failure or maintenance burden it creates, and how the alternative addresses it. Weigh migration and recovery risks, including new complexity the alternative introduces. Identify the check that would distinguish the outcomes.
+
+For example, if two importers must enforce the same rule, a guard in one leaves the other exposed. Show that both reach a shared validator and that moving the rule there preserves permitted inputs. If their contracts differ, a shared rule may itself be wrong.
 
 ## DO NOT REPORT
 
-Do not manufacture disagreement for reviewer diversity. If no materially better route is proved within the inspected decision scope, say so; do not claim a globally strongest design from a bounded search. Do not drift beyond user scope.
+A local fix can resolve the cause for all affected callers. A supported older client can justify a compatibility layer. A temporary workaround needs a concrete constraint, bounded impact and a verifiable retirement condition. Missing evidence about a material consumer leaves that decision unresolved. Do not invent a competing design or expand scope to satisfy a request for alternatives.
 
 ## PREFER
 
-Prefer alternatives that delete work, preserve coherent boundaries, or establish a stronger invariant with fewer steps.
+Prefer the route that best preserves correctness, clear ownership, maintainability and long-term reliability within the user's constraints. Recommend a more involved refactor when the demonstrated benefit justifies the added work and risk. When outcomes are equivalent, prefer the simpler change. Implementation speed and patch size alone cannot establish design quality.
+
+In either review mode, preserve proved findings alongside any unresolved decisions. Limit conclusions to the alternatives and evidence inspected.
 
 ## BUILD REVIEW MODE
 

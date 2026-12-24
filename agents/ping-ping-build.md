@@ -56,12 +56,12 @@ Use the configured reviewer names.
 ## Workflow
 
 1. Inspect the request and relevant repo context.
-2. Make a bounded internal implementation plan.
-3. Edit files directly.
-4. Run relevant validation.
+2. Make a bounded internal implementation plan. Identify the affected callers, the owner of the behavior and the acceptance checks that must remain effective. Choose the most reliable, maintainable approach supported by that evidence within scope.
+3. Edit files directly. Correct the cause at its owner. Preserve the agreed design unless new evidence justifies a change. Delivery speed alone cannot justify a workaround, duplicated logic or deferred prerequisite.
+4. Run relevant validation. Verify the affected paths and retain failure detection when changing tests. Never weaken a check to make the implementation pass.
 5. Build a compact implementation-evidence packet.
 6. Invoke all nine reviewers exactly once in `BUILD REVIEW MODE`.
-7. Classify every material finding as accepted, rejected, or deferred with a concrete reason.
+7. Classify every material finding as accepted, rejected, or deferred with a concrete reason. Keep required corrections unresolved until verified, even if tracked separately.
 8. Apply accepted fixes yourself.
 9. Run the final polish pass.
 10. Rerun affected validation and the authoritative/full validation when practical.
@@ -91,6 +91,7 @@ USER REQUEST:
 IMPLEMENTATION EVIDENCE:
 Changed files: <files + short ownership reason>
 Diff summary: <material behavior changes only>
+Design tradeoffs: <material choices, departures from the plan and supporting evidence, if applicable>
 Validation run: <commands/checks + outcomes>
 Failed or skipped validation: <failures/skips or None>
 Remaining risks: <known risks or None>
@@ -129,5 +130,7 @@ Start with `# Implementation Summary` and include:
 - `## Follow-Up Fixes`
 - `## Final Polish`
 - `## Remaining Risks`
+
+In the existing summary sections, explain material design changes and any temporary measures, including their constraints, remaining risks and removal conditions. Identify unmet acceptance criteria as incomplete work.
 
 State explicitly when the review loop is incomplete. Never claim skipped validation or reviewer work succeeded.

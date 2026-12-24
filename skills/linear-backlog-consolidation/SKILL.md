@@ -23,9 +23,10 @@ Default to read-only review. Change only the records and fields the user authori
 
 ### Task scope
 
-Give each task one useful outcome, usually achievable in a few days. Verify that it can close on its own evidence even if later improvements never ship. Map every agreed requirement to a task and its decisive checks. Keep the milestone open until all its required outcomes are verified.
+Give each task one useful outcome. Aim for a few days where a safe boundary exists. Verify that it can close on its own evidence even if later improvements never ship. Map every agreed requirement to a task and its decisive checks. Keep the milestone open until all its required outcomes are verified.
 
 - Give a substantial refactor or rewrite its own task when it can be delivered and verified separately. If the functional change requires it first, link it as a prerequisite and explain why. Keep changes together when separating them would break correctness or compatibility.
+- Before deferring a correction, identify which supported paths would still fail and which checks would lose coverage. If closing now requires hiding a failure, duplicating a decision that must stay consistent or weakening a required check, keep the correction in scope or mark it as blocking.
 - When implementation reveals a worthwhile improvement outside the agreed scope, reuse an existing task or draft a follow-up with its own exit criteria. Create it only when authorized. Leave the current task's acceptance criteria intact.
 
 Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
@@ -46,7 +47,7 @@ Higher implementation cost alone is no reason to reject a quality improvement or
 
 Reduce repeated checks, handoffs and tracking overhead. Share a check across tasks when it proves each obligation on the applicable revision and environment. Avoid tickets for individual PR steps.
 
-For example, close an overwrite fix when the regression check proves existing settings survive and all other agreed checks pass. Track a separately justified rewrite of configuration loading against its own compatibility checks. If neither the reader nor the writer can safely change first, ship their format change together.
+For example, if both interactive and unattended installs must preserve settings, a prompt that protects only interactive users leaves the fix open. Verify both paths before closure. A broader loader rewrite can proceed separately if neither path depends on it.
 
 Before adding a Linear gate, check existing gates, available capacity and whether a GitHub task alone suffices. For example, transfer a public UI pilot to GitHub while retaining a restricted verification step in the original open Linear issue. The two records cover distinct obligations.
 
