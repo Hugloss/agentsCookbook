@@ -10,7 +10,7 @@ Author or review executable work units, independent of tracker and runtime. Defa
 
 ## INVARIANT
 
-> Each milestone delivers one useful outcome that can be independently accepted on decisive evidence, without guessing material requirements or leaving an unsafe intermediate state.
+> Each milestone delivers one useful outcome that can be independently accepted on decisive evidence, without guessing material requirements or leaving an unsafe intermediate state. Milestone acceptance does not imply campaign acceptance; campaign qualification reuses applicable evidence and performs outstanding, invalidated or explicitly required checks.
 
 ## HUNT
 
@@ -31,12 +31,25 @@ Use a compact ticket-like format. Share common completion rules across a batch i
 
 - **ID and title:** stable local identifier and action-oriented outcome.
 - **Objective and scope:** one useful result, affected owner or area, and material exclusions.
-- **Dependencies and readiness:** actual prerequisites, available context, unresolved decisions; ready or blocked with reason.
+- **Dependencies and Definition of Ready (DoR):** actual prerequisites, available context, unresolved decisions; ready or blocked with reason.
 - **Acceptance criteria:** observable required behavior and relevant negative controls, not prescribed edits or a generic quality claim.
 - **Verification:** decisive existing evidence or focused checks, required broader gates, and unavailable evidence.
-- **Definition of Done:** acceptance proved, applicable checks passed, review findings resolved, supported behavior and ownership preserved, and no unrelated changes. Record the evidence and its applicable scope.
+- **Definition of Done (DoD):** acceptance proved, applicable checks passed, review findings resolved, supported behavior and ownership preserved, and no unrelated changes. Record the evidence and its applicable scope.
 
 For investigation milestones, the useful outcome may be a bounded evidence-backed decision, including a negative result. Do not equate that decision with implementation of a capability.
+
+## VERIFICATION SCOPE
+
+Declare the decisive checks and their scope before execution. Use these optional classifications, not mandatory sequential stages:
+
+- V0 — Inspection of relevant source, ownership and contracts.
+- V1 — Targeted verification of changed behavior.
+- V2 — Integration verification of affected consumers and shared boundaries.
+- V3 — Full qualification at user-authorized or governing-policy checkpoints.
+
+The user or governing policy determines mandatory gates; select the smallest sufficient checks within those requirements. Escalate scope when affected contracts, invalidated evidence or declared checkpoints justify it. Do not silently omit mandatory checks or rerun unrelated suites merely because another iteration began.
+
+Reuse evidence only when its applicability to the current candidate is established from relevant behavior, dependencies, verification definitions and material execution conditions. A new commit alone does not invalidate everything; an unchanged test file alone does not prove validity. Investigate uncertain impact before reuse. When required evidence is invalidated, mark the affected acceptance no longer current until restored; preserve unaffected acceptance and evidence.
 
 ## PROVE
 
@@ -44,7 +57,7 @@ A proposed milestone is ready only when the implementer can identify the next ac
 
 For a review finding, identify the exact obligation, defective boundary or acceptance condition, and the concrete consequence even if the stated work succeeds. Show the smallest correction. Missing source or requirements remain insufficient evidence, not proof of a defect.
 
-During execution, an existing satisfied outcome may close without edits or redundant checks if applicable evidence proves acceptance. A failed check keeps the obligation open; correct the affected behavior and repeat necessary verification. Do not weaken acceptance or hide failures to close a milestone. A genuine blocker remains open; unrelated eligible work may proceed under the host's authority. Escalate unresolved material decisions or exhausted authorized bounds instead of prescribing infinite retries. The host owns execution, scheduling, persistence and retry policy.
+During execution, an existing satisfied outcome may close without edits or redundant checks if applicable evidence proves acceptance. A failed check keeps the obligation open; correct the affected behavior and repeat necessary verification. Do not weaken acceptance or hide failures to close a milestone. A genuine blocker remains open; unrelated eligible work may proceed under the host's authority. Repeated failures require reassessment of the cause, verification scope, approach and milestone boundaries. Split only at independently acceptable, safe boundaries; do not repeat an unchanged failing approach without new evidence or an authorized retry policy. Escalate unresolved material decisions or exhausted authorized bounds instead of prescribing infinite retries. The host owns execution, scheduling, persistence and retry policy.
 
 ## DO NOT REPORT
 
@@ -60,4 +73,4 @@ Example: "Preserve unknown timing in the execution timeline" is one outcome. Acc
 
 Return the proposed or revised milestone set, dependency order, obligation coverage, and unresolved decisions. For each milestone distinguish READY, BLOCKED, or SATISFIED (only with applicable evidence). When reporting execution evidence, distinguish PASSED, FAILED, BLOCKED and authorized NOT_APPLICABLE or REJECTED dispositions; none of the latter substitutes for a required outcome. Preserve the reason and any outstanding obligation.
 
-For reviews use FINDING for proved defects, LEAVE ALONE for justified grouping or existing adequate scope, INSUFFICIENT EVIDENCE for unresolved inputs, and CLEAN only for the fully reconciled declared planning boundary. A clean plan is not a completed implementation.
+For reviews use FINDING for proved defects, LEAVE ALONE for justified grouping or existing adequate scope, INSUFFICIENT EVIDENCE for unresolved inputs, and CLEAN only for the fully reconciled declared planning boundary. A clean plan is not a completed implementation. For execution reviews, CLEAN requires evidence of coverage bound to the reviewed candidate and declared scope; it does not require manufactured per-requirement findings. FINDING requires a concrete defect bound to its affected obligation and evidence. Neither verdict extends beyond its reviewed scope.
