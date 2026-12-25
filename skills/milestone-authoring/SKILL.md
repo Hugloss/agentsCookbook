@@ -1,0 +1,63 @@
+---
+name: milestone-authoring
+description: Decomposes agreed work into small, independently closable milestones with observable acceptance and bounded verification.
+license: MIT
+---
+
+# Milestone Authoring
+
+Author or review executable work units, independent of tracker and runtime. Default to proposing milestones; do not create tracker records, execute work or change acceptance authority without authorization.
+
+## INVARIANT
+
+> Each milestone delivers one useful outcome that can be independently accepted on decisive evidence, without guessing material requirements or leaving an unsafe intermediate state.
+
+## HUNT
+
+Inspect the agreed requirements, current implementation, existing work units, owning contracts, prerequisites and available verification. Distinguish required outcomes from suggestions, investigation leads and already satisfied behavior. Look for broad tasks, overlapping obligations, hidden dependencies, ambiguous acceptance, and tasks that are merely individual edits or test commands.
+
+## AUTHOR
+
+1. Map each agreed obligation to an existing or proposed outcome. Reuse adequate work units; do not create duplicates. Preserve unresolved decisions and directly affected supported paths.
+2. Split by independently useful and safe delivery boundaries, not files, commits, test cases or arbitrary counts. Prefer work that fits a short implementation-review-verification iteration; estimate from actual scope, not a mandatory time quota. Keep atomic changes together if splitting would leave broken behavior or compatibility.
+3. Identify the existing owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order dependencies before consumers, avoid cycles and distinguish blocked work from ready independent work. If material requirements are unknown, identify the decision or evidence needed; do not invent it.
+4. Specify observable acceptance conditions before implementation, including relevant failure or boundary behavior. State what is outside scope without excluding directly affected obligations. Leave routine implementation choices to the implementer.
+5. Select decisive verification from the actual owning contracts and available tests. Reuse evidence only when its applicability to the behavior, candidate and material environment is established. Preserve mandatory broader checks; do not demand repeated unrelated checks or treat skipped checks as passes.
+6. Review the resulting set against the original obligations and simulate the next action for each ready milestone. Combine artificial fragments; split genuinely independent outcomes. Identify any unresolved obligation rather than declaring the plan complete.
+
+## MILESTONE CONTRACT
+
+Use a compact ticket-like format. Share common completion rules across a batch instead of repeating boilerplate.
+
+- **ID and title:** stable local identifier and action-oriented outcome.
+- **Objective and scope:** one useful result, affected owner or area, and material exclusions.
+- **Dependencies and readiness:** actual prerequisites, available context, unresolved decisions; ready or blocked with reason.
+- **Acceptance criteria:** observable required behavior and relevant negative controls, not prescribed edits or a generic quality claim.
+- **Verification:** decisive existing evidence or focused checks, required broader gates, and unavailable evidence.
+- **Definition of Done:** acceptance proved, applicable checks passed, review findings resolved, supported behavior and ownership preserved, and no unrelated changes. Record the evidence and its applicable scope.
+
+For investigation milestones, the useful outcome may be a bounded evidence-backed decision, including a negative result. Do not equate that decision with implementation of a capability.
+
+## PROVE
+
+A proposed milestone is ready only when the implementer can identify the next action, authority, prerequisites and acceptance evidence without guessing material behavior. A set is ready only when every agreed obligation has a covering outcome or an explicit unresolved disposition, dependencies are feasible, and no split permits an unsafe intermediate state.
+
+For a review finding, identify the exact obligation, defective boundary or acceptance condition, and the concrete consequence even if the stated work succeeds. Show the smallest correction. Missing source or requirements remain insufficient evidence, not proof of a defect.
+
+During execution, an existing satisfied outcome may close without edits or redundant checks if applicable evidence proves acceptance. A failed check keeps the obligation open; correct the affected behavior and repeat necessary verification. Do not weaken acceptance or hide failures to close a milestone. A genuine blocker remains open; unrelated eligible work may proceed under the host's authority. Escalate unresolved material decisions or exhausted authorized bounds instead of prescribing infinite retries. The host owns execution, scheduling, persistence and retry policy.
+
+## DO NOT REPORT
+
+Do not report a large atomic change as defective merely because it exceeds a preferred iteration size. Do not split a single guarantee into independently closed test cases, individual edits, or PR steps. A shared verifier may prove multiple outcomes. An already satisfied requirement needs no manufactured change. A plan, merge, negative experiment, or skipped check is not proof of delivered behavior.
+
+## PREFER
+
+Prefer the smallest independently acceptable outcome, existing owners and applicable evidence. Use tracker-specific backlog management for persistent issue creation or transfer, plan completeness and sequencing reviews for deeper gaps, verification-locality review for competing verifier selection, and campaign closure review for shipping qualification. These are neighboring responsibilities, not mandatory prerequisites to direct use of this skill.
+
+Example: "Preserve unknown timing in the execution timeline" is one outcome. Acceptance distinguishes missing timing from recorded zero and preserves valid intervals; verification uses existing interval and presentation checks. Separate tickets for each assertion or helper edit add no independent value. If canonical timing is unavailable, identify that prerequisite rather than fabricate it.
+
+## OUTPUT
+
+Return the proposed or revised milestone set, dependency order, obligation coverage, and unresolved decisions. For each milestone distinguish READY, BLOCKED, or SATISFIED (only with applicable evidence). When reporting execution evidence, distinguish PASSED, FAILED, BLOCKED and authorized NOT_APPLICABLE or REJECTED dispositions; none of the latter substitutes for a required outcome. Preserve the reason and any outstanding obligation.
+
+For reviews use FINDING for proved defects, LEAVE ALONE for justified grouping or existing adequate scope, INSUFFICIENT EVIDENCE for unresolved inputs, and CLEAN only for the fully reconciled declared planning boundary. A clean plan is not a completed implementation.
