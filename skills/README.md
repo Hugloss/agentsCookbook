@@ -43,6 +43,7 @@ behavioral evidence.
 
 ## Planning and evidence
 
+- `milestone-authoring` — Decompose agreed work into independently closable milestones with observable acceptance and bounded verification.
 - `linear-backlog-consolidation` — Create, resize and consolidate Linear and GitHub tasks that can close independently while preserving acceptance, blockers and issue budgets.
 
 - `plan-gap-scout` — Find required work with no covering action, including missed callers, migrations and cleanup.
@@ -166,6 +167,7 @@ Choose the skill whose evidence would settle the question. When several skills s
 
 ### Discovery, planning and handoff
 
+- **Milestone authoring.** Use `milestone-authoring` to decompose agreed work into small, independently acceptable outcomes without choosing a tracker or runtime. Use `linear-backlog-consolidation` for persistent tracker scope, transfer and capacity; `plan-gap-scout` and `implementation-dry-run` own deeper completeness and sequence reviews.
 - **Tracker tasks.** Use `linear-backlog-consolidation` to scope new Linear or GitHub issues, separate follow-ups or transfer work without losing ownership or acceptance. `alternative-route-challenge` evaluates a different implementation approach. `plan-gap-scout` checks missing actions within a plan and `plan-contract-guard` checks the final handoff.
 
 - **Starting evidence.** For an open-ended search, `repository-improvement-scout` returns leads and a next inspection. For a localized architecture hotspot with competing explanations, `architecture-risk-triage` selects the specialist. Use `codebase-finding-derivation` to decide if an investigated signal proves a defect, or `fact-grounding-auditor` to verify an existing repository claim.
