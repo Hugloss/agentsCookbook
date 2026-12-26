@@ -123,6 +123,14 @@ The helper installs:
 The canonical files remain in the cloned repository. Existing V1 OpenCode
 entries stay in place during ordinary linking.
 
+The planning and build coordinators read the installed [milestone-authoring](../skills/milestone-authoring/SKILL.md)
+skill when work needs decomposition. The default file is
+`~/.agents/skills/milestone-authoring/SKILL.md`. With a custom `--shared-skill-dir`,
+make the trusted absolute path to that file available to the coordinator, for
+example in the request. Pi's planning role replaces the session prompt, so the
+session skill list alone may be unavailable. A missing or unreadable definition
+leaves the milestone assessment incomplete.
+
 The installer does not install the host itself or Pi's `pi-open-agents` package.
 For the optional Pi agent roles and full review flows, install and enable
 `pi-open-agents` through Pi's normal package workflow before running the Pi

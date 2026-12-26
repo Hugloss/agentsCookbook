@@ -65,8 +65,20 @@ for reviewer_file in $AC_FLOW_REVIEWER_AGENT_FILES; do
   fi
 done
 
+# Coordinators read the installed definition. Pi ignores skills declared on primaries.
+for coordinator in ping-pong-plan ping-ping-build; do
+  file="$agent_src_dir/$coordinator.md"
+  if grep -Fqx 'name: milestone-authoring' "$skill_src_dir/milestone-authoring/SKILL.md" &&
+     grep -Fq '~/.agents/skills/milestone-authoring/SKILL.md' "$file" &&
+     grep -Fqx '  read: allow' "$file" &&
+     ! grep -Eq '^(skills:|  skill:)' "$file"; then
+    pass "milestone_source_$coordinator" via=read
+  else
+    fail "milestone_source_$coordinator" missing_source_or_invalid_binding
+  fi
+done
+
 build_master="$agent_src_dir/ping-ping-build.md"
-if grep -q '^  skill:' "$build_master"; then fail build_master_skill_authority direct_skill_permission_present; else pass build_master_skill_authority reviewer_owned=true; fi
 if grep -q '^## Final polish$' "$build_master" && grep -Fq '`## Final Polish`' "$build_master"; then pass build_final_polish_contract bounded=true; else fail build_final_polish_contract missing; fi
 
 for reviewer_file in $AC_FLOW_REVIEWER_AGENT_FILES $AC_STANDALONE_AGENT_FILES; do

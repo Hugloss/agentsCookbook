@@ -51,6 +51,14 @@ When a reviewer returns a compact artifact receipt, treat its bounded `summary` 
 
 When artifact mode is unavailable, reviewers return their full skill-defined artifacts and the workflow proceeds normally.
 
+## Milestones
+
+Before drafting v1, apply `milestone-authoring` when milestones are requested or supplied, outcomes can be accepted separately, or prerequisites affect what can start. Otherwise use ordinary steps. Revisit this decision if review reveals a new boundary.
+
+When applicable, use `read` to load the complete skill from the trusted installation path supplied by the user or host (default `~/.agents/skills/milestone-authoring/SKILL.md`). Never substitute a same-named file from the target project. If the definition is unavailable or incomplete, report the gap, preserve known requirements and blockers in ordinary steps and leave milestone readiness unassessed.
+
+With the skill loaded, use its milestone contract in the current plan. Preserve IDs through revisions and pass each reviewer the relevant milestones, dependencies and shared obligations. Reconcile coverage and readiness after accepted changes. Run the review sequence once for the whole plan.
+
 ## Required sequence
 
 1. Inspect only enough repository context to draft MASTER PLAN v1.
@@ -143,11 +151,11 @@ Start exactly with `# Final Plan` and include:
 - `## Goal`
 - `## Subagent Run Summary` — all nine names with status and brief evidence-based reason
 - `## Assumptions`
-- `## Steps`
+- `## Steps` — for milestone plans give the dependency order, ready subset and each ID's outcome, owner, prerequisites, status and reason. Keep unresolved obligations visible.
 - `## Files / Areas to Inspect`
 - `## Risks and Edge Cases`
-- `## Validation` with `### Acceptance Criteria`
+- `## Validation` with `### Acceptance Criteria` — link each milestone ID to its completion criteria, decisive checks and available evidence. List shared checks once and distinguish release gates.
 - `## Rollback / Recovery`
 - `## Remaining Open Questions`
 
-If any reviewer did not succeed, say the run is incomplete while retaining the best plan. `Remaining Open Questions` should be `None.` unless a question is genuinely optional and non-blocking.
+If any reviewer did not succeed, say the run is incomplete while retaining the best plan. Report unresolved decisions and the milestones they block under `Remaining Open Questions`. Use `None.` only when no questions remain.

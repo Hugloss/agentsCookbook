@@ -57,7 +57,7 @@ async function main() {
     const imports = {
       schema: 'config/schema.ts', parser: 'permission/parser.ts', gate: 'permission/gate.ts',
       subagent: 'subagent/tool.ts', env: 'subagent/env.ts', executor: 'subagent/executor.ts',
-      discovery: 'discovery/loader.ts',
+      discovery: 'discovery/loader.ts', primary: 'primary/executor.ts',
     };
     const probePath = path.join(scratch, 'probe.ts');
     const source = Object.entries(imports).map(([name, relative]) =>
@@ -111,6 +111,32 @@ async function main() {
       assert.equal(fork.effective, 'fork', fork.warning);
       assert.ok(path.isAbsolute(fork.file) && fs.existsSync(fork.file));
       assert.equal(SessionManager.open(fork.file).getHeader().parentSession, parentFile);
+    });
+
+    await check('pi_native_milestone_read', async () => {
+      // Planning replaces the session prompt. Exercise the installed path with
+      // no skill catalog in the prompt and no access to the user's skill links.
+      const source = path.join(repoRoot, 'skills', 'milestone-authoring');
+      const shared = path.join(scratch, '.agents', 'skills');
+      fs.mkdirSync(shared, { recursive: true });
+      fs.symlinkSync(source, path.join(shared, 'milestone-authoring'), 'dir');
+      const input = { path: '~/.agents/skills/milestone-authoring/SKILL.md' };
+      for (const name of ['ping-pong-plan', 'ping-ping-build']) {
+        const parent = primaries.find((agent) => agent.name === name);
+        assert.ok(native.primary.buildSystemPrompt(parent, '').includes(input.path), name);
+        const rules = native.parser.parsePermissionRules(parent.permission);
+        assert.equal(native.gate.decideToolCall('read', input, rules).action, 'allow', name);
+        assert.equal(native.gate.decideToolCall('skill', { name: 'milestone-authoring' }, rules).action, 'deny', name);
+      }
+      const home = process.env.HOME;
+      try {
+        process.env.HOME = scratch;
+        const result = await createReadTool(scratch).execute('milestone', input);
+        assert.equal(result.content[0].text.trim(), fs.readFileSync(path.join(source, 'SKILL.md'), 'utf8').trim());
+      } finally {
+        if (home === undefined) delete process.env.HOME;
+        else process.env.HOME = home;
+      }
     });
 
     for (const parent of primaries) {

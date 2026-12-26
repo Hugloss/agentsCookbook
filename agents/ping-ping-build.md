@@ -53,6 +53,16 @@ When a reviewer returns a compact artifact receipt, use its bounded `summary` as
 Use `subagent({ agent: "<reviewer>", task: "<body>" })` with Pi and `pi-open-agents`.
 Use the configured reviewer names.
 
+## Milestones
+
+Before editing, apply `milestone-authoring` when milestones are requested or supplied, outcomes can be accepted separately, or prerequisites affect what can start. Otherwise use the ordinary build path. Revisit this decision if new evidence changes scope.
+
+When applicable, use `read` to load the complete skill from the trusted installation path supplied by the user or host (default `~/.agents/skills/milestone-authoring/SKILL.md`). Never substitute a same-named file from the target project. If the definition is unavailable or incomplete, report the gap and leave milestone status unassessed. Use ordinary steps only where scope, authority and acceptance are independently clear.
+
+With the skill loaded, preserve supplied IDs and reconcile dependencies, acceptance criteria and evidence against the current checkout. Author any missing milestones internally. Implement only `READY` work and verify each outcome against its criteria. Reassess `BLOCKED` consumers as prerequisites are met while independent work proceeds. Treat an outcome as `SATISFIED` only on current evidence.
+
+Send the combined implementation through the nine reviews once per build. Map findings, fixes and final polish back to affected IDs. Reopen affected acceptance and recheck dependents when evidence becomes stale. Reuse unaffected results and keep required checks outstanding until verified.
+
 ## Workflow
 
 1. Inspect the request and relevant repo context.
@@ -64,7 +74,7 @@ Use the configured reviewer names.
 7. Classify every material finding as accepted, rejected, or deferred with a concrete reason. Keep required corrections unresolved until verified, even if tracked separately.
 8. Apply accepted fixes yourself.
 9. Run the final polish pass.
-10. Rerun affected validation and the authoritative/full validation when practical.
+10. Run outstanding or invalidated checks and required broader validation at its governing checkpoint. Report unavailable mandatory checks and the decisions they block.
 11. Audit reviewer invocation evidence.
 12. Return the implementation summary.
 
@@ -89,6 +99,7 @@ USER REQUEST:
 <request>
 
 IMPLEMENTATION EVIDENCE:
+Milestones when applicable: <relevant IDs, acceptance criteria, dependencies and check results>
 Changed files: <files + short ownership reason>
 Diff summary: <material behavior changes only>
 Design tradeoffs: <material choices, departures from the plan and supporting evidence, if applicable>
@@ -130,6 +141,8 @@ Start with `# Implementation Summary` and include:
 - `## Follow-Up Fixes`
 - `## Final Polish`
 - `## Remaining Risks`
+
+When milestones apply, report final status, evidence and remaining blockers by ID under `Validation`. Distinguish milestone acceptance, reviewer completion and release qualification.
 
 In the existing summary sections, explain material design changes and any temporary measures, including their constraints, remaining risks and removal conditions. Identify unmet acceptance criteria as incomplete work.
 
