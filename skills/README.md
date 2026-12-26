@@ -78,7 +78,7 @@ behavioral evidence.
 
 ## Data handling
 
-- `sensitive-data-masking` — Produce policy-safe shareable evidence by detecting broadly, classifying against a disclosure boundary, masking sensitive subjects consistently, and proving both disclosure closure and diagnostic preservation.
+- `sensitive-data-masking` — Mask sensitive data in supplied evidence, including Git records, patches and logs. Preserve approved details and withhold unverified output.
 
 ## Evidence integrity
 
