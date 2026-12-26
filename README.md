@@ -325,6 +325,8 @@ Agent definitions do not set model/provider, temperature, or reasoning defaults.
 
 The provided `ping-pong-plan` and `ping-ping-build` flows use exactly nine independent reviewers. Adding a new standalone skill does **not** silently enlarge that gate.
 
+Both coordinators apply [milestone-authoring](skills/milestone-authoring/SKILL.md) when milestones are requested or supplied, outcomes can close independently, or dependencies determine what can start. Planning hands off stable IDs and acceptance checks. Build can also start without a plan. Each flow reviews the combined work once, even across multiple milestones. A straightforward single change needs no extra milestone template.
+
 ## Stability and reproducibility
 
 `main` is active development. Until the project publishes a formal tagged-release/backport policy, do not assume an older checkout will receive compatibility or security fixes.

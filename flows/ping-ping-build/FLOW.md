@@ -11,15 +11,15 @@ This flow composes implementation ownership with nine standalone read-only revie
 ## Sequence
 
 1. Inspect request and affected areas.
-2. Plan bounded implementation work.
-3. Edit directly as the build master.
+2. Plan bounded implementation work. For requested or supplied milestones, independently acceptable outcomes or readiness dependencies, the coordinator reads [milestone-authoring](../../skills/milestone-authoring/SKILL.md). Reconcile the handoff or author milestones directly for a standalone build.
+3. Implement ready work directly as the build master. Reassess dependent milestones as prerequisites change.
 4. Run relevant validation.
 5. Build a compact implementation-evidence packet.
-6. Run all nine mandatory reviewers exactly once.
+6. Run all nine mandatory reviewers exactly once across the combined implementation.
 7. Classify material findings as accepted, rejected, or deferred.
 8. Apply accepted fixes as the build master.
-9. Rerun affected validation.
-10. Audit actual reviewer calls and report status.
+9. After fixes and final polish, reassess affected evidence and complete outstanding checks at the required scope.
+10. Audit actual reviewer calls. Report any milestone results by ID, separately from reviewer and release status.
 
 ## Context economics
 

@@ -11,7 +11,7 @@ This flow composes nine standalone reviewers. It does not own their methodology.
 
 ## Sequence
 
-1. Draft plan v1 from bounded repo evidence.
+1. Draft plan v1 from bounded repo evidence. For requested or supplied milestones, independently acceptable outcomes or readiness dependencies, the coordinator applies [milestone-authoring](../../skills/milestone-authoring/SKILL.md) before the first review.
 2. Gap completion and alternative-route reviews.
 3. Synthesize one current plan.
 4. Validation review.
@@ -21,9 +21,9 @@ This flow composes nine standalone reviewers. It does not own their methodology.
 8. Fact audit.
 9. Performance audit.
 10. Contract check.
-11. Return one coordinator-authored final plan.
+11. Return one coordinator-authored final plan. Carry milestone IDs, readiness, dependencies, acceptance and evidence into the build handoff when applicable.
 
-Every mandatory reviewer is attempted exactly once. A failed reviewer does not erase useful plan work but makes the flow incomplete.
+Attempt every mandatory reviewer exactly once across the whole plan. A failed reviewer leaves the flow incomplete even if individual milestones are ready.
 
 ## Context economics
 
@@ -33,4 +33,4 @@ Each review receives a bounded evidence packet. Later reviewers receive the curr
 
 ## Current runtime note
 
-`ping-pong-plan` keeps orchestration instructions inline because the Pi coordinator has no direct skill-loading permission. Moving these instructions into a runtime-loaded file would require qualifying a loader that preserves the coordinator's authority.
+The coordinator uses its existing `read` permission for the [installed skill](../../docs/installation.md#what-gets-installed). The planning prompt includes the default path because it replaces Pi's session prompt. The nine reviewer skill bindings stay unchanged.
