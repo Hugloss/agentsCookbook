@@ -31,6 +31,12 @@ Give each task one useful outcome. Aim for a few days where a safe boundary exis
 
 Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
 
+### Issue handoff
+
+Before publishing a draft and on readback after an authorized write, compare each source ID with its outcome and verification in the issue. Expand ranges. For example, if A1–A3 covers ownership, reuse and dependency direction, combining ownership and reuse must still leave all three checks identifiable by ID. Restore omissions from the agreed source without renumbering. Flag conflicts or unavailable definitions and specify the agent's next evidence check. Never invent a requirement to fill a gap.
+
+Write blockers as conditions an agent can check and clear. Preserve mandatory independent review and use eligible independent agents when allowed. Require a human only when the user or governing policy specifies one or a sensitive action exceeds delegated authority, such as deleting production data. State the reason and exact decision, and block only the dependent action.
+
 ### Reconciliation and transfer
 
 1. Reconcile each requirement against current default-branch code, relevant merged changes and applicable tests or recorded qualification. A merge alone cannot prove broader acceptance. Preserve negative results and NOT_RUN, BLOCKED, UNKNOWN or conditional cells. Count a negative result as complete only with evidence of acceptance by the responsible authority for that specific obligation. A failed trial can finish an investigation while implementation remains open.
@@ -59,7 +65,7 @@ For backlog reconciliation, report the scope, observed counts before and after, 
 
 For reviews, preserve confirmed findings alongside unresolved items.
 
-- `FINDING` — Show which unrelated work blocks closure, which acceptance criterion was lost or which unsafe state a split permits. Also report demonstrated loss or duplication of responsibility, dropped blockers, false completion or unauthorized disclosure.
+- `FINDING` — Show which unrelated work blocks closure, which acceptance criterion was lost, which unsupported approval blocks agent work or which unsafe state a split permits. Also report demonstrated loss or duplication of responsibility, dropped blockers, false completion or unauthorized disclosure.
 - `INSUFFICIENT EVIDENCE` — Missing requirements, dependencies, tracker membership, authority or verification evidence prevent a decision.
 - `LEAVE ALONE` — Evidence justifies grouping the changes or tracking them separately.
 - `CLEAN` — All obligations in the declared scope were reconciled with no defects or material unknowns. A plan alone cannot establish a completed migration.
