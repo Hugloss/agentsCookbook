@@ -20,10 +20,16 @@ Inspect the agreed requirements, current implementation, existing work units, ow
 
 1. Map every agreed obligation and directly affected supported path to an outcome. Reuse adequate work units and flag uncovered or unresolved requirements. When milestones overlap, identify who owns the result and which consumers depend on it.
 2. Split where a useful outcome remains safe if later work never ships. Prefer a short implementation and verification cycle when feasible. Keep atomic changes together. Never defer a necessary correction or weaken acceptance to meet a time estimate.
-3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. For unknown requirements, name the decision or evidence needed.
+3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions from the agreed plan, contracts and earlier decisions. If sources conflict or remain incomplete, give the affected work a bounded investigation with a decisive check. Keep its dependent outcome open and continue unrelated work.
 4. Specify observable acceptance conditions before implementation, including relevant failure or boundary behavior. State material exclusions and leave routine implementation choices to the implementer.
 5. Identify which checks establish the milestone, which must be repeated after a correction and which qualify the overall campaign. Record the governing requirement for each mandatory checkpoint.
-6. Reconcile the set against the original obligations. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
+6. Expand numbered ranges and compare each ID, meaning and acceptance check with the original obligations. A shared milestone may cover several IDs. Check for merged, missing, duplicated or shifted definitions even when totals match. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
+
+### Who can clear a prerequisite?
+
+Default to work an agent can complete and verify within existing authority. Specify the evidence that lets the next step start. Independent review can come from a separate eligible agent where the contract permits. Preserve reviewer separation and every required check. The author cannot approve its own exception.
+
+Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Name the exact action, reason and approval needed. Missing evidence alone calls for investigation, not human sign-off.
 
 ## MILESTONE CONTRACT
 
@@ -68,7 +74,7 @@ Preserve the observed failure against the gate it affects. If a required suite s
 
 Before repeating an expensive failure, inspect the command, candidate, failing test IDs, relevant diagnostics and available artifact references. Trace shared setup failures before counting independent defects. For truncated evidence, use the smallest authorized diagnostic rerun. Improve the existing evidence source where necessary. A diagnostic pass cannot replace required qualification.
 
-Reassess repeated failures, the approach, verification scope and safe boundaries. Retry unchanged work only with new evidence or an authorized retry policy. Escalate unresolved decisions or exhausted bounds. The host owns execution, scheduling, persistence and retries.
+Reassess repeated failures, the approach, verification scope and safe boundaries. Retry unchanged work only with new evidence or an authorized retry policy. Record unresolved decisions or exhausted bounds against the affected work. The host owns execution, scheduling, persistence and retries.
 
 ## DO NOT REPORT
 
@@ -78,7 +84,7 @@ Do not report a large atomic change as defective merely because it exceeds a pre
 
 Prefer the smallest independently acceptable outcome, existing owners and applicable evidence. Use tracker-specific backlog management for persistent issue creation or transfer, plan completeness and sequencing reviews for deeper gaps, verification-locality review for competing verifier selection, and campaign closure review for shipping qualification. These are neighboring responsibilities, not mandatory prerequisites to direct use of this skill.
 
-For example, preserve unknown timing in a timeline. Check that missing timing remains distinct from zero and valid intervals survive. Keep these assertions together. If the meaning of missing timing is undecided, block this milestone and name the decision needed.
+For example, preserve unknown timing in a timeline. Check that missing timing remains distinct from zero and valid intervals survive. Keep these assertions together. If the summary omits that distinction, check the timing contract and its tests. If neither establishes the meaning, keep that behavior unresolved and identify the evidence needed.
 
 ## OUTPUT
 
