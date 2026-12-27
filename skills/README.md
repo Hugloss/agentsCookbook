@@ -78,7 +78,7 @@ behavioral evidence.
 
 ## Data handling
 
-- `sensitive-data-masking` — Mask Git records, patches and logs. Confirm uncertain contacts and link destinations with the user while preserving approved names.
+- `sensitive-data-masking` — Mask Git records, patches and logs. Ask about uncertain contacts and relationships in context. Preserve approved names and unrelated text.
 
 ## Evidence integrity
 
