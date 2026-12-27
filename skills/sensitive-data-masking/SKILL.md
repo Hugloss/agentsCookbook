@@ -1,6 +1,6 @@
 ---
 name: sensitive-data-masking
-description: Mask sensitive data in Git history, logs and other evidence. Confirm unclear disclosure choices with the user.
+description: Mask Git evidence and logs. Clarify sensitive relationships in context and preserve approved text.
 license: MIT
 ---
 
@@ -71,7 +71,7 @@ Match the inspection to the requested claim. A supplied excerpt can be assessed 
 - Check supplied titles, descriptions, reviews, comments and edit history separately. Include build logs, release notes, archive names and contents when covered by the request. A manifest cannot establish what an unread member contains.
 - Follow a confirmed subject through URL components, file URIs, paths, module names and nested diagnostics. Look for differences in escaping, case and separators. Confirm identity before linking aliases. A path may disclose an employer even without an email address.
 
-Inspect link destinations separately from labels, including Markdown references, HTML attributes, clone remotes and encoded targets in nested fields. Compare the parsed host, owner and repository path with the protected destination. Include links to files and revisions. A matching basename at a different destination is only a lead. If a project itself is protected, also check related paths, symbols, tests, build links and distinctive measurements.
+Inspect link destinations separately from labels, including Markdown references, HTML attributes, clone remotes and encoded targets in nested fields. Compare the parsed host, owner and repository path with the protected destination. Include links to files and revisions. A matching basename at a different destination is only a lead. Also inspect unlinked owner/project pairs, team names and statements of affiliation. A company or team identity can disclose a relationship without a URL. If a project itself is protected, also check related paths, symbols, tests, build links and distinctive measurements.
 
 A required but missing revision, diff or attachment leaves the broader claim incomplete. Missing data alone establishes no leak. This review grants no authority to fetch, publish, rewrite or delete anything.
 
@@ -102,15 +102,25 @@ For local reviews, check for optional user preferences at `~/.config/sensitive-d
 
 ### Confirm uncertain choices with the user
 
-1. Separate confirmed restrictions, permitted details and unresolved candidates. Decide independently for a repository name, its links, its contents, a work address and a personal address. Do not flag an approved name because a nearby destination is private.
-2. **Ask privately about each unresolved choice** before completing the affected output. Offer “Keep private”, “Allow for this audience” and “Undecided”. Use safe labels and locations. Never echo a full suspect value, include a revealing link or ask the user to paste it.
-3. When private email previews are permitted, make each address recognizable in the question. For example, “Is `ma***@mai**.com` (author, 12 commits) sensitive for this public review?” Ask separately about `ma***@off**.se` (committer). Show at most two initial characters before `@`, three from the domain and the final suffix. Hide the remaining characters with fixed marks. For short parts, hide more so neither part is fully visible. Omit subdomains and tags. If a fragment would itself disclose protected information, or previews are unavailable, use only a numbered label and safe location. Distinguish collisions with labels, never more characters. Keep previews out of shared artifacts and reports. Never preview credentials.
-4. Withhold undecided values and continue independent work. If private clarification is unavailable or incomplete, return `MASKING_INCOMPLETE` for unresolved items. Keep confirmed findings distinct. Silence grants no permission.
-5. Apply each reply to the matching full address or other subject and recheck the original input. Avoid repeated questions about settled values. Reassess when the audience, purpose, subject or instructions change. Only explicit standing preferences apply across reviews within their scope.
+Separate confirmed restrictions, permitted details and unresolved candidates. A plain project name, the owner’s identity, their pairing, a relationship or private status, a destination and the contents can each have different permissions.
+
+**Ask privately about each material unknown before completing the affected output.** Make the choice recognizable without exposing it.
+
+- Use the approved name when available, a safe location and the intended audience. Explain what the surrounding material reveals in your own words. Distinguish an account in a repository field beside revision metadata from prose attributing a project to a team. Tell the user whether the evidence establishes a personal account, organization or team. Say when it is unknown. A spelling or domain alone cannot settle ownership.
+- Group repeats with the same meaning and scope. Give counts when useful. Ask separately when the same name appears in different relationships. Offer to keep private, allow for this audience or leave undecided. When applicable, offer to retain the approved name alone. For example, “Two benchmark records pair the approved name Pine Bench with a user account beside a revision. May the public report include the pairing, keep only the name, or leave this undecided?”
+- Omit unapproved names, exact pairings, private URLs and source quotations. Use a numbered label and safe locator if even a paraphrase would identify a protected party. Do not ask the user to paste a suspect value.
+
+When private email previews are permitted, make each address recognizable in the question. For example, “Is `ma***@mai**.com` (author, 12 commits) sensitive for this public review?” Ask separately about `ma***@off**.se` (committer). Show at most two initial characters before `@`, three from the domain and the final suffix. Hide the remaining characters with fixed marks. For short parts, hide more so neither part is fully visible. Omit subdomains and tags. If a fragment would itself disclose protected information, or previews are unavailable, use only a numbered label and safe location. Distinguish collisions with labels, never more characters. Keep previews out of shared artifacts and reports. Never preview credentials.
+
+Withhold undecided items and continue independent work. If private clarification is unavailable or incomplete, return `MASKING_INCOMPLETE` for unresolved items. Preserve confirmed findings. Silence or a decision to leave history alone grants no permission to share new copies.
+
+Apply each reply to the matching full address or other subject in its agreed context. Recheck the original input. Avoid repeated questions about settled values. Reassess when the audience, purpose, subject or instructions change. Only explicit standing preferences apply across reviews within their scope.
 
 ## MASK
 
 Replace classified sensitive values with typed opaque placeholders. Keep an approved link label as plain text when removing a private destination. Remove or mask the backing reference as well. In structured records preserve the field and replace its protected value. Keep permitted basenames when masking parent directories.
+
+Bind each change to a confirmed restriction and the exact occurrence it covers. If a pairing is private, mask it and keep separately approved mentions. If the user chooses the name alone, remove the owner and separator while retaining the approved name. If the user also restricts an association, mask only the phrase or field value that ties that subject to the role or status. Do not replace every occurrence of “private”, “consumer” or an adjacent field name. Preserve unrelated text even on the same line. Ask if the boundary of the restriction remains unclear.
 
 Prefer semantic placeholder types such as:
 
@@ -179,7 +189,9 @@ Prove all of the following:
 
 When a new reproducible leak pattern is discovered, preserve it as a focused regression attack before considering the masking contract closed.
 
-Before returning a result, reparse structured fields in the exact candidate and check the raw and decoded forms against the applicable policy, including user clarifications, and any independently supplied subject list. Check hidden targets and both email fields again. Verify that two addresses with the same preview retain separate decisions and that no preview entered the shared output. Verify that approved names and allowed contacts survived unchanged. Test likely alternate spellings independently of the first matching expression. Compare the allowed fields with the input, including a safe lookalike where relevant. Correct a leak or unnecessary replacement and verify again. Assess each supplied record on its evidence. Avoid rejecting an entire format, such as free text or patches, by default.
+Reparse the exact candidate and check raw and decoded forms against the policy, clarifications and independently supplied subjects. Test alternate spellings and hidden targets. Verify that mailbox decisions stayed separate even when previews collided. Keep previews out of shared output.
+
+Compare the candidate with the input. Account for every difference using the permitted edits above, including the minimum syntax changes needed to remove a destination or maintain valid structure. Check untouched records, neighboring fields, approved names, allowed contacts and ordinary uses of the same words. Undo unrelated changes and verify again. If a restricted association can still be reconstructed from adjacent fields, resolve its scope before release. Assess each record on its evidence. Avoid rejecting an entire format by default.
 
 If verification cannot establish the selected disclosure policy, return `MASKING_INCOMPLETE`. Identify confirmed findings and unresolved regions separately. Preserve a confirmed finding even when another region is uninspected.
 
