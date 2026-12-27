@@ -78,7 +78,7 @@ behavioral evidence.
 
 ## Data handling
 
-- `sensitive-data-masking` — Mask sensitive data in supplied evidence, including Git records, patches and logs. Preserve approved details and withhold unverified output.
+- `sensitive-data-masking` — Mask Git records, patches and logs. Confirm uncertain contacts and link destinations with the user while preserving approved names.
 
 ## Evidence integrity
 
@@ -203,7 +203,7 @@ Choose the skill whose evidence would settle the question. When several skills s
 - **Missing information.** Use `completeness-accounting-review` when a completion or success claim omits a unit, counts it twice or conflicts with its recorded outcome. `evidence-projection-preservation-review` follows a required admitted fact lost in projection. `cross-surface-convergence-review` needs equivalent public surfaces that disagree given the same surviving facts. `negative-evidence-admissibility-review` owns an absence claim from a partial inventory. `unknown-state-collapse-review` owns an unknown value recorded as an ordinary one, such as a missing reading stored as zero.
 - **What can enter the decision.** A path escaping its authorized root belongs to `path-scope-confinement-review`. A prohibited item influencing a decision belongs to `evidence-visibility-enforcement-review`. A visible but irrelevant item changing the conclusion belongs to `semantic-noninterference-review`. Authority changing when only pagination or a presentation bound varies belongs to `bounded-authority-monotonicity-review`. An incidentally staged repair artifact entering authoritative package or qualification inputs belongs to `source-transport-contamination-review`. Intentionally admitted generated inputs are a safe control.
 - **What can be claimed.** A weaker inference displacing a uniquely resolved target belongs to `explicit-target-resolution-review`. The right target later promoted to owner without proof belongs to `authority-escalation-review`. An analyzer itself emitting more certainty than its model supports belongs to `static-evidence-overclaim-review`. Correlation promoted to causation or remediation authority belongs to `correlation-causation-boundary-review`.
-- **Sharing evidence.** Use `sensitive-data-masking` to transform supplied material for a declared disclosure policy and preserve permitted diagnostic evidence. Use `evidence-visibility-enforcement-review` to inspect the system decision that exposed denied evidence.
+- **Sharing evidence.** Use `sensitive-data-masking` to apply a disclosure policy to supplied material and clarify unresolved choices with the user. Use `evidence-visibility-enforcement-review` to inspect the system decision that exposed denied evidence.
 
 ### Qualification and repair
 
