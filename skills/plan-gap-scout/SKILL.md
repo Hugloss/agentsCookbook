@@ -24,11 +24,13 @@ Hunt for:
 
 ## PROVE
 
-Trace a requirement to a supported caller, transition or deliverable. Check whether a listed action, shared implementation or verified reference already covers it. Report the uncovered obligation, its consequence even if all listed steps succeed, and the smallest amendment. Missing evidence about a required path leaves its coverage unresolved. A hypothetical future caller creates no missing task.
+Trace a requirement to a supported caller, transition or deliverable. For agent guidance, follow a real question from the instructions or help the agent sees first to the defining code and its direct check. A correct guide can still be unreachable from that starting point. For a tool result, follow the fact through the response the caller actually receives.
+
+Check whether a listed action, shared implementation or verified reference already covers it. Report the uncovered obligation, its consequence even if all listed steps succeed, and the smallest amendment. Missing evidence about a required path leaves its coverage unresolved. A hypothetical future caller creates no missing task.
 
 ## DO NOT REPORT
 
-One shared migration can cover several entrypoints. If the migration is included but scheduled after the step that needs it, `implementation-dry-run` owns the broken sequence. If the work is covered and its acceptance check is missing, `validation-gap-finder` owns the proof gap. Require new tests or docs here only when they are themselves required deliverables.
+One shared migration can cover several entrypoints. If the migration is included but scheduled after the step that needs it, `implementation-dry-run` owns the broken sequence. If the work is covered and its acceptance check is missing, `validation-gap-finder` owns the proof gap. Require new tests or docs here only when they are themselves required deliverables. Missing filenames and deliberately historical references alone are not gaps.
 
 ## PREFER
 

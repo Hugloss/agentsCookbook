@@ -36,7 +36,11 @@ Keep Linear focused on independently closable current delivery gates. Link the r
 
 ### Issue handoff
 
-Lead with the problem and intended change. Give each independently verifiable outcome its own checkbox so progress is visible. Keep examples and failure cases with the guarantee they test. Name the decisive check and any material exclusion. Link shared completion rules at a maintained source available to the audience. Keep issue-specific evidence and exceptions local.
+Write for a coding agent opening the issue without the conversation. Lead with the requested outcome or observed problem. Separate observations from guesses. Give the shortest verified starting point, such as a failing example, a command or the definition behind a public entry point. Name the focused check and what it should show. If the owner is unknown, give the next question that would locate it.
+
+Give each independently verifiable outcome its own checkbox. Keep failure cases with the guarantee they test. Link to maintained completion rules the reader can access. Keep task-specific evidence and exclusions in the issue.
+
+When reviewing a parent plan, compare its opening directions with live issue states, merged work and remaining evidence. Replace stale starting points with the next useful action. Keep historical results separate.
 
 For native dependency links, identify the exact prerequisite each consumer needs. Keep the relationship in the tracker and explain the required input in the issue. Avoid maintaining a second blocker list in prose. Preserve explicit references when required or when native links are unavailable. A parent, a related issue or a preferred order alone does not establish a blocker.
 
