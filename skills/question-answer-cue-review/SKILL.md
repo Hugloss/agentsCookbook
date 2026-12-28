@@ -6,28 +6,29 @@ license: MIT
 
 # Question Answer Cue Review
 
-Use this read-only review on an existing choice item or a defined set. The question is whether an incidental feature visible **before answering** gives away a scored response. Drafting a new item belongs to `learning-question-authoring`.
+Review an existing choice item or set without editing it. Could a learner spot a clue **before answering** and use it to skip the intended thinking? Drafting and rewriting belong to `learning-question-authoring`.
 
-## Investigate
+## Start with ordinary play
 
-1. Identify the intended learner decision and mode of use. Inspect the displayed stem, choices, stimulus, hints and actual order or randomization. Distinguish what the learner sees before responding from author-only data and feedback revealed afterward.
-2. State a rule a learner could apply without knowing the key or doing the intended work. Look for an answer that alone completes the grammar of the stem, a repeated formatting convention, a predictable displayed position, or feedback from an earlier item that reveals a later answer. A pattern picked after seeing the keys stays a lead until it holds on independently inspected examples or the presentation logic shows why the cue tracks the key.
-3. Apply the rule to the visible choices and compare its predictions with the authorized key. For a set, name the inspected population and count successes, misses, ties and cases where the rule makes no prediction. Compare with what guessing could achieve under the same choice and scoring rules. A run in a handpicked sample establishes little about other items. For multiple selection, distinguish predicting one option from predicting the full set. A pattern in source order needs evidence it survives delivery.
-4. Try removing just the suspected cue while preserving the reasoning, correct response and reading level. Explain why the shortcut disappears and why the revised item remains solvable. Check whether the feature itself teaches or tests the objective.
+For a casual learning game, look for obvious giveaways and simple shortcuts that work often enough to spoil the activity. A lucky win is fine. If the only concern is a rare successful guess or a small statistical difference with no usable clue, stop with `LEAVE ALONE`. Skip exhaustive searches, odds targets and extra guards against luck.
 
-**Example.** In an independent practice set, only the keyed options end in a period, and punctuation is unrelated to the task. If that distinction is displayed, a learner can pick the marked option. Consistent punctuation removes the cue. In a question asking which sentence has correct end punctuation, the same feature can be the knowledge under examination. Keep it.
+## Check a plausible clue
 
-## Interpret the evidence
+1. Identify what the learner should work out. Inspect the displayed question, choices, stimulus, hints and actual order. Separate guided practice from independent play. A clue in source order only matters if it survives delivery.
+2. Describe the shortcut in words a player could use. Check it against the authorized key. One directly revealed answer is enough to flag that item. For a repeated pattern, confirm it on independent examples or show why the presentation logic tracks the key. A streak noticed after reading the answers proves little.
+3. Check whether removing the clue would preserve the reasoning and reading level. Keep useful hints, accessibility descriptions, accepted terminology and explanations after an answer. Earlier feedback matters if it gives away a later scored response.
 
-Length rankings, keyword counts and a run of keys in the same position are leads. Inspect whether a learner can actually exploit the feature. A uniquely long answer may be justified by the subject. A balanced average can hide a cue in one item. Shuffling can remove a position cue while leaving wording intact. Preserve meaningful hints in guided practice, accepted terms, accessibility descriptions and instructions that make the task understandable.
+**Example.** A game always puts a star beside the correct fraction before the player chooses. A player can pick the star without comparing fractions. Show the star after the choice. Keep a star that intentionally guides a practice round.
 
-Report the smallest repair that breaks the demonstrated shortcut, such as making options grammatically parallel or delaying an unintended reveal. Check the key and preserve any intended support. Avoid padding distractors, changing a correct fact or forcing an equal answer distribution.
+Quantify only when requested, required by the assessment or needed to support a claim about the set. Compare with guessing under the same scoring rules. Count successes, misses, ties and cases without a prediction. Distinguish predicting one option from predicting the full set. Do not generalize from handpicked examples.
 
 ## Output
 
-Report the inspected item or set, learner-visible rule, predictions and exceptions, control, consequence and smallest correction in the bank's authorized editorial destination. Follow its disclosure rules for IDs, counts and any shortcut that could reveal live answers. Use an independently invented example for public discussion. Identify missing delivery evidence. A demonstrated shortcut is evidence about the item design. Claims about how learners actually performed require learner observations.
+Keep the report brief. For a finding, show the visible clue, what it reveals, the evidence and the smallest correction. Preserve the correct answer and intended support. Avoid padding distractors or forcing equal answer distributions.
 
-- `FINDING` — an unintended cue demonstrably reveals a scored choice or gives a repeatable advantage in the inspected set. State which and retain unresolved scope.
-- `LEAVE ALONE` — the suspected cue is part of the learning task, is intentionally supplied in practice, or cannot reach the learner before their choice.
+Respect the bank’s disclosure rules for keys, IDs, counts and shortcuts. Keep private details in the authorized editorial destination. Use invented examples in public. Claims about actual learner performance require learner observations.
+
+- `FINDING` — an unintended clue directly reveals an answer or gives a practical, repeatable shortcut in the inspected set. State which and retain unresolved scope.
+- `LEAVE ALONE` — ordinary luck, a negligible effect in casual play, intended teaching support or a clue the learner cannot see before choosing.
 - `CLEAN` — the declared items, relevant presentation paths and suspected cues were checked with no exploitable shortcut established.
-- `INSUFFICIENT EVIDENCE` — no shortcut is proved and missing objectives, keys, delivery details or set coverage prevent a bounded decision.
+- `INSUFFICIENT EVIDENCE` — a plausible shortcut cannot be judged because the objective, key, delivery or relevant examples are unavailable. Name what is missing.
