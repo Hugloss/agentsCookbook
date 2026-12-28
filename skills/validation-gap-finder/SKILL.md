@@ -26,6 +26,10 @@ Hunt for:
 
 Establish the behavior obligations from the user request, repository contracts, and authoritative acceptance/qualification policy before selecting checks. If the candidate changes a governing acceptance/qualification policy, keep deriving obligations from the previous authority until that policy mutation is independently admitted. Map each required invariant or user-visible behavior to the smallest decisive check. Mark commands, paths, or obligations as assumptions until verified.
 
+For a result consumed by an agent, compare cases the caller must tell apart in the actual response. For example, check a successful empty result beside an unavailable observation. Reuse one check for shared output unless another layer can change its meaning.
+
+For a navigation claim, start from the intended entry point with the question and no answer hints. Check whether the reader can identify the responsible definition and a test that exercises it. A link checker can pass while a guide points to the wrong owner. A walkthrough may suffice. Avoid tests that only match prose.
+
 ## DO NOT REPORT
 
 A decisive rollback test omitted from the acceptance plan or skipped on the candidate leaves a validation gap. If all selected tests can run and pass a plausible broken implementation, `coverage-design-review` owns the assertion or test-design defect. Record that limitation against the obligation and use a stronger check where one exists. A check at another test level can satisfy the obligation. Keep proposed, skipped and executed results distinct.

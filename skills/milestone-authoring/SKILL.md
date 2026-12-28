@@ -21,7 +21,7 @@ Start with what the user wants to do now, who will use it and under what conditi
 1. Map every agreed obligation and directly affected supported path to an outcome. Reuse adequate work units and flag uncovered or unresolved requirements. When milestones overlap, identify who owns the result and which consumers depend on it.
 2. Split where a useful outcome remains safe if later work never ships. Prefer a short implementation and verification cycle when feasible. Keep atomic changes together. Never defer a necessary correction or weaken acceptance to meet a time estimate.
 3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions in agreed work. Investigate missing or conflicting evidence only when it affects a current decision. Continue independent work.
-4. Specify observable acceptance conditions before implementation, including relevant failure or boundary behavior. State material exclusions and leave routine implementation choices to the implementer.
+4. Specify what a user or caller can do or distinguish after the change, including relevant failure cases. State material exclusions and leave routine implementation choices to the implementer.
 5. Identify which checks establish the milestone, which must be repeated after a correction and which qualify the overall campaign. Record the governing requirement for each mandatory checkpoint.
 6. Expand numbered ranges and compare each ID, meaning and acceptance check with the original obligations. A shared milestone may cover several IDs. Check for merged, missing, duplicated or shifted definitions even when totals match. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
 
@@ -90,7 +90,7 @@ Do not report a large atomic change as defective merely because it exceeds a pre
 
 Prefer the smallest independently acceptable outcome, existing owners and applicable evidence. Use tracker-specific backlog management for persistent issue creation or transfer, plan completeness and sequencing reviews for deeper gaps, verification-locality review for competing verifier selection, and campaign closure review for shipping qualification. These are neighboring responsibilities, not mandatory prerequisites to direct use of this skill.
 
-For example, preserve unknown timing in a timeline. Check that missing timing remains distinct from zero and valid intervals survive. Keep these assertions together. If the summary omits that distinction, check the timing contract and its tests. If neither establishes the meaning, keep that behavior unresolved and identify the evidence needed.
+When coding agents are the users, start with a real task and the information available at the first decision. For example, can an agent starting from the repository instructions find where retries are counted and which test proves it? Fix the point where it has to guess. A file inventory or a longer guide alone cannot establish that improvement. Claims about savings need a comparable observation of the same task.
 
 ## OUTPUT
 

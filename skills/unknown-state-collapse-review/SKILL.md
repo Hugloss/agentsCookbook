@@ -25,11 +25,11 @@ Hunt for:
 
 ## PROVE
 
-Trace the richer source state into the collapsed representation, then show a downstream branch that behaves differently for genuine zero/false/empty/success than it should for unknown or invalid.
+Trace the distinct source states to the point where they look identical. Show the resulting wrong decision in a consumer, or show that the promised public result itself loses a required distinction. For an agent reading a report, compare the complete responses for a genuine zero and an unavailable reading. Identify the question the caller can no longer answer. Do not infer what the agent actually did.
 
 ## DO NOT REPORT
 
-When the disputed distinction is specifically exception/failure meaning or retryability, use `failure-contract-review`. Do not report an explicit domain contract that intentionally equates the states.
+When the disputed distinction is specifically exception/failure meaning or retryability, use `failure-contract-review`. Do not report an explicit domain contract that intentionally equates the states. A zero placeholder can be unambiguous when the same response reliably marks the value unavailable.
 
 A missing sensor reading recorded as zero loses the state of one value. A search that finds no matching sensors in a partial inventory and concludes none exist makes a claim about the whole search scope. Use `negative-evidence-admissibility-review` for that absence claim, even when its result is stored as `false`.
 
@@ -39,6 +39,6 @@ Use explicit tagged states or separate value/status fields. Preserve uncertainty
 
 ## OUTPUT
 
-Return `# Unknown State Collapse Review` with source states, collapse point, downstream semantic error, canonical representation, correction, verification.
+Return `# Unknown State Collapse Review` with the source states, collapse point, caller-visible consequence, canonical representation, correction and verification.
 
-Use `FINDING` for a proved downstream semantic error. Bound `CLEAN` to the inspected source states and consumers; use `LEAVE ALONE` for a demonstrated intentional equivalence, and `INSUFFICIENT EVIDENCE` when the domain contract cannot establish whether the distinction matters.
+Use `FINDING` for a proved semantic error in the promised result or its use. Bound `CLEAN` to the states and consumers inspected. Use `LEAVE ALONE` when the distinction is preserved or the contract explicitly permits equivalence. Use `INSUFFICIENT EVIDENCE` when reachability or the required meaning is unknown.
