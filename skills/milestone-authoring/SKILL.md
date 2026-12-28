@@ -14,13 +14,13 @@ Author or review work units independently of tracker and runtime. Default to pro
 
 ## HUNT
 
-Inspect the agreed requirements, current implementation, existing work units, owning contracts, prerequisites and available verification. Distinguish required outcomes from suggestions, investigation leads and already satisfied behavior. Look for broad tasks, overlapping obligations, hidden dependencies, ambiguous acceptance, and tasks that are merely individual edits or test commands.
+Start with what the user wants to do now, who will use it and under what conditions. Check the current implementation, contracts, earlier plans and available evidence against that scope. Separate current requirements from future deployment decisions, leads and completed work. Look for broad tasks, overlapping obligations, hidden dependencies, ambiguous acceptance, and tasks that are merely individual edits or test commands.
 
 ## AUTHOR
 
 1. Map every agreed obligation and directly affected supported path to an outcome. Reuse adequate work units and flag uncovered or unresolved requirements. When milestones overlap, identify who owns the result and which consumers depend on it.
 2. Split where a useful outcome remains safe if later work never ships. Prefer a short implementation and verification cycle when feasible. Keep atomic changes together. Never defer a necessary correction or weaken acceptance to meet a time estimate.
-3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions from the agreed plan, contracts and earlier decisions. If sources conflict or remain incomplete, give the affected work a bounded investigation with a decisive check. Keep its dependent outcome open and continue unrelated work.
+3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions in agreed work. Investigate missing or conflicting evidence only when it affects a current decision. Continue independent work.
 4. Specify observable acceptance conditions before implementation, including relevant failure or boundary behavior. State material exclusions and leave routine implementation choices to the implementer.
 5. Identify which checks establish the milestone, which must be repeated after a correction and which qualify the overall campaign. Record the governing requirement for each mandatory checkpoint.
 6. Expand numbered ranges and compare each ID, meaning and acceptance check with the original obligations. A shared milestone may cover several IDs. Check for merged, missing, duplicated or shifted definitions even when totals match. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
@@ -35,7 +35,7 @@ Separate measurement, decision and implementation when each produces a useful ha
 
 Default to work an agent can complete and verify within existing authority. Specify the evidence that lets the next step start. Independent review can come from a separate eligible agent where the contract permits. Preserve reviewer separation and every required check. The author cannot approve its own exception.
 
-Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Name the exact action, reason and approval needed. Missing evidence alone calls for investigation, not human sign-off.
+Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Name the exact action, reason and approval needed. Investigate material gaps within the available authority.
 
 ## MILESTONE CONTRACT
 
@@ -60,7 +60,7 @@ Declare checks and scope before execution. These labels are optional and can be 
 
 Derive mandatory gates from the user's requirements and applicable policy. A candidate cannot relax its own acceptance rules without independent approval. Keep required checks visible even when execution is unauthorized. Obtain authorization before adding optional qualification. A milestone may close while a release-only V3 check is outstanding. If policy requires that check for the milestone itself, keep the milestone open until it passes.
 
-Choose the smallest checks that prove the affected contracts. A generated public contract change may require regeneration and affected consumer checks. A formatting correction may need only a formatting check. Preserve mandatory suites and expand coverage for demonstrated impact. Avoid unrelated reruns unless policy requires them.
+Choose the smallest check that proves the outcome. For a personal prototype used by a few people, a walkthrough may settle a visible change. Skip speculative guards for minor glitches that are easy to notice and undo. Keep required checks and address concrete risks such as silent data loss in ordinary use. Base compatibility work on supported consumers and load tests on actual or explicitly required demand. Avoid unrelated reruns.
 
 Reuse evidence only when the relevant behavior, dependencies, verification definitions and material execution conditions still apply to the candidate. A new commit alone does not invalidate every result. An unchanged test file alone cannot prove reuse. Reassess affected milestones and their dependents when a prerequisite changes. Reopen affected acceptance until evidence is restored or confirmed applicable. Preserve unaffected results.
 

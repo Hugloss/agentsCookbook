@@ -106,7 +106,7 @@ Reviewer tasks:
 
 - `plan-improver-model2` identifies required work with no covering action.
 - `plan-improver-model3`: challenge central assumptions and return a materially better route when supported. Include the relevant constraints, tradeoffs and evidence gaps.
-- `plan-validation-designer`: design automated/manual checks, acceptance criteria, failure scenarios, and rollback verification.
+- `plan-validation-designer`: select the smallest decisive checks for the agreed use, including recovery when relevant.
 - `plan-coverage-reviewer`: test whether proposed coverage follows real usage and catches realistic failures.
 - `plan-red-team-gate` challenges an assumption with a reachable scenario that defeats the plan.
 - `plan-implementation-simulator` walks the stated steps for unmet prerequisites, broken order or material choices left open.
@@ -124,7 +124,7 @@ Choose the approach best supported by evidence for correctness, maintainability,
 
 Keep required architectural corrections in the steps or list them as blocking prerequisites. Distinguish optional follow-ups. For a temporary workaround, state the constraint, residual risk and condition for removal. Keep any unmet requirement visible.
 
-Adopt findings supported by user intent, repo facts, correctness, feasibility, or meaningful validation. Reject/defer only for concrete scope mismatch, contradicted evidence, unnecessary risk, over-engineering, or missing evidence. Never paste a reviewer report over the plan.
+Adopt findings that address a current requirement or a demonstrated material problem within scope. Reject speculative hardening without turning it into follow-up work. Never paste a reviewer report over the plan.
 
 Resolve severe `Insufficient`, `Blocking`, `Blocked`, or `Fail` findings before the next gate unless verified facts or user scope contradict them. If an artifact summary signals such a severe result but lacks enough detail to resolve it, read that reviewer artifact before proceeding.
 
@@ -155,7 +155,7 @@ Start exactly with `# Final Plan` and include:
 - `## Files / Areas to Inspect`
 - `## Risks and Edge Cases`
 - `## Validation` with `### Acceptance Criteria` — link each milestone ID to its completion criteria, decisive checks and available evidence. List shared checks once and distinguish release gates.
-- `## Rollback / Recovery`
+- `## Rollback / Recovery` when applicable
 - `## Remaining Open Questions`
 
 If any reviewer did not succeed, say the run is incomplete while retaining the best plan. Report unresolved decisions and the milestones they block under `Remaining Open Questions`. Use `None.` only when no questions remain.

@@ -17,10 +17,9 @@ Standalone, read-only validation design for plans, changes, or implementation ev
 Hunt for:
 - vague `tests pass` claims;
 - validation scope chosen only from the checks that already pass;
-- missing failure/retry/recovery scenarios;
+- missing checks for relevant failures, retries or recovery;
 - obligations mapped to a check for a different behavior or candidate;
 - acceptance criteria with no binary outcome;
-- rollback/recovery that is untested or unverifiable;
 - skipped checks described as success.
 
 ## PROVE
@@ -33,7 +32,7 @@ A decisive rollback test omitted from the acceptance plan or skipped on the cand
 
 ## PREFER
 
-Use the minimum **complete** validation set over the authoritative obligation set: automated checks first, necessary manual checks only, explicit failure cases, binary exit criteria, and recovery proof when relevant. Do not shrink the obligation set after observing failures.
+Use the smallest decisive check for each obligation. A walkthrough can verify a visible interaction. Check the stored value if the display can hide an incorrect result. Require load, rollback or recovery checks only when justified by the supported use or an explicit requirement. Do not drop obligations after observing failures.
 
 ## BUILD REVIEW MODE
 
@@ -43,6 +42,6 @@ Return `# Build Validation Review` with validation obligations, blocking finding
 
 ## OUTPUT
 
-Otherwise return `# Validation Design Report` with authoritative behavior obligations, verdict, strategy, automated checks, manual checks, acceptance criteria, failure/edge scenarios, rollback verification, missing repo facts, and concrete fixes.
+Otherwise return `# Validation Design Report` with authoritative behavior obligations, verdict, applicable checks and pass conditions, evidence gaps and concrete fixes.
 
 Call the design complete only when each in-scope obligation has a decisive check and observable pass condition. An established obligation with no such check is a gap. An unavailable governing contract or test body leaves the relevant judgment `INSUFFICIENT EVIDENCE`. Preserve any proved gaps alongside it.
