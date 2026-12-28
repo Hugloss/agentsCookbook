@@ -35,7 +35,6 @@ for (const configured of [false, true]) {
     t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
     const globalDir = path.join(temp, 'config', 'opencode');
     const piDir = path.join(temp, 'pi');
-    const skillsDir = path.join(temp, 'skills');
     fs.mkdirSync(globalDir, { recursive: true });
     fs.mkdirSync(piDir, { recursive: true });
     const nativeFiles = new Map([
@@ -43,21 +42,28 @@ for (const configured of [false, true]) {
       [path.join(piDir, 'settings.json'), '{"defaultProvider":"local","defaultModel":"custom","defaultThinkingLevel":"off","compaction":{"enabled":false}}\n'],
     ]);
     if (configured) for (const [file, bytes] of nativeFiles) fs.writeFileSync(file, bytes);
-    const argv = ['scripts/link-opencode-local.sh', '--global-dir', globalDir, '--pi-agent-dir', piDir, '--shared-skill-dir', skillsDir];
-    for (const dryRun of [true, false, false]) {
-      const result = spawnSync('bash', [...argv, ...(dryRun ? ['--dry-run'] : [])], {
-        cwd: root,
-        env: { ...process.env, HOME: temp, XDG_CONFIG_HOME: path.join(temp, 'config') },
-        encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024,
-      });
-      assert.ifError(result.error);
-      assert.equal(result.status, 0, result.stdout + result.stderr);
-      for (const [file, bytes] of nativeFiles) {
-        if (configured) assert.equal(fs.readFileSync(file, 'utf8'), bytes);
-        else assert.equal(fs.existsSync(file), false, `installer synthesized ${file}`);
+    const commands = [
+      ['scripts/link-opencode-local.sh', '--global-dir', globalDir],
+      ['scripts/link-pi-local.sh', '--pi-agent-dir', piDir],
+    ];
+    for (const argv of commands) {
+      for (const dryRun of [true, false, false]) {
+        const result = spawnSync('bash', [...argv, ...(dryRun ? ['--dry-run'] : [])], {
+          cwd: root,
+          env: { ...process.env, XDG_CONFIG_HOME: path.join(temp, 'config'), PI_CODING_AGENT_DIR: piDir },
+          encoding: 'utf8', timeout: 30000, maxBuffer: 4 * 1024 * 1024,
+        });
+        assert.ifError(result.error);
+        assert.equal(result.status, 0, result.stdout + result.stderr);
+        for (const [file, bytes] of nativeFiles) {
+          if (configured) assert.equal(fs.readFileSync(file, 'utf8'), bytes);
+          else assert.equal(fs.existsSync(file), false, `installer synthesized ${file}`);
+        }
       }
     }
-    for (const dir of [globalDir, piDir]) for (const name of files) {
+    const reviewerFiles = files.filter((name) =>
+      /^mode: subagent$/m.test(fs.readFileSync(path.join(root, 'agents', name), 'utf8')));
+    for (const [dir, installedFiles] of [[globalDir, reviewerFiles], [piDir, files]]) for (const name of installedFiles) {
       const installed = path.join(dir, 'agents', name);
       assert.equal(fs.realpathSync(installed), fs.realpathSync(path.join(root, 'agents', name)));
       assertRoleOnly(fs.readFileSync(installed, 'utf8'), installed);

@@ -146,6 +146,6 @@ listing retired. See [taking a listing down](https://www.agensi.io/docs/protect-
 
 Agensi approval does not update OpenCode/Pi installations or ChatGPT personal
 skills. Follow the canonical [native update instructions](installation.md#updating)
-for linked OpenCode/Pi sources, including additions, removals, and renames.
+for OpenCode skill paths and the Pi and OpenCode link helpers.
 Native personal-skill copies require their environment's supported update or
 removal workflow.

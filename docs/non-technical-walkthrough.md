@@ -15,12 +15,12 @@ A user does **not** have to run the full flow. Each specialist is standalone, so
 
 The system avoids feeding every previous report back into every next reviewer. Each specialist receives the current subject plus a compact evidence packet. Full reports may be stored outside the active model context for the duration of a run and retrieved only when needed.
 
-The supported local profile assumes a maximum context around 98k tokens, but normal work deliberately targets much less so there is room for repository evidence, tools, and the final answer.
+The model provider and host own context limits and any compaction settings.
 
 ## OpenCode and Pi
 
-The installer links the same agents and skills for both hosts. OpenCode loads
-the prompts for standalone use. Pi can also run the full reviewer flow.
+Both hosts use the same skills. OpenCode can also use reviewer wrappers, and
+Pi runs the complete reviewer flow with coordinators.
 
 ## Safety and ownership
 

@@ -70,7 +70,8 @@ in EvalShot while each responsibility still has one explicit owner.
 
 | You want to use it in | Start here | What you get |
 | --- | --- | --- |
-| OpenCode or Pi | [30-second setup](#30-second-setup) and [installation guide](docs/installation.md) | Canonical agents and skills linked from one checkout. Pi also gets the native review adapter. |
+| OpenCode | [Native OpenCode skills](docs/installation.md#opencode-skills) | Canonical skills from the checkout, with optional reviewer wrappers. |
+| Pi | [Pi review flow](docs/installation.md#pi-review-flow) | The same skills, all twelve agents, and the native review adapter. |
 | A native skill-capable environment, including supported ChatGPT environments | [Complete-folder import](docs/installation.md#prompt-only-use) and [delivery routes](docs/agensi-distribution.md#choose-the-delivery-route) | The selected skill and its resources, using the host's supported import workflow. |
 | A host connected to Agensi | [Pack selection and publication](docs/agensi-distribution.md) | Skills and supporting text retrieved through MCP after their listings are published. |
 
@@ -79,27 +80,26 @@ To choose a prompt for a particular task, use [Start here](#start-here) or the
 
 ## 30-second setup
 
-The Markdown prompts are platform-independent. The repository helper installer is currently **tested on Ubuntu/Linux and WSL**; native macOS and native Windows installer support is not claimed yet.
-
-The helper links canonical agents and skills for OpenCode and Pi. Pi supports
-the full native review flow, including optional artifact tools. For an existing
-OpenCode V1 plugin, see [how to archive the old entry](docs/opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
-
-Clone the repository and inspect what the helper would change.
+Clone the repository.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
 cd agentsCookbook
-scripts/link-opencode-local.sh --dry-run
 ```
 
-Then link the canonical prompts into the supported local runtimes:
+For **OpenCode 2**, add the absolute path to the checkout's `skills/` directory
+to the native `skills` array in `opencode.json` or `opencode.jsonc`. See
+[OpenCode setup](docs/installation.md#opencode-skills) and
+[cleanup for previous installations](docs/installation.md#clean-up-a-previous-combined-installation).
+
+For the **Pi review flow**, use Pi 1.4.0 and the pinned extension. The link
+helper is tested on Ubuntu/Linux and WSL.
 
 ```bash
-scripts/link-opencode-local.sh
+scripts/link-pi-local.sh --dry-run
+scripts/link-pi-local.sh
+pi install npm:pi-open-agents@0.1.26
 ```
-
-The installer fails closed on unrelated conflicts unless you explicitly pass `--force`; forced conflicts are moved to timestamped backup paths before links are created.
 
 For another native skill-capable environment, copy or import the complete
 `skills/<name>/` folder, including its references and other resources. Loading
@@ -337,8 +337,8 @@ Prompt methodology is intended to remain portable, but host-specific role metada
 
 ## OpenCode and Pi
 
-OpenCode uses the linked Markdown prompts. Pi uses the same sources and
-provides the native review flow with the
+OpenCode reads skills from native configuration and can link the reviewer
+wrappers. Pi gets the coordinators and provides the native review flow with the
 [checked host and extension versions](docs/installation.md#runtime-versions).
 
 For cookbook adapter/session qualification and portable context-use guidance, see [`docs/local-runtime-qualification.md`](docs/local-runtime-qualification.md) and [`protocols/context-discipline.md`](protocols/context-discipline.md). Model context limits and compaction settings belong to the chosen provider and agent host (such as OpenCode or Pi). [EvalShot](https://github.com/Hugloss/EvalShot/blob/main/docs/model-context-observation.md) measures observed context behavior; it does not prescribe a universal model window.
@@ -379,7 +379,8 @@ that contains its V1 session checker.
 | `docs/` | Architecture, usage, publishing, and lifecycle documentation. |
 | `dist/agensi/` | Generated ZIP candidates when using the example build command; ignored by Git. |
 
-There is one canonical Markdown source for each skill and agent. Supported runtime installation links those sources rather than maintaining runtime-specific copies.
+There is one canonical Markdown source for each skill and agent. Hosts read
+those files through configured paths or local links.
 
 ## Design boundary
 

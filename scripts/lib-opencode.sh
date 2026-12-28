@@ -22,7 +22,9 @@ plan-contract-checker.md
 # Standalone capabilities remain outside the mandatory flow.
 AC_STANDALONE_AGENT_FILES=""
 
-AC_AGENT_FILES="$AC_PRIMARY_AGENT_FILES$AC_FLOW_REVIEWER_AGENT_FILES$AC_STANDALONE_AGENT_FILES"
+# OpenCode exposes standalone reviewers. Pi also installs the coordinators.
+AC_OPENCODE_AGENT_FILES="$AC_FLOW_REVIEWER_AGENT_FILES$AC_STANDALONE_AGENT_FILES"
+AC_AGENT_FILES="$AC_PRIMARY_AGENT_FILES$AC_OPENCODE_AGENT_FILES"
 
 # Reviewer-to-skill mapping only. Model aliases belong to the agent
 # wrappers and may be replaced by the user's host/provider configuration.
@@ -65,18 +67,30 @@ ac_default_global_dir() {
   return 1
 }
 
-ac_default_pi_agent_dir() {
-  if [ -n "${PI_CODING_AGENT_DIR:-}" ]; then printf '%s\n' "$PI_CODING_AGENT_DIR"; return 0; fi
-  if [ -n "${HOME:-}" ]; then printf '%s/.pi/agent\n' "$HOME"; return 0; fi
-  return 1
+# Resolve paths lexically so callers can still detect symlinked destinations.
+ac_resolve_pi_agent_dir() {
+  local profile="${1:-${PI_CODING_AGENT_DIR:-}}" base_dir="$2" profile_home
+  case "$profile" in
+    file://*) ac_die "Pi profile file URLs are unsupported. Use a filesystem path." ;;
+    ''|'~'|'~/'*)
+      profile_home=~
+      [ -n "$profile_home" ] && [ "$profile_home" != '~' ] || ac_die "could not determine the home directory"
+      if [ -z "$profile" ]; then
+        profile="${profile_home%/}/.pi/agent"
+      else
+        profile="$profile_home${profile:1}"
+      fi
+      ;;
+  esac
+  if [[ "$profile" != /* ]]; then
+    IFS= read -r -d '' base_dir < <(realpath -ez -- "$base_dir") ||
+      ac_die "could not resolve the Pi profile's working directory"
+    profile="$base_dir/$profile"
+  fi
+  realpath -msz -- "$profile"
 }
 
 # Runtime install location only; repository authority is skills/.
-ac_default_shared_skill_dir() {
-  if [ -n "${HOME:-}" ]; then printf '%s/.agents/skills\n' "$HOME"; return 0; fi
-  return 1
-}
-
 ac_repo_root_from_script() {
   local script_path="$1" script_dir
   script_dir="$(cd -- "$(dirname -- "$script_path")" && pwd -P)"
@@ -89,6 +103,14 @@ ac_skill_names() {
   find "$(ac_skill_source_dir "$1")" -mindepth 2 -maxdepth 2 -type f -name SKILL.md -printf '%h\0' | xargs -0 -r -n1 basename -- | sort
 }
 ac_pi_artifact_adapter() { printf '%s/adapters/pi/review-artifact.js\n' "$1"; }
+
+ac_link_target_matches() {
+  local candidate="$1" expected="$2" target
+  IFS= read -r -d '' target < <(readlink -z -- "$candidate" 2>/dev/null) || return 1
+  [ "$target" != "$expected" ] || return 0
+  IFS= read -r -d '' target < <(realpath -z -- "$candidate" 2>/dev/null) || return 1
+  [ "$target" = "$expected" ]
+}
 
 ac_path_has_no_symlinks() {
   local candidate="$1" resolved lexical
@@ -103,8 +125,8 @@ ac_path_has_no_symlinks() {
 ac_legacy_opencode_entry_matches() {
   local candidate="$1" adapter="$2/adapters/opencode/review-artifact.js" expected raw
   if [ -L "$candidate" ]; then
-    raw="$(readlink -- "$candidate")" || return 1
-    [ "$raw" = "$adapter" ] || [ "$(realpath -m -- "$candidate")" = "$adapter" ]
+    IFS= read -r -d '' raw < <(readlink -z -- "$candidate") || return 1
+    [ "$raw" = "$adapter" ]
     return
   fi
   [ -f "$candidate" ] || return 1
@@ -127,4 +149,108 @@ ac_backup_path_for() {
   n=1
   while [ -e "$candidate" ] || [ -L "$candidate" ]; do candidate="$original.agents-cookbook-backup-$stamp.$n"; n=$((n + 1)); done
   printf '%s\n' "$candidate"
+}
+
+ac_at_or_below() {
+  [[ "$1" = "$2" || "$1" = "${2%/}/"* ]]
+}
+
+ac_check_destination_dir() {
+  local directory="$1" repo="$2" planned parent source
+  IFS= read -r -d '' planned < <(realpath -msz -- "$directory") ||
+    ac_die "could not resolve destination: $directory"
+  ac_path_has_no_symlinks "$directory" ||
+    ac_die "use the verified real directory for destination: $directory"
+  for source in "$repo/agents" "$repo/skills" "$repo/adapters"; do
+    if ac_at_or_below "$planned" "$source" || ac_at_or_below "$source" "$planned"; then
+      ac_die "destination overlaps canonical sources: $directory"
+    fi
+  done
+  parent="$planned"
+  while [ "$parent" != / ]; do
+    if [ -e "$parent" ] && [ ! -d "$parent" ]; then
+      ac_die "expected a directory: $parent"
+    fi
+    parent="${parent%/*}"
+    parent="${parent:-/}"
+  done
+}
+
+ac_check_install_link() {
+  local source="$1" destination="$2" legacy="${3:-}"
+  [ -e "$source" ] || ac_die "required source missing: $source"
+  if [ ! -e "$destination" ] && [ ! -L "$destination" ]; then return 0; fi
+  if ac_link_target_matches "$destination" "$source"; then return 0; fi
+  if [ -n "$legacy" ] && ac_link_target_matches "$destination" "$legacy"; then return 0; fi
+  ac_die "conflict at $destination; move it aside before linking"
+}
+
+ac_install_link() {
+  local source="$1" destination="$2" label="$3" dry_run="$4" legacy="${5:-}"
+  local action=created preview=would_create staged
+  ac_check_install_link "$source" "$destination" "$legacy"
+  if ac_link_target_matches "$destination" "$source"; then
+    ac_info "LINK type=$label status=already_correct path=$destination target=$source"
+    return
+  fi
+  if [ -n "$legacy" ] && ac_link_target_matches "$destination" "$legacy"; then
+    action=replaced_legacy
+    preview=would_replace_legacy
+  fi
+  if [ "$dry_run" = true ]; then
+    ac_info "LINK type=$label status=$preview path=$destination target=$source"
+    return
+  fi
+  if [ "$action" = replaced_legacy ]; then
+    staged="$(mktemp -d -- "${destination%/*}/.cookbook-link.XXXXXX")"
+    if ! ln -sT -- "$source" "$staged/link" ||
+       ! ac_link_target_matches "$destination" "$legacy" ||
+       ! mv -T -- "$staged/link" "$destination"; then
+      rm -f -- "$staged/link"
+      rmdir -- "$staged"
+      ac_die "could not replace owned legacy link: $destination"
+    fi
+    rmdir -- "$staged"
+  else
+    ln -sT -- "$source" "$destination"
+  fi
+  ac_link_target_matches "$destination" "$source" ||
+    ac_die "post-link verification failed: $destination"
+  ac_info "LINK type=$label status=$action path=$destination target=$source"
+}
+
+ac_remove_owned_link() {
+  local destination="$1" source="$2" label="$3" dry_run="$4"
+  ac_link_target_matches "$destination" "$source" || return 0
+  if [ "$dry_run" = true ]; then
+    ac_info "UNLINK type=$label status=would_remove path=$destination"
+  else
+    rm -- "$destination"
+    ac_info "UNLINK type=$label status=removed path=$destination"
+  fi
+}
+
+# Compare both directions, including aliases into the other host's tree.
+ac_paths_overlap() {
+  local first second
+  IFS= read -r -d '' first < <(realpath -mz -- "$1") || ac_die "could not resolve path: $1"
+  IFS= read -r -d '' second < <(realpath -mz -- "$2") || ac_die "could not resolve path: $2"
+  ac_at_or_below "$first" "$second" || ac_at_or_below "$second" "$first"
+}
+
+ac_pi_discovery_overlaps() {
+  local pi_agents="$1" opencode_config="$2" directory
+  for directory in agent agents mode modes; do
+    if ac_paths_overlap "$pi_agents" "$opencode_config/$directory"; then return 0; fi
+  done
+  return 1
+}
+
+ac_pi_profile_overlaps_opencode() {
+  local config
+  for config in "$(ac_default_global_dir || true)" "${OPENCODE_CONFIG_DIR:-}"; do
+    [ -n "$config" ] || continue
+    if ac_pi_discovery_overlaps "$1" "$config"; then return 0; fi
+  done
+  return 1
 }

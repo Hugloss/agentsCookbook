@@ -1,7 +1,7 @@
 # Ping-Pong Plan Flow
 
-Pi runs the full native planning flow. OpenCode can load the same canonical
-prompts for standalone use.
+Pi runs the full native planning flow. OpenCode reads the skills through its
+native configuration and can use the optional reviewer wrappers.
 
 ## Sources
 
@@ -12,7 +12,7 @@ flows/     compositions
 protocols/ bounded context and run-artifact contracts
 ```
 
-The installer links these sources into each host's discovery paths.
+Each host loads the canonical sources through its discovery paths.
 
 ## Delegation adapter
 
