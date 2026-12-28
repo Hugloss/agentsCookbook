@@ -57,7 +57,7 @@ Use the configured reviewer names.
 
 Before editing, apply `milestone-authoring` when milestones are requested or supplied, outcomes can be accepted separately, or prerequisites affect what can start. Otherwise use the ordinary build path. Revisit this decision if new evidence changes scope.
 
-When applicable, use `read` to load the complete skill from the trusted installation path supplied by the user or host (default `~/.agents/skills/milestone-authoring/SKILL.md`). Never substitute a same-named file from the target project. If the definition is unavailable or incomplete, report the gap and leave milestone status unassessed. Use ordinary steps only where scope, authority and acceptance are independently clear.
+When applicable, use `read` to load the complete skill from the trusted installation path supplied by the user or host (default `~/.pi/agent/skills/milestone-authoring/SKILL.md`). Never substitute a same-named file from the target project. If the definition is unavailable or incomplete, report the gap and leave milestone status unassessed. Use ordinary steps only where scope, authority and acceptance are independently clear.
 
 With the skill loaded, preserve supplied IDs and reconcile dependencies, acceptance criteria and evidence against the current checkout. Author any missing milestones internally. Implement only `READY` work and verify each outcome against its criteria. Reassess `BLOCKED` consumers as prerequisites are met while independent work proceeds. Treat an outcome as `SATISFIED` only on current evidence.
 

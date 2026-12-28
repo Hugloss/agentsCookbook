@@ -13,6 +13,10 @@ Usage: scripts/preflight-pi-ping-pong.sh [--pi-agent-dir DIR] [--shared-skill-di
   deny-by-default reviewer authority, bounded artifact extension, project
   shadowing, and the exact nine-review gate.
 
+  This is a static preflight. Pi resolves packages and resources at startup.
+  --pi-agent-dir must match PI_CODING_AGENT_DIR or Pi's default directory.
+  --shared-skill-dir checks an older or custom link layout.
+
 USAGE
 }
 
@@ -22,8 +26,8 @@ fail() { failures=$((failures + 1)); printf 'CHECK name=%s status=fail %s\n' "$1
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -h|--help) usage; exit 0 ;;
-    --pi-agent-dir) shift; [ "$#" -gt 0 ] || ac_die "--pi-agent-dir requires a directory"; pi_agent_dir_arg="$1" ;;
-    --shared-skill-dir) shift; [ "$#" -gt 0 ] || ac_die "--shared-skill-dir requires a directory"; shared_skill_dir_arg="$1" ;;
+    --pi-agent-dir) shift; ac_require_directory_arg --pi-agent-dir "${1:-}"; pi_agent_dir_arg="$1" ;;
+    --shared-skill-dir) shift; ac_require_directory_arg --shared-skill-dir "${1:-}"; shared_skill_dir_arg="$1" ;;
     --*) usage >&2; ac_die "unknown option: $1" ;;
     *) [ -z "$target_repo" ] || ac_die "only one target repo may be supplied"; target_repo="$1" ;;
   esac
@@ -34,8 +38,17 @@ repo_root="$(ac_repo_root_from_script "${BASH_SOURCE[0]}")"
 AC_SKILL_NAMES="$(ac_skill_names "$repo_root")"
 agent_src_dir="$(ac_agent_source_dir "$repo_root")"; skill_src_dir="$(ac_skill_source_dir "$repo_root")"; pi_adapter="$(ac_pi_artifact_adapter "$repo_root")"; pi_adapter_dir="$(dirname -- "$pi_adapter")"
 target_repo="$(ac_absolute_path "${target_repo:-$PWD}")"
-if [ -n "$pi_agent_dir_arg" ]; then pi_agent_dir="$(ac_absolute_path "$pi_agent_dir_arg")"; elif ! pi_agent_dir="$(ac_default_pi_agent_dir)"; then ac_die "HOME is not set"; fi
-if [ -n "$shared_skill_dir_arg" ]; then shared_skill_dir="$(ac_absolute_path "$shared_skill_dir_arg")"; elif ! shared_skill_dir="$(ac_default_shared_skill_dir)"; then ac_die "HOME is not set"; fi
+[ -d "$target_repo" ] || ac_die "target repository is not a directory: $target_repo"
+IFS= read -r -d '' target_repo < <(realpath -ez -- "$target_repo") || ac_die "could not resolve the target repository"
+IFS= read -r -d '' pi_native_dir < <(ac_resolve_pi_agent_dir '' "$target_repo") || exit 1
+IFS= read -r -d '' pi_agent_dir < <(realpath -mz -- "$pi_native_dir") || ac_die "could not resolve Pi's agent directory"
+if [ -n "$pi_agent_dir_arg" ]; then
+  IFS= read -r -d '' pi_agent_dir_arg < <(ac_resolve_pi_agent_dir "$pi_agent_dir_arg" "$PWD") || exit 1
+  IFS= read -r -d '' requested_dir < <(realpath -mz -- "$pi_agent_dir_arg") || ac_die "could not resolve --pi-agent-dir"
+  [ "$requested_dir" = "$pi_agent_dir" ] ||
+    ac_die "--pi-agent-dir must match Pi's agent directory: $pi_agent_dir. Set PI_CODING_AGENT_DIR for the intended launch."
+fi
+if [ -n "$shared_skill_dir_arg" ]; then skill_link_dir="$(ac_absolute_path "$shared_skill_dir_arg")"; else skill_link_dir="$pi_agent_dir/skills"; fi
 expected_skill_count="$(printf '%s\n' $AC_SKILL_NAMES | sed '/^$/d' | wc -l)"
 
 canonical_output="$(bash "$repo_root/scripts/check-canonical-sources.sh" 2>&1)"; canonical_status=$?; printf '%s\n' "$canonical_output"
@@ -44,10 +57,11 @@ canonical_output="$(bash "$repo_root/scripts/check-canonical-sources.sh" 2>&1)";
 check_link() {
   local name="$1" dest="$2" expected="$3" resolved
   if [ ! -L "$dest" ]; then fail "$name" "path=$dest expected=$expected"; return; fi
-  resolved="$(realpath -- "$dest" 2>/dev/null || true)"; [ "$resolved" = "$expected" ] && pass "$name" "path=$dest" || fail "$name" "resolved=${resolved:-<unresolved>} expected=$expected"
+  IFS= read -r -d '' resolved < <(realpath -z -- "$dest" 2>/dev/null) || resolved=""
+  [ "$resolved" = "$expected" ] && pass "$name" "path=$dest" || fail "$name" "resolved=${resolved:-<unresolved>} expected=$expected"
 }
-if command -v pi >/dev/null 2>&1; then
-  pi_version_output="$(pi --version 2>/dev/null)"; pi_version_status=$?
+if (cd -- "$target_repo" && command -v pi >/dev/null 2>&1); then
+  pi_version_output="$(cd -- "$target_repo" && pi --version 2>/dev/null)"; pi_version_status=$?
   pi_version="$(printf '%s\n' "$pi_version_output" | sed -nE '1s/^(pi[[:space:]]+)?([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\2/p')"
   if [ "$pi_version_status" -eq 0 ] && [ "$pi_version" = 1.4.0 ]; then pass command_pi "version=$pi_version checked_host=1.4.0"; else fail command_pi "version=${pi_version:-unknown} exit=$pi_version_status checked_host=1.4.0 run_native_compatibility_review_before_full_flow_qualification=true"; fi
 else fail command_pi missing; fi
@@ -59,7 +73,7 @@ else
 fi
 
 for agent_file in $AC_AGENT_FILES; do check_link "pi_agent_${agent_file%.md}" "$pi_agent_dir/agents/$agent_file" "$agent_src_dir/$agent_file"; done
-for skill_name in $AC_SKILL_NAMES; do check_link "shared_skill_$skill_name" "$shared_skill_dir/$skill_name" "$skill_src_dir/$skill_name"; done
+for skill_name in $AC_SKILL_NAMES; do check_link "pi_skill_$skill_name" "$skill_link_dir/$skill_name" "$skill_src_dir/$skill_name"; done
 pi_extension_dir="$pi_agent_dir/extensions/$AC_PI_ARTIFACT_EXTENSION"
 check_link pi_artifact_extension "$pi_extension_dir" "$pi_adapter_dir"
 for entry in index.js review-artifact.js reviewer-tool-boundary.js; do

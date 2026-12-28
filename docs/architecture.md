@@ -38,8 +38,9 @@ The scout does not manufacture findings; finding derivation does not replace the
 
 ### Adapters
 
-`scripts/` links the canonical prompts into OpenCode and Pi. Runtime-specific
-path conventions do not become repository source conventions.
+OpenCode reads canonical skills through native configuration. Its optional
+linker exposes the reviewer wrappers. The Pi linker exposes skills, agents,
+and the adapter in the selected Pi profile.
 
 The Pi adapter exposes the optional artifact tools when
 `AGENTS_COOKBOOK_RUN_DIR` is set. The tools accept artifact IDs and confine
@@ -129,7 +130,7 @@ The run-store checker validates exact reviewer sets, receipt identity, hashes, o
 
 ## Mandatory versus installable capabilities
 
-The repository currently installs 12 agents and the skills listed in the [canonical catalog](../skills/README.md). Nine reviewer agents are mandatory in the Ping-Pong/Ping-Ping full-review gate. Additional standalone agents and skills do not automatically enlarge that gate.
+The Pi installer links 12 agents and the skills listed in the [canonical catalog](../skills/README.md). Nine reviewer agents are mandatory in the Ping-Pong/Ping-Ping full-review gate. Additional standalone agents and skills do not automatically enlarge that gate.
 
 This distinction prevents new capabilities from silently changing established workflow cost or semantics.
 

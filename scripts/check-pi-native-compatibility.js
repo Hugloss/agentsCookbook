@@ -117,10 +117,10 @@ async function main() {
       // Planning replaces the session prompt. Exercise the installed path with
       // no skill catalog in the prompt and no access to the user's skill links.
       const source = path.join(repoRoot, 'skills', 'milestone-authoring');
-      const shared = path.join(scratch, '.agents', 'skills');
-      fs.mkdirSync(shared, { recursive: true });
-      fs.symlinkSync(source, path.join(shared, 'milestone-authoring'), 'dir');
-      const input = { path: '~/.agents/skills/milestone-authoring/SKILL.md' };
+      const profileSkills = path.join(scratch, '.pi', 'agent', 'skills');
+      fs.mkdirSync(profileSkills, { recursive: true });
+      fs.symlinkSync(source, path.join(profileSkills, 'milestone-authoring'), 'dir');
+      const input = { path: '~/.pi/agent/skills/milestone-authoring/SKILL.md' };
       for (const name of ['ping-pong-plan', 'ping-ping-build']) {
         const parent = primaries.find((agent) => agent.name === name);
         assert.ok(native.primary.buildSystemPrompt(parent, '').includes(input.path), name);

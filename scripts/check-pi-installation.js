@@ -6,9 +6,11 @@
 // as unverified rather than silently treated as loaded extensions.
 const fs = require('fs');
 const path = require('path');
+const supportedVersion = '0.1.26';
+const supportedSource = `npm:pi-open-agents@${supportedVersion}`;
 
 function supportedOpenAgents(version) {
-  return version === '0.1.26';
+  return version === supportedVersion;
 }
 
 function readSettings(file) {
@@ -27,13 +29,14 @@ function inspectPackage(agentDir, cwd) {
   for (const entry of scopes) {
     const settingsPath = path.join(entry.base, 'settings.json');
     const settings = readSettings(settingsPath);
+    const matches = [];
     for (const declaration of Array.isArray(settings.packages) ? settings.packages : []) {
       const source = typeof declaration === 'string' ? declaration : declaration?.source;
-      if (typeof source !== 'string' || !/^npm:pi-open-agents(?:@[^\s]+)?$/.test(source)) continue;
-      selected = { ...entry, declaration, source, settingsPath };
-      break;
+      if (typeof source !== 'string' || !/^npm:pi-open-agents(?:@.*)?$/.test(source)) continue;
+      matches.push({ ...entry, declaration, source, settingsPath });
     }
-    if (selected) break; // Native package identity precedence: project > user.
+    if (matches.length > 1) throw new Error(`multiple pi-open-agents declarations in ${settingsPath}; keep one exact pin per scope`);
+    selected ??= matches[0]; // For trusted project settings, project scope takes precedence.
   }
   if (!selected) throw new Error('pi-open-agents is not declared in settings.packages; npm strings in settings.extensions are not package declarations; use the native pi install npm:pi-open-agents@0.1.26 command');
   const { declaration, source, base } = selected;
@@ -56,6 +59,7 @@ function inspectPackage(agentDir, cwd) {
   }
   const pinned = /^npm:pi-open-agents@(\d+\.\d+\.\d+)$/.exec(source)?.[1];
   if (pinned && pinned !== version) throw new Error(`declared pi-open-agents ${pinned} differs from installed ${version}; reconcile the native package installation`);
+  if (source !== supportedSource) throw new Error(`expected exact package source ${supportedSource}, found ${JSON.stringify(source)}`);
   return { version, source, scope: selected.scope, settingsPath: selected.settingsPath, packageFile };
 }
 

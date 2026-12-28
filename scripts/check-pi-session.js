@@ -2,6 +2,7 @@
 'use strict';
 
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const { isDeepStrictEqual } = require('util');
@@ -77,9 +78,20 @@ function sessionId(file) {
   } catch { return ''; }
 }
 
+function resolvePiAgentDir() {
+  const profile = process.env.PI_CODING_AGENT_DIR || '~/.pi/agent';
+  if (profile.startsWith('file://')) throw new Error('Pi profile file URLs are unsupported. Use a filesystem path.');
+  if (profile === '~' || profile.startsWith('~/')) {
+    const home = os.homedir();
+    if (!home) throw new Error('could not determine the home directory');
+    return path.resolve(path.join(home, profile.slice(2)));
+  }
+  return path.resolve(profile);
+}
+
 function resolveSession(target) {
   if (target && fs.existsSync(target)) return path.resolve(target);
-  const agentDir = process.env.PI_CODING_AGENT_DIR ? path.resolve(process.env.PI_CODING_AGENT_DIR) : path.join(process.env.HOME || '', '.pi', 'agent');
+  const agentDir = resolvePiAgentDir();
   const files = walkJsonlFiles(path.join(agentDir, 'sessions'));
   let candidates = files;
   if (target) {

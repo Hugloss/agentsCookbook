@@ -47,9 +47,9 @@ Use [CONTRIBUTING.md](CONTRIBUTING.md) and `skill-contract-review` for the autho
 - **Default reviewer = read-only.** Optional `review_artifact` access is a scoped sink into the configured run root, not general file write; coordinator's `review_artifact_read` is a selective named report read, not unrestricted browsing.
 - Storage is inert until `AGENTS_COOKBOOK_RUN_DIR` is explicitly set. Reject path traversal, foreign run IDs and escapes from the selected root. A fake passing receipt does not authorize arbitrary filesystem writes.
 - Preserve the native deny-by-default reviewer boundary across host upgrades and run actual compatibility checks before claiming support.
-- OpenCode setup exposes canonical prompts only. The native review flow uses Pi and `pi-open-agents` **0.1.26**. Version 0.1.27 is incompatible with the current read-only inheritance model. Do not assert that unknown future versions work without real tests.
+- OpenCode reads the canonical skills through native configuration and can link the reviewer wrappers. Pi gets the coordinator agents and uses `pi-open-agents` **0.1.26** for the native review flow. Version 0.1.27 is incompatible with the current read-only inheritance model. Do not assert that unknown future versions work without real tests.
 - The **model provider/host owns context limits and compaction**. `protocols/context-discipline.md` is evidence-selection guidance, not a universal token reserve, model window requirement or admission threshold.
-- An installation script may mutate a developer's host configuration. Use its `--dry-run`, conflict backups, exact canonical path checks and documented `--force` controls; never delete user files or follow untrusted symlinks without explicit permission.
+- Use `--dry-run` and exact canonical path checks when changing host links. Preserve foreign conflicts and use explicit cleanup for owned legacy files. Never delete user files or follow untrusted symlinks without explicit permission.
 - This is a **public repository**: no private project names, source paths, customer/user screenshots, proprietary prompts, credentials, unreleased model data or private runtime traces in public examples/issues/PRs/CI logs.
 
 ## Changes belonging elsewhere
@@ -68,6 +68,7 @@ Documented commands, selected by scope:
 
 ```sh
 scripts/check-canonical-sources.sh
+scripts/link-pi-local.sh --dry-run
 scripts/link-opencode-local.sh --dry-run
 scripts/smoke-opencode-scripts.sh
 node --test scripts/test-*.js

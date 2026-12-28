@@ -17,7 +17,8 @@ for additions, updates, deletions, renames, moves, and publication tracking.
 
 | Route | What it provides | Setup and boundary |
 | --- | --- | --- |
-| OpenCode or Pi native installation | Canonical skills and agents. Pi also gets the native review adapter. | Follow the [installation guide for your runtime](installation.md#install). Agensi is optional. |
+| OpenCode native skill discovery | Canonical skills, with optional reviewer wrappers. | Follow the [OpenCode setup](installation.md#opencode-skills). |
+| Pi native installation | Canonical agents, skills, and the review adapter. | Follow the [Pi setup](installation.md#pi-review-flow). |
 | Agensi | Individual skills selected from a published pack, plus supporting text | Connect a host that supports Agensi's remote MCP server and OAuth sign-in. The host must also have the tools needed for the chosen task. |
 | A ChatGPT environment with personal-skill support | A native skill imported from the canonical folder, including its referenced resources | Use that environment's supported skill-import workflow. Availability depends on the environment; an ordinary chat upload is not proof of persistent installation. |
 | ChatGPT connected to Agensi | Skill instructions loaded through the Agensi connector during use | Follow the current connector setup available to that account. This is separate from native personal-skill installation. |

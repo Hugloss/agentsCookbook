@@ -41,8 +41,8 @@ context size to install, preflight or use reusable prompts.
 
 ## 1. Install and preflight
 
-Follow the [installation guide](installation.md#install) for the checked Pi
-profile. OpenCode can use the linked prompts for standalone work.
+Follow the [Pi installation guide](installation.md#pi-review-flow) for the
+checked profile.
 
 Run the repository checks from the cookbook checkout.
 
@@ -60,12 +60,14 @@ target_repo=/path/to/target-repository
 "$cookbook_checkout/scripts/preflight-pi-ping-pong.sh" "$target_repo"
 ```
 
-Resolve preflight failures before continuing. If you use custom destinations,
-launch Pi with the same `PI_CODING_AGENT_DIR`, configure the skill location
-in Pi, and pass matching destination options to preflight.
+Resolve preflight failures before continuing. For a custom profile, use the
+same `PI_CODING_AGENT_DIR` for preflight and the Pi launch. The default skill
+check uses that profile's `skills/` directory. The optional
+`--shared-skill-dir DIR` checks links in an older or custom skill directory.
 
-The preflight reads `settings.packages`, including supported source objects and
-project package overrides. When auditing a different host pair, use
+Preflight checks files and the configured `npm:pi-open-agents@0.1.26` pin,
+including supported package objects and project overrides. The result is
+static installation evidence. When auditing a different host pair, use
 `scripts/check-pi-native-compatibility.js --help` for a model-free probe against
 explicitly supplied package directories.
 

@@ -18,46 +18,31 @@ must provide the source access and tools the task needs. See the
 [delivery routes](agensi-distribution.md#choose-the-delivery-route) for Agensi
 and ChatGPT environments with native personal-skill support.
 
-### OpenCode and Pi helper installer
+### Local link helpers
 
-The provided installer is currently **tested on Ubuntu/Linux and WSL** through repository CI and local development.
+The link helpers are **tested on Ubuntu/Linux and WSL** through repository CI and local development.
 
-It assumes a Unix-like environment with:
+The helpers require a Unix-like environment with the following tools.
 
 - Bash;
 - Git;
-- standard Unix/GNU filesystem utilities such as `ln`, `mv`, `readlink`, and `realpath`;
+- standard Unix/GNU filesystem utilities such as `ln`, `readlink`, and `realpath`;
 - symlink support;
-- Node.js for installation/removal ownership checks and repository validation scripts;
-- OpenCode and/or Pi only when you intend to use those runtime integrations.
+- Node.js for Pi catalog checks, repository validation and legacy OpenCode plugin verification.
 
-The helper installer is not currently claimed as native macOS or native Windows support. On those platforms, use the Markdown prompts directly or adapt the install locations for your host.
+On native macOS or Windows, use the host's normal skill discovery or load a Markdown prompt directly.
 
 ## Runtime versions
 
-The installer links the same canonical prompts for OpenCode and Pi. Pi
-provides the native review flow. The checked Pi versions are from the
-2026-10-30 compatibility review.
+OpenCode 2 loads skills through its native configuration. The checked Pi
+versions for the full review flow come from the 2026-10-30 compatibility
+review.
 
 | Component | Evidence and integration status |
 | --- | --- |
 | Pi 1.4.0 (`@earendil-works/pi-coding-agent`) | Real extension loader and native permission/delegation helpers exercised in an isolated installation. Requires Node.js >=22.19.0. This evidence does not include a model-backed child session. |
 | `pi-open-agents` 0.1.26 | Concrete integration baseline after the lifecycle and delegation fixes. Pin it explicitly for this flow; run preflight against the actual installation. |
 | `pi-open-agents` 0.1.27 | Native inherited tool ceiling and rule composition block this cookbook's deny-by-default reviewer flow. Preflight rejects it. Later versions require fresh compatibility evidence. |
-
-The installer links cookbook files; it does not install, downgrade, or update
-your runtimes or third-party packages. For a Pi installation selected by the
-operator, the native package command is:
-
-```bash
-pi install npm:pi-open-agents@0.1.26
-```
-
-Pi package declarations belong in native `settings.json` under `packages`, for
-example `"packages": ["npm:pi-open-agents@0.1.26"]`. The `extensions` setting is
-for local resources; placing an npm declaration there does not prove the package
-will load. Keep model/provider and unrelated settings in their existing host
-configuration.
 
 The exact source revisions, reproduced failures, fixes, and evidence limits are
 recorded in the [runtime compatibility review](runtime-compatibility-review-2026-10-30.md).
@@ -67,123 +52,164 @@ installation/preflight from successful session evidence. Native Pi parent
 full session qualification needs actual child result evidence when those logs
 cannot prove it.
 
-## Inspect before installing
-
-The installer supports a dry run:
-
-```bash
-scripts/link-opencode-local.sh --dry-run
-```
-
-Run that first if you already have custom agents, skills, plugins, or Pi extensions.
-
-The installer does not silently overwrite unrelated files. Conflicts fail closed unless `--force` is supplied. With `--force`, conflicting paths are moved to timestamped backup paths before cookbook-owned links are created.
-
 ## Install
 
-Link the canonical agents and skills and the Pi adapter from your cookbook
-checkout. The helper only links prompts for OpenCode and uses no OpenCode CLI.
+Clone the cookbook once and keep it at a stable path.
 
 ```bash
 git clone https://github.com/Hugloss/agentsCookbook.git
 cd agentsCookbook
+```
+
+### Migrating from the combined installer
+
+Replace any combined setup command in your scripts. Use the OpenCode helper
+only for the optional reviewers. Pass `--pi-agent-dir` to the Pi helper.
+The new linkers stop on foreign conflicts and no longer accept `--force`.
+Review those conflicts before moving files. The old `--shared-skill-dir`
+option is available for legacy cleanup and Pi preflight only. Check both
+hosts before [removing old links](#clean-up-a-previous-combined-installation).
+No installer edits native settings.
+
+### OpenCode skills
+
+Add the absolute path to the checkout's `skills/` directory to the native
+`skills` array in the OpenCode server's `opencode.json` or `opencode.jsonc`.
+Keep your existing settings and skill sources.
+
+```json
+{
+  "skills": ["/absolute/path/to/agentsCookbook/skills"]
+}
+```
+
+OpenCode discovers the skills at the checkout, where their supporting
+files remain available. For a server on another machine, use the path on
+that server.
+See [native OpenCode skill sources](https://opencode.ai/docs/skills/#sources).
+
+### Optional OpenCode reviewer wrappers
+
+After configuring skills, preview and run the optional helper for the nine
+read-only reviewer wrappers.
+
+```bash
 scripts/link-opencode-local.sh --dry-run
 scripts/link-opencode-local.sh
 ```
 
-If the helper reports a V1 plugin left by an earlier installation, follow
-[the scoped archive instructions](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+The helper links the wrappers into the OpenCode agent directory. The default
+config root is `$XDG_CONFIG_HOME/opencode` when set or `~/.config/opencode`.
+For a custom config root, pass `--global-dir DIR` and use the matching
+`OPENCODE_CONFIG_DIR` in the OpenCode server's launch environment.
 
-The default OpenCode destination is `$XDG_CONFIG_HOME/opencode` when set, or
-`~/.config/opencode`. Custom destinations are available through:
+### Pi review flow
 
-```text
---global-dir DIR
---pi-agent-dir DIR
---shared-skill-dir DIR
+Select [Pi 1.4.0 and the checked extension](#runtime-versions). The Pi helper
+links all twelve agents, canonical skills, and the adapter into the selected
+Pi profile. Preview changes before installing. Resolve any foreign conflict
+reported by the helper before rerunning it.
+
+```bash
+scripts/link-pi-local.sh --dry-run
+scripts/link-pi-local.sh
+pi install npm:pi-open-agents@0.1.26
 ```
 
-Use `scripts/link-opencode-local.sh --help` for the exact interface.
+The Pi commands use `PI_CODING_AGENT_DIR` or default to `~/.pi/agent`.
+The helper also accepts `--pi-agent-dir DIR`. Use a filesystem path for the
+profile. The helpers expand a leading `~/`. For a custom profile, set
+`PI_CODING_AGENT_DIR` to its absolute path for Pi's package installation,
+preflight, and launch. Keep the profile's agent directory outside OpenCode's
+agent discovery roots. The helper links into `agents/`, `skills/`, and
+`extensions/` in that profile.
 
-Destination options control where the helper writes links. Configure your
-host to discover those paths. For example, pass the custom OpenCode config
-directory as `--global-dir` to the helper and set `OPENCODE_CONFIG_DIR` when
-starting OpenCode. For Pi, match `--pi-agent-dir` to `PI_CODING_AGENT_DIR`.
-If you change `--shared-skill-dir`, configure the custom path in the host's
-skill settings. Use the same destination options for updates and removal.
+The planning and build coordinators read the installed
+[milestone-authoring](../skills/milestone-authoring/SKILL.md) skill when
+work needs decomposition. The default is
+`~/.pi/agent/skills/milestone-authoring/SKILL.md`. For a custom profile or
+a legacy shared skill directory, supply its trusted absolute skill path in
+the request if the host does not provide it. Pi's planning role replaces
+the session prompt, so the session skill list may be unavailable.
+An unreadable definition leaves milestone readiness unassessed.
 
-## What gets installed
-
-The helper installs:
-
-- canonical agent Markdown files into OpenCode and Pi agent locations;
-- canonical skill directories into the shared skill location;
-- the Pi review-artifact extension.
-
-The canonical files remain in the cloned repository. Existing V1 OpenCode
-entries stay in place during ordinary linking.
-
-The planning and build coordinators read the installed [milestone-authoring](../skills/milestone-authoring/SKILL.md)
-skill when work needs decomposition. The default file is
-`~/.agents/skills/milestone-authoring/SKILL.md`. With a custom `--shared-skill-dir`,
-make the trusted absolute path to that file available to the coordinator, for
-example in the request. Pi's planning role replaces the session prompt, so the
-session skill list alone may be unavailable. A missing or unreadable definition
-leaves the milestone assessment incomplete.
-
-The installer does not install the host itself or Pi's `pi-open-agents` package.
-For the optional Pi agent roles and full review flows, install and enable
-`pi-open-agents` through Pi's normal package workflow before running the Pi
-preflight. See [Pi adapter responsibilities](../adapters/pi/README.md) and
-[local runtime prerequisites](local-runtime-qualification.md#host-compatibility-and-context-selection).
-Preflight checks the Pi runtime and package requirements.
+The link helpers do not install Pi or its packages. Pi stores npm declarations
+in `settings.json` under `packages`, for example
+`"packages": ["npm:pi-open-agents@0.1.26"]`. Use the native package command,
+then run [Pi preflight](local-runtime-qualification.md#1-install-and-preflight)
+against the profile and project you will use.
 
 ## Removing the cookbook
 
-To address the OpenCode 2 artifact-plugin load error, use
-[scoped reconciliation](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
-Use the full uninstaller for removal of the cookbook-owned agent and skill
-links and the Pi extension.
-
-Use the repository-provided uninstaller with the same destination options used for installation:
+For OpenCode skills, remove the checkout path from the native `skills` array.
+To remove the OpenCode helper's agent links and any exact retired V1 plugin,
+use the same `--global-dir` option you used for installation.
 
 ```bash
+scripts/unlink-opencode-local.sh --dry-run
 scripts/unlink-opencode-local.sh
-# If custom destinations were used:
-scripts/unlink-opencode-local.sh --global-dir DIR --pi-agent-dir DIR --shared-skill-dir DIR
 ```
 
-The uninstaller removes recognized cookbook-owned links, including retired
-names whose source has been deleted, and any exact legacy V1 plugin owned by
-this checkout. Link ownership requires a target in this checkout's same-named
-canonical or known legacy source. It preserves modified entries, unrelated files, links
-from other checkouts, and custom aliases. Run it before deleting or moving your
-cookbook checkout so it can still identify the links it owns. Do not recursively
-delete an OpenCode/Pi configuration directory that may contain unrelated user content.
+For Pi, use the same profile or `--pi-agent-dir` option you used to install
+the links.
 
-If you installed with `--force`, the installer may have created timestamped backup paths beside previous conflicts. Those backups are intentionally never deleted automatically; restore or remove them manually after verifying their contents.
+```bash
+scripts/unlink-pi-local.sh --dry-run
+scripts/unlink-pi-local.sh
+```
+
+The unlink helpers remove links they can identify as belonging to this
+checkout. Profile cleanup reports symlinked directories and continues in the
+eligible real directories. When Pi and OpenCode agent paths overlap, cleanup
+preserves the shared agents. Check the reported paths and separate the
+profiles before retrying. Pass the same profile settings used at install
+time. Run the helpers before moving or deleting the checkout. Use Pi's own
+package workflow to remove `pi-open-agents`.
+
+### Clean up a previous combined installation
+
+To remove the three exact retired coordinator links from managed OpenCode
+agent directories, use coordinator-only reconciliation. Include the same
+`--global-dir DIR` on both commands if you used a custom destination.
+
+```bash
+scripts/unlink-opencode-local.sh --dry-run --reconcile-coordinators
+scripts/unlink-opencode-local.sh --reconcile-coordinators
+```
+
+If your config root is a symlink, verify its real directory and pass that path
+as `--global-dir`. Cleanup skips symlinked agent subdirectories. To archive an
+exact legacy V1 plugin separately, follow the
+[V1 plugin retirement guide](opencode-v2-plugin-migration.md#reconcile-an-existing-v1-entry).
+
+After moving to host-specific skill discovery, remove older shared skill links
+only if you no longer need them for another host. Use the same former shared
+directory on both commands. The legacy cleanup refuses the active Pi skill
+directory. Use the Pi uninstaller for that profile.
+
+```bash
+cookbook_old_skills="$HOME/.agents/skills"
+scripts/unlink-opencode-local.sh --dry-run --shared-skill-dir "$cookbook_old_skills"
+scripts/unlink-opencode-local.sh --shared-skill-dir "$cookbook_old_skills"
+```
 
 ## Updating
 
-Because runtime locations link to the clone, updating the checked-out repository changes the prompt content visible to supported hosts.
+Update the cookbook at its existing path so hosts continue to read the
+canonical files. Rerun the Pi linker to reconcile its links. Rerun the optional
+OpenCode linker to add reviewer links, and use the explicit cleanup commands
+above for old links. Use the same destinations and preview with `--dry-run`.
+Reload the host so it discovers the updated prompts.
 
-After changing the checkout revision, rerun `scripts/link-opencode-local.sh`
-with the same destination options. The helper adds new names and removes
-retired links owned by that checkout.
-Use `--dry-run` to inspect updates. Reload or restart the selected host so it
-discovers updated definitions.
+Pin the checkout to a known revision for reproducible use. Agensi listings
+and native personal-skill copies follow their own update workflows.
 
-For reproducible use, pin the clone to a known commit or tag rather than automatically tracking `main`.
-
-These steps maintain the native OpenCode/Pi installation. Agensi listings and native personal-skill copies follow their own update workflows; changing the checkout does not update those copies.
-
-Until the project publishes a formal release/backport policy, `main` should be treated as active development rather than a long-term compatibility branch.
 ## Runtime configuration ownership
 
 Canonical agent files contain role identity, skill bindings, permission boundaries
 and prompt/output contracts. They do **not** set a model, temperature, thinking
-level, context window, or compaction policy. The installer links those files but
-never edits OpenCode/Pi model configuration or synthesizes inference defaults.
+level, context window, or compaction policy. The link helpers keep runtime
+settings under the host's control.
 
 Use the host's normal configuration resolution: global, project, per-agent and
 explicit command-line settings remain the host's responsibility. In OpenCode,

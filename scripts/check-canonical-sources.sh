@@ -69,7 +69,7 @@ done
 for coordinator in ping-pong-plan ping-ping-build; do
   file="$agent_src_dir/$coordinator.md"
   if grep -Fqx 'name: milestone-authoring' "$skill_src_dir/milestone-authoring/SKILL.md" &&
-     grep -Fq '~/.agents/skills/milestone-authoring/SKILL.md' "$file" &&
+     grep -Fq '~/.pi/agent/skills/milestone-authoring/SKILL.md' "$file" &&
      grep -Fqx '  read: allow' "$file" &&
      ! grep -Eq '^(skills:|  skill:)' "$file"; then
     pass "milestone_source_$coordinator" via=read
