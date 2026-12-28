@@ -23,11 +23,14 @@ Default to read-only review. Change only the records and fields the user authori
 
 ### Task scope
 
-Give each task one useful outcome. Aim for a few days where a safe boundary exists. Verify that it can close on its own evidence even if later improvements never ship. Map every agreed requirement to a task and its decisive checks. Keep the milestone open until all its required outcomes are verified.
+First check which earlier requirements still apply to the user's current goal, audience and workload. Flag superseded scope without silently closing or rewriting existing records. A future deployment checklist does not automatically belong in a prototype backlog.
 
-- Give a substantial refactor or rewrite its own task when it can be delivered and verified separately. If the functional change requires it first, link it as a prerequisite and explain why. Keep changes together when separating them would break correctness or compatibility.
+Map each current requirement to a task and a decisive check. Give each task one useful outcome that can close even if later improvements never ship. Aim for a few days where a safe boundary exists. Keep the milestone open until all required outcomes are verified.
+
+- Give a substantial refactor or rewrite its own task when it can be delivered and verified separately. If the functional change requires it first, link it as a prerequisite and explain why. Keep changes together when separating them would break current behavior or an agreed compatibility commitment.
 - Before deferring a correction, identify which supported paths would still fail and which checks would lose coverage. If closing now requires hiding a failure, duplicating a decision that must stay consistent or weakening a required check, keep the correction in scope or mark it as blocking.
-- When implementation reveals a worthwhile improvement outside the agreed scope, reuse an existing task or draft a follow-up with its own exit criteria. Create it only when authorized. Leave the current task's acceptance criteria intact.
+- Honor requested fixes, including small ones. For additional guards, cite a current requirement, a reported problem or a concrete path to material harm in normal use. Skip guesses about future clients or load. If a possible glitch is minor, obvious and easy to undo, wait for a report before adding a ticket, acceptance criterion or blocker.
+- A review can end with no new tasks. Propose a separate follow-up only for a demonstrated need. Reuse an existing task where possible and create records only when authorized.
 
 Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
 
@@ -71,7 +74,7 @@ For backlog reconciliation, report the scope, observed counts before and after, 
 
 For reviews, preserve confirmed findings alongside unresolved items.
 
-- `FINDING` — Show which unrelated work blocks closure, which acceptance criterion was lost, which unsupported approval blocks agent work or which unsafe state a split permits. Also report demonstrated loss or duplication of responsibility, dropped blockers, false completion or unauthorized disclosure.
+- `FINDING` — Show where a task invents a requirement, loses acceptance, duplicates or drops ownership, blocks work unnecessarily or permits an unsafe split. Report dropped blockers, false completion or unauthorized disclosure.
 - `INSUFFICIENT EVIDENCE` — Missing requirements, dependencies, tracker membership, authority or verification evidence prevent a decision.
 - `LEAVE ALONE` — Evidence justifies grouping the changes or tracking them separately.
 - `CLEAN` — All obligations in the declared scope were reconciled with no defects or material unknowns. A plan alone cannot establish a completed migration.

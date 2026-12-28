@@ -14,6 +14,8 @@ Standalone, read-only completeness review. Amend a usable direction; do not rewr
 
 ## HUNT
 
+Check which users and versions are in scope. If a prototype starts fresh with disposable data, an old file format alone does not justify a migration. If users must reopen what they save today, a missing read path for the new format is a gap.
+
 Hunt for:
 - missing callers, migrations, cleanup, deletion, docs, or tests;
 - callers or supported variants left outside an otherwise complete change;
@@ -22,7 +24,7 @@ Hunt for:
 
 ## PROVE
 
-Trace a requirement to a supported caller, transition or deliverable. Check whether a listed action, shared implementation or verified reference already covers it. Report the uncovered obligation, its consequence even if all listed steps succeed, and the smallest amendment. An unavailable caller or requirement leaves coverage unresolved.
+Trace a requirement to a supported caller, transition or deliverable. Check whether a listed action, shared implementation or verified reference already covers it. Report the uncovered obligation, its consequence even if all listed steps succeed, and the smallest amendment. Missing evidence about a required path leaves its coverage unresolved. A hypothetical future caller creates no missing task.
 
 ## DO NOT REPORT
 
