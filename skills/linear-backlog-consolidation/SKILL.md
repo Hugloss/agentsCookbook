@@ -33,6 +33,12 @@ Keep Linear focused on independently closable current delivery gates. Link the r
 
 ### Issue handoff
 
+Lead with the problem and intended change. Give each independently verifiable outcome its own checkbox so progress is visible. Keep examples and failure cases with the guarantee they test. Name the decisive check and any material exclusion. Link shared completion rules at a maintained source available to the audience. Keep issue-specific evidence and exceptions local.
+
+For native dependency links, identify the exact prerequisite each consumer needs. Keep the relationship in the tracker and explain the required input in the issue. Avoid maintaining a second blocker list in prose. Preserve explicit references when required or when native links are unavailable. A parent, a related issue or a preferred order alone does not establish a blocker.
+
+When auditing or changing links, compare directed issue pairs across the same scope, including plan-level dependencies. Equal totals can hide a reversed link. Different totals can reflect different scopes. Check for cycles and lost prerequisites after splits. Verify replacement links before removing superseded ones. If native links cannot be read, report them as unverified.
+
 Before publishing a draft and on readback after an authorized write, compare each source ID with its outcome and verification in the issue. Expand ranges. For example, if A1–A3 covers ownership, reuse and dependency direction, combining ownership and reuse must still leave all three checks identifiable by ID. Restore omissions from the agreed source without renumbering. Flag conflicts or unavailable definitions and specify the agent's next evidence check. Never invent a requirement to fill a gap.
 
 Write blockers as conditions an agent can check and clear. Preserve mandatory independent review and use eligible independent agents when allowed. Require a human only when the user or governing policy specifies one or a sensitive action exceeds delegated authority, such as deleting production data. State the reason and exact decision, and block only the dependent action.

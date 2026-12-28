@@ -25,6 +25,12 @@ Inspect the agreed requirements, current implementation, existing work units, ow
 5. Identify which checks establish the milestone, which must be repeated after a correction and which qualify the overall campaign. Record the governing requirement for each mandatory checkpoint.
 6. Expand numbered ranges and compare each ID, meaning and acceptance check with the original obligations. A shared milestone may cover several IDs. Check for merged, missing, duplicated or shifted definitions even when totals match. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
 
+### What can start independently?
+
+For each proposed dependency, name the input or safety condition the consumer needs. If the predecessor slipped, what could still be done and verified correctly? A safety check against current behavior or a diagnosis on pinned inputs can often start before a redesign. Keep the agreed sequencing for changes that actually need the decision. Repeat affected checks when their subject changes.
+
+Separate measurement, decision and implementation when each produces a useful handoff. If an investigation determines the size of the fix, scope the investigation now and defer the estimate until its findings are available. Keep coupled changes together when partial delivery would break a guarantee.
+
 ### Who can clear a prerequisite?
 
 Default to work an agent can complete and verify within existing authority. Specify the evidence that lets the next step start. Independent review can come from a separate eligible agent where the contract permits. Preserve reviewer separation and every required check. The author cannot approve its own exception.
@@ -33,7 +39,7 @@ Reserve human decisions for explicit user or policy requirements and sensitive a
 
 ## MILESTONE CONTRACT
 
-Share common rules across a batch. For each milestone give its stable local ID, action-oriented title and the following details.
+Share common rules across a batch. For each milestone give its stable local ID, action-oriented title and the following details. Describe the reason for change with current evidence when the governing contract requires it. Distinguish a lead from a demonstrated cost or failure.
 
 - **Scope** — useful result, owner, affected paths and material exclusions.
 - **Definition of Ready** — prerequisites, available context, unresolved decisions and current status with reason.
@@ -41,7 +47,7 @@ Share common rules across a batch. For each milestone give its stable local ID, 
 - **Verification** — decisive existing evidence or planned checks, their scope and unavailable evidence.
 - **Definition of Done** — all acceptance criteria proved, mandatory milestone checks passed, material findings resolved and supported behavior and ownership preserved. Record the evidence and its scope. Keep unrelated work separate.
 
-For investigation milestones, the useful outcome may be a bounded evidence-backed decision, including a negative result. Do not equate that decision with implementation of a capability.
+Before an investigation starts, define the question, evidence needed for either answer and next action for each outcome. A complete trial that misses its target can close the investigation with evidence. Record the next action and keep the unmet delivery criterion with its owner. Missing observations leave the decision unresolved. Never turn a delivery commitment into an experiment just because a result was unfavorable.
 
 ## VERIFICATION SCOPE
 
