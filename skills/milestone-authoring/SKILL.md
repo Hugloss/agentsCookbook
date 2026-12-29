@@ -78,6 +78,12 @@ Derive mandatory checks from the user's requirements and applicable policy. A ca
 
 Choose the smallest check that proves the outcome. A walkthrough may settle a visible change. Skip speculative guards for minor reversible glitches. Address concrete risks such as silent data loss in ordinary use. Base load tests on actual or explicitly required demand.
 
+For each proposed test, name a realistic failure it would catch and the observable result that exposes it. If an existing check already catches it, reuse it. Check what a combined command runs before scheduling its parts separately.
+
+Reject tests that freeze prose, line breaks, headings, old checkpoint links or private implementation details. For a documented limit, exercise the real boundary with valid and invalid inputs. For setup guidance, try the documented command. A harmless rewrite should pass. Require an exact string only when a consumer depends on that exact value, such as a protocol token.
+
+When a harmless edit breaks a test, trace the protected requirement. Retain checks of real architectural boundaries. Replace any lost failure detection before removing a brittle assertion. Delete wording-only assertions without inventing replacements. If the requirement is unclear, flag that gap. Never rewrite useful code or docs to satisfy a stale assertion.
+
 Reuse results across milestones and runs while the relevant behavior, dependencies, check and execution conditions still apply. A new commit alone does not invalidate evidence. An unchanged test file alone cannot prove reuse. When a prerequisite changes, reassess affected milestones and dependents. Reopen only affected acceptance and repeat only invalidated or explicitly required checks.
 
 ## PROVE
