@@ -12,7 +12,7 @@ Standalone, read-only review of **consumer compatibility across canonical-owner 
 
 > **A consumer must depend on the declared meaning of one canonical owner's result, not on accidental result shapes, historical unknown/default classifications, private parsing behavior, or fallback conventions. A legitimate owner refinement must not silently erase an independent consumer obligation.**
 
-This is not a demand that every output stay identical after an intentional semantic change. It is a demand that **every resulting behavior change is explained by the public contract**, and that obligations outside the changed meaning remain protected.
+Judge the result against the behavior still required of each consumer. An internal interface and all its callers can change together without a compatibility wrapper, approval or migration document. Preserve explicit commitments and access to saved work the user still needs.
 
 ## HUNT
 
@@ -28,21 +28,21 @@ Example: a static filesystem consumer detects `pathlib` only while its import ow
 
 ## PROVE
 
-1. Name the **canonical owner**, the specific result and its declared meaning, and a reachable consumer. Establish the intended contract from code, tests, schemas, or documentation; do not invent it.
-2. Trace the concrete result path into the consumer's branch, output, action, or observation. Identify the exact accidental assumption.
-3. Construct a **paired counterfactual** for the *same relevant source fact*: the historical/less-precise owner result and an allowed more-precise/refined owner result. Hold the consumer's independent obligation constant. If the contract does not allow both forms, state that and investigate an explicit migration instead.
-4. Show the actual or logically forced consumer behavior for both results, including a material loss, false conclusion, bypass, or inconsistent outcome that the declared contract does not justify.
-5. Check `unknown`, unresolved, ambiguous, absent, and invalid cases separately. Never make a consumer "compatible" by pretending unsupported evidence is proven.
-6. Identify the smallest correction that consumes the **canonical typed semantic result**, deletes redundant reconstruction if present, and keeps the relevant independent observation/behavior. Preserve genuine validation and trust-boundary checks.
-7. Specify a focused **consumer-level regression** exercising both supported result forms, a genuinely unknown/ambiguous control, and any affected entrypoint. Test observable contract rather than private call order.
+1. Name the **canonical owner**, its result and a reachable consumer. Establish the intended meaning from the user's decisions, code, tests, schemas or documentation. Identify which callers and representations are still supported.
+2. Trace the concrete result path into the consumer's branch, output, action or observation. Identify any dependence on the old form.
+3. Compare a less precise result with a legitimate refinement for the **same source fact**. Hold the consumer's independent obligation constant. If the old form has been retired, trace the old and new paths under their respective contracts. This comparison alone creates no requirement to accept both forms today.
+4. Show the observed or logically forced behavior for both results. A finding requires a material loss, false conclusion, bypass or inconsistency caused by the consumer's assumption about the old result.
+5. Distinguish `unknown`, unresolved, ambiguous, absent and invalid cases where relevant. Never make a consumer "compatible" by pretending unsupported evidence is proven.
+6. For a demonstrated loss, identify the smallest correction that consumes the owner's result directly and preserves the independent obligation. Keep genuine validation and trust-boundary checks.
+7. For a finding, specify a focused **consumer-level regression** at the affected entrypoint. Cover both forms only if both remain supported. Include a genuinely unknown or ambiguous control where relevant.
 8. State the inspected owner/consumer paths and the remaining uninspected scope. A clean verdict requires a completed declared scope, not a grep-only search.
 
-If the counterfactual changes the fact itself or changes a declared consumer obligation, it is **not** proof of this failure class.
+If the comparison changes the fact itself or the consumer's obligation, it cannot prove this failure class.
 
 ## DO NOT REPORT
 
 Do not report:
-- a deliberate, documented contract-breaking version migration whose consumers are updated together;
+- a coordinated internal change that preserves required behavior for all affected consumers, even without a written migration plan;
 - consumers enforcing different legitimate responsibilities, including integrity validation at a trust boundary;
 - independently scoped facts merely because they use similar words or representations;
 - conservative `unknown` or ambiguous results where the owner cannot prove an exact relationship;
@@ -64,17 +64,16 @@ Use **this** skill when a canonical owner is identifiable but a *consumer relies
 
 Keep one owner-produced, explicit semantic result and make consumers exhaustively handle contract-relevant cases. Delete duplicate interpretation and obsolete fallbacks where supported. Preserve useful downstream domain behavior without teaching the consumer how the owner reached its answer.
 
-Prefer paired semantic-obligation regressions over snapshots of owner internals. Avoid new generic adapters, compatibility wrappers, redundant gatekeepers, or "fixes" that force the owner to keep returning an incorrect old classification.
+Fix the consumer that lost the required behavior. Avoid generic adapters or forcing the owner to return an incorrect old classification.
 
 ## OUTPUT
 
 Return `# Canonical Consumer Contract Review` with:
 - owner, declared result contract, and reviewed consumer paths;
 - historical and refined result for the same fact;
-- the exact consumer assumption and proven difference in behavior;
+- any consumer assumption and proven difference in behavior;
 - whether the difference is unauthorized or intentionally contract-driven;
-- smallest canonical-consumption correction, redundant code that can disappear;
-- paired consumer regressions and uncertainty controls;
+- smallest correction and focused checks for any demonstrated failure;
 - inspected and uninspected scope.
 
 End with one:

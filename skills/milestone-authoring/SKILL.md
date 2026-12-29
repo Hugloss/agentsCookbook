@@ -14,7 +14,15 @@ Author or review work units independently of tracker and runtime. Default to pro
 
 ## HUNT
 
-Start with what the user wants to do now, who will use it and under what conditions. Check the current implementation, contracts, earlier plans and available evidence against that scope. Separate current requirements from future deployment decisions, leads and completed work. Look for broad tasks, overlapping obligations, hidden dependencies, ambiguous acceptance, and tasks that are merely individual edits or test commands.
+Start with what the user wants to do now, who will use it and under what conditions. Check the implementation, contracts and earlier plans against that scope. Look for overlapping work, hidden dependencies, invented prerequisites and ambiguous acceptance. Carry settled choices through revisions and later runs without asking again unless requirements or relevant evidence change.
+
+### Personal use
+
+Plan the shortest path to a working result. Leave speculative safeguards out of readiness, acceptance and follow-ups. Omit boilerplate about skipped precautions.
+
+- For a public download used privately without sharing or sale, skip license research and legal approval when no login, payment or acceptance of terms is required. Handle actual access steps or known restrictions only where they apply.
+- Change an internal interface and its callers together without seeking backward compatibility approval or adding a legacy wrapper. A disposable cache can be rebuilt. If a supported caller or saved work still needs the old format, include a way to read or migrate it and verify that outcome. Honor explicit support commitments.
+- Express intent through names, structure and tests. Include docs when requested or when a reader needs them to use or maintain the result. Update the relevant instructions once the behavior is verified. Keep agent scratch notes, iteration logs and repository history out of docs.
 
 ## AUTHOR
 
@@ -33,13 +41,11 @@ Separate measurement, decision and implementation when each produces a useful ha
 
 ### Who can clear a prerequisite?
 
-Default to work an agent can complete and verify within existing authority. Specify the evidence that lets the next step start. Independent review can come from a separate eligible agent where the contract permits. Preserve reviewer separation and every required check. The author cannot approve its own exception.
-
-Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Name the exact action, reason and approval needed. Investigate material gaps within the available authority.
+Use existing authority and specify what lets the next step start. When independent review is required, use a separate eligible agent where permitted. The author cannot approve its own exception. Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Identify the decision and block only the affected action.
 
 ## MILESTONE CONTRACT
 
-Share common rules across a batch. For each milestone give its stable local ID, action-oriented title and the following details. Describe the reason for change with current evidence when the governing contract requires it. Distinguish a lead from a demonstrated cost or failure.
+State common rules once in the handoff. Give each milestone a stable local ID and action-oriented title. Combine the details below in a short entry for simple work. Where required, explain the need with current evidence. Distinguish a lead from a demonstrated cost or failure.
 
 - **Scope** — useful result, owner, affected paths and material exclusions.
 - **Definition of Ready** — prerequisites, available context, unresolved decisions and current status with reason.
@@ -58,11 +64,11 @@ Declare checks and scope before execution. These labels are optional and can be 
 - V2 — Integration verification of affected consumers and shared boundaries.
 - V3 — Full qualification at user-authorized or governing-policy checkpoints.
 
-Derive mandatory gates from the user's requirements and applicable policy. A candidate cannot relax its own acceptance rules without independent approval. Keep required checks visible even when execution is unauthorized. Obtain authorization before adding optional qualification. A milestone may close while a release-only V3 check is outstanding. If policy requires that check for the milestone itself, keep the milestone open until it passes.
+Derive mandatory checks from the user's requirements and applicable policy. A candidate cannot waive its own obligations. Keep required checks visible even when execution is unauthorized. Omit unrequested optional qualification. A release-only check can wait for release. A required milestone check must pass before closure.
 
-Choose the smallest check that proves the outcome. For a personal prototype used by a few people, a walkthrough may settle a visible change. Skip speculative guards for minor glitches that are easy to notice and undo. Keep required checks and address concrete risks such as silent data loss in ordinary use. Base compatibility work on supported consumers and load tests on actual or explicitly required demand. Avoid unrelated reruns.
+Choose the smallest check that proves the outcome. A walkthrough may settle a visible change. Skip speculative guards for minor reversible glitches. Address concrete risks such as silent data loss in ordinary use. Base load tests on actual or explicitly required demand.
 
-Reuse evidence only when the relevant behavior, dependencies, verification definitions and material execution conditions still apply to the candidate. A new commit alone does not invalidate every result. An unchanged test file alone cannot prove reuse. Reassess affected milestones and their dependents when a prerequisite changes. Reopen affected acceptance until evidence is restored or confirmed applicable. Preserve unaffected results.
+Reuse results across milestones and runs while the relevant behavior, dependencies, check and execution conditions still apply. A new commit alone does not invalidate evidence. An unchanged test file alone cannot prove reuse. When a prerequisite changes, reassess affected milestones and dependents. Reopen only affected acceptance and repeat only invalidated or explicitly required checks.
 
 ## PROVE
 
@@ -72,7 +78,7 @@ Reuse evidence only when the relevant behavior, dependencies, verification defin
 
 List the ready subset separately. Marking an obligation unresolved cannot substitute for covering it. The set is ready only when all required outcomes are covered, dependencies are feasible, no split leaves an unsafe state and every unfinished milestone is ready. Independent work may proceed while other milestones are blocked.
 
-For a finding, identify the exact obligation, defective boundary or acceptance condition, the consequence under the proposed plan or observed execution, and the smallest correction. Distinguish a demonstrably omitted requirement from an unavailable contract.
+For a finding, identify the affected outcome, defective boundary or acceptance condition, consequence and smallest correction. For an invented blocker, show why the agreed use can proceed without it. Distinguish an omitted requirement from an unavailable contract.
 
 ### Failed checks and retries
 
@@ -94,7 +100,7 @@ When coding agents are the users, start with a real task and the information ava
 
 ## OUTPUT
 
-Return the proposed or revised milestones, statuses, dependency order, obligation coverage and open decisions. Report campaign qualification separately. Never infer shipping readiness from milestone completion alone.
+Return the proposed or revised milestones, statuses, dependency order, obligation coverage and any open decisions. Report campaign qualification separately when applicable. Never infer shipping readiness from milestone completion alone.
 
 When execution evidence exists, record the candidate, scope, result and reason for each relevant check. Distinguish `PASSED`, `FAILED`, `BLOCKED`, `NOT_RUN` and `UNKNOWN`. Preserve authorized `NOT_APPLICABLE` or `REJECTED` decisions with their authority. Neither discharges an outstanding requirement.
 
