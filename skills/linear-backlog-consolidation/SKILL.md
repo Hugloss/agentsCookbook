@@ -45,6 +45,10 @@ Write for a coding agent opening the issue without the conversation. Lead with t
 
 Give each independently verifiable outcome its own checkbox. Keep checks and failure cases with the outcome they test. Link to maintained completion rules the reader can access. Keep task-specific evidence and material exclusions in the issue. Omit boilerplate about skipped precautions.
 
+Tie each test request to a realistic failure and what a user or caller would observe. Reuse existing coverage, including checks already run by a combined command. Drop acceptance criteria that merely count files, match guide wording or require links to past work. For example, verify that an oversized input is rejected and a valid one succeeds. Rewrapping the guide must leave that test green.
+
+Before proposing removal, check what the assertion protects. Retain real architectural boundaries and exact values required by supported consumers. Replace any lost coverage with a behavioral check. A wording-only assertion needs no replacement test or follow-up ticket.
+
 Check a parent plan against live issue states, merged work and remaining evidence. Lead with the next useful action.
 
 For native dependency links, identify the exact prerequisite each consumer needs. Keep the relationship in the tracker and explain the required input in the issue. Avoid maintaining a second blocker list in prose. Preserve explicit references when required or when native links are unavailable. A parent, a related issue or a preferred order alone does not establish a blocker.
