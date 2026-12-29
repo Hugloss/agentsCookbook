@@ -20,7 +20,7 @@ Start with what the user wants to do now, who will use it and under what conditi
 
 Plan the shortest path to a working result. Leave speculative safeguards out of readiness, acceptance and follow-ups. Omit boilerplate about skipped precautions.
 
-- For a public download used privately without sharing or sale, skip license research and legal approval when no login, payment or acceptance of terms is required. Handle actual access steps or known restrictions only where they apply.
+- For private learning and prototypes, defer reviews of future production, sharing or sales. Skip routine license research and legal approval for ordinary public downloads without a login, payment or terms prompt. Keep actual restrictions, privacy and required permissions scoped to the intended use.
 - Change an internal interface and its callers together without seeking backward compatibility approval or adding a legacy wrapper. A disposable cache can be rebuilt. If a supported caller or saved work still needs the old format, include a way to read or migrate it and verify that outcome. Honor explicit support commitments.
 - Express intent through names, structure and tests. Include docs when requested or when a reader needs them to use or maintain the result. Update the relevant instructions once the behavior is verified. Keep agent scratch notes, iteration logs and repository history out of docs.
 
@@ -45,7 +45,11 @@ Separate measurement, decision and implementation when each produces a useful ha
 
 Check prior decisions, available catalogs, configured inputs, existing evidence and authorized acquisition routes before asking. If necessary, request the smallest missing decision or safe reference once. Avoid asking for private contents. Reuse the answer while its scope holds.
 
-Use optional labels only for demonstrated needs. Choose `Needs human input` for a required decision or participant, `Needs local files` for unavailable files or datasets, `Needs source permission` for a specific use lacking required permission and `Needs external environment` for an unavailable host, device or service. Apply the condition only to the affected action. Reassess it when the input arrives.
+Use optional labels only for demonstrated needs. Choose `Needs human input` for a required decision or participant, `Needs local files` for unavailable files or datasets, `Needs source permission` for a specific use lacking required permission and `Needs external environment` for an unavailable host, device or service.
+
+Use `Waiting for event` when only a natural occurrence can supply an observation. Check existing runs before waiting for the next one. Use `Conditional` for optional work triggered by a decision or measurement. For example, measure startup now and change the timeout only if it causes a supported launch to fail. A justified deferral can settle the decision without implementing the change.
+
+Keep each condition on the action it affects. State when to revisit it and clear it when resolved. Derive readiness from the actual dependency. A label, failed check or pending CI run alone cannot block independent work.
 
 Preserve required independent review and use a separate eligible agent where permitted. The author cannot approve its own exception. Reserve human decisions for explicit requirements or sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend.
 

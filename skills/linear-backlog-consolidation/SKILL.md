@@ -25,7 +25,7 @@ Scope issues to the user's current goal, audience and workload. State settled ch
 
 ### Personal use
 
-- For a public download used privately without sharing or sale, skip license research and legal sign-off when no login, payment or acceptance of terms is required. Handle actual access steps or known restrictions only where they apply.
+- For private learning and prototypes, leave production, redistribution and commercial reviews until that use is proposed. Skip routine license research and legal sign-off for ordinary public downloads without a login, payment or terms prompt. Respect actual restrictions, required permissions and privacy boundaries for the intended use.
 - Update internal interfaces and their callers together without a backward compatibility ticket or sign-off. Skip legacy wrappers and migrations unless a supported consumer, saved data the user needs or an explicit commitment requires them. A disposable cache can be rebuilt.
 - Make intent clear in code and tests. Include docs only on request or for a specific reader need, such as correcting a setup command after verifying it. Keep agent notes, run logs and repository history out of docs.
 
@@ -59,14 +59,18 @@ Before asking, check the issue, prior decisions, linked work, catalogs, configur
 
 Separate implementation from qualification. An agent can build an importer and test it on fictional rows while actual accuracy measurement waits for reviewed examples. Keep the measurement open and unmeasured. Name the exact step waiting, what clears it and what can proceed now.
 
-When using Linear input labels, apply them to the smallest existing issue that owns the unmet need.
+On Linear or GitHub, use optional labels on the smallest existing issue that owns the need. Check the current evidence and existing labels first.
 
 - `Needs human input` — a requirement calls for a person’s decision or participation, or a sensitive action exceeds delegated authority. Preserve independent review and use an eligible agent where permitted.
 - `Needs local files` — a specific required file or dataset is missing from accessible sources after discovery.
 - `Needs source permission` — a concrete restriction or required permission prevents a particular use. An ordinary public download or an unexamined source alone is insufficient.
 - `Needs external environment` — a required host, device, service or runtime is unavailable for the check.
+- `Waiting for event` — an observation needs a naturally occurring event, such as a PR falling behind its base. Use existing evidence first. Name the event and the check to run when it occurs. Never manufacture activity to satisfy a quota.
+- `Conditional` — an optional change depends on a stated decision or measured trigger. State what activates it and what allows deferral. Continue the analysis that can settle it.
 
-Labels are filters. Preserve unrelated labels and workflow states. If a mixed issue is the narrowest owner, identify the affected criterion beside the next action and keep the rest actionable. Never propagate labels to parents, milestones or downstream tasks just because one issue waits. Scope native milestones through their linked issues. Use dependency links for actual ordering. An unrun check alone proves no missing input.
+Labels are filters. Preserve unrelated labels and workflow states. For mixed work, name the affected criterion and the next ready action. Never propagate labels to parents, milestones or downstream tasks just because one issue waits. Scope native milestones through their linked issues. Keep blocking links only for required inputs. Use related links for coordination and describe per-dataset or per-host conditions at the consumer.
+
+Use native CI results for failing checks. Compare shared failures with the base branch before assigning the same repair to several PRs. When linked work lands, replace stale starting instructions with the remaining checks. A failed or unrun check alone proves no missing input.
 
 Add or remove labels only as authorized. Verify each change on readback. Clear a label when its last demonstrated need is resolved or no longer applies. Access alone cannot prove the check passed.
 
