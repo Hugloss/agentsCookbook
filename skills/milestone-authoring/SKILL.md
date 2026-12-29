@@ -28,20 +28,26 @@ Plan the shortest path to a working result. Leave speculative safeguards out of 
 
 1. Map every agreed obligation and directly affected supported path to an outcome. Reuse adequate work units and flag uncovered or unresolved requirements. When milestones overlap, identify who owns the result and which consumers depend on it.
 2. Split where a useful outcome remains safe if later work never ships. Prefer a short implementation and verification cycle when feasible. Keep atomic changes together. Never defer a necessary correction or weaken acceptance to meet a time estimate.
-3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions in agreed work. Investigate missing or conflicting evidence only when it affects a current decision. Continue independent work.
+3. Identify the owner and genuine prerequisites. Separate a prerequisite only if it can be accepted independently. Order producers before consumers and check for cycles. Resolve omissions in agreed work. Investigate gaps only when they affect a current decision.
 4. Specify what a user or caller can do or distinguish after the change, including relevant failure cases. State material exclusions and leave routine implementation choices to the implementer.
 5. Identify which checks establish the milestone, which must be repeated after a correction and which qualify the overall campaign. Record the governing requirement for each mandatory checkpoint.
 6. Expand numbered ranges and compare each ID, meaning and acceptance check with the original obligations. A shared milestone may cover several IDs. Check for merged, missing, duplicated or shifted definitions even when totals match. Walk the next action for each ready milestone and check that each dependency can supply the result its consumer needs.
 
 ### What can start independently?
 
-For each proposed dependency, name the input or safety condition the consumer needs. If the predecessor slipped, what could still be done and verified correctly? A safety check against current behavior or a diagnosis on pinned inputs can often start before a redesign. Keep the agreed sequencing for changes that actually need the decision. Repeat affected checks when their subject changes.
+For each dependency, name the first action that needs the input. Continue independent discovery, implementation and testing. If one condition affects only a final measurement, keep the earlier work ready and show the measurement separately under the same ID. Block the whole milestone only if no useful safe step remains.
+
+For example, build the evaluator and test the split logic with fictional records. Measure real accuracy only on the required reviewed data. A reference catalog cannot supply missing labels, and a passing fixture cannot establish accuracy. Keep the real result unmeasured until verified.
 
 Separate measurement, decision and implementation when each produces a useful handoff. If an investigation determines the size of the fix, scope the investigation now and defer the estimate until its findings are available. Keep coupled changes together when partial delivery would break a guarantee.
 
 ### Who can clear a prerequisite?
 
-Use existing authority and specify what lets the next step start. When independent review is required, use a separate eligible agent where permitted. The author cannot approve its own exception. Reserve human decisions for explicit user or policy requirements and sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend. Identify the decision and block only the affected action.
+Check prior decisions, available catalogs, configured inputs, existing evidence and authorized acquisition routes before asking. If necessary, request the smallest missing decision or safe reference once. Avoid asking for private contents. Reuse the answer while its scope holds.
+
+Use optional labels only for demonstrated needs. Choose `Needs human input` for a required decision or participant, `Needs local files` for unavailable files or datasets, `Needs source permission` for a specific use lacking required permission and `Needs external environment` for an unavailable host, device or service. Apply the condition only to the affected action. Reassess it when the input arrives.
+
+Preserve required independent review and use a separate eligible agent where permitted. The author cannot approve its own exception. Reserve human decisions for explicit requirements or sensitive actions outside delegated authority, such as disclosing restricted data or committing unapproved spend.
 
 ## MILESTONE CONTRACT
 
@@ -73,7 +79,7 @@ Reuse results across milestones and runs while the relevant behavior, dependenci
 ## PROVE
 
 - `READY` — Prerequisites are satisfied and the implementer can identify the authorized next action and how to prove acceptance without guessing material behavior.
-- `BLOCKED` — A prerequisite, decision or authority is missing. Name what would unblock it. A planned prerequisite can make a sequence feasible while its consumer remains blocked.
+- `BLOCKED` — A required input, decision or authority is missing for the named action. Give the condition that clears it. Keep independent actions visible as `READY`.
 - `SATISFIED` — Applicable evidence proves the Definition of Done, even if no edits or new checks were needed.
 
 List the ready subset separately. Marking an obligation unresolved cannot substitute for covering it. The set is ready only when all required outcomes are covered, dependencies are feasible, no split leaves an unsafe state and every unfinished milestone is ready. Independent work may proceed while other milestones are blocked.

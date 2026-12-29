@@ -53,7 +53,22 @@ When auditing or changing links, compare directed issue pairs across the same sc
 
 Before publishing a draft and on readback after an authorized write, compare each source ID with its outcome and verification in the issue. Expand ranges. For example, if A1–A3 covers ownership, reuse and dependency direction, combining ownership and reuse must still leave all three checks identifiable by ID. Restore omissions from the agreed source without renumbering. Flag conflicts or unavailable definitions and specify the agent's next evidence check. Never invent a requirement to fill a gap.
 
-Write blockers as conditions an agent can check and clear. Preserve mandatory independent review and use eligible independent agents when allowed. Require a human only when the user or governing policy specifies one or a sensitive action exceeds delegated authority, such as deleting production data. State the reason and exact decision, and block only the dependent action.
+### Missing inputs
+
+Before asking, check the issue, prior decisions, linked work, catalogs, configured locations and available tools within existing authority. Reuse an adequate input or obtain it through an authorized route. If a gap remains, ask once for the smallest missing decision or safe reference. Keep private records, paths and credentials out of shared trackers.
+
+Separate implementation from qualification. An agent can build an importer and test it on fictional rows while actual accuracy measurement waits for reviewed examples. Keep the measurement open and unmeasured. Name the exact step waiting, what clears it and what can proceed now.
+
+When using Linear input labels, apply them to the smallest existing issue that owns the unmet need.
+
+- `Needs human input` — a requirement calls for a person’s decision or participation, or a sensitive action exceeds delegated authority. Preserve independent review and use an eligible agent where permitted.
+- `Needs local files` — a specific required file or dataset is missing from accessible sources after discovery.
+- `Needs source permission` — a concrete restriction or required permission prevents a particular use. An ordinary public download or an unexamined source alone is insufficient.
+- `Needs external environment` — a required host, device, service or runtime is unavailable for the check.
+
+Labels are filters. Preserve unrelated labels and workflow states. If a mixed issue is the narrowest owner, identify the affected criterion beside the next action and keep the rest actionable. Never propagate labels to parents, milestones or downstream tasks just because one issue waits. Scope native milestones through their linked issues. Use dependency links for actual ordering. An unrun check alone proves no missing input.
+
+Add or remove labels only as authorized. Verify each change on readback. Clear a label when its last demonstrated need is resolved or no longer applies. Access alone cannot prove the check passed.
 
 ### Reconciliation and transfer
 
