@@ -1,6 +1,6 @@
 ---
 name: known-good-contract-reconstruction
-description: Uses a verified known-good revision to recover behavioral contracts and design future-resilient fixes instead of restoring historical implementation details.
+description: Uses a verified historical revision to recover required behavior and design a focused regression fix.
 license: MIT
 ---
 
@@ -24,26 +24,26 @@ Use when a historical commit, tag, release, or fixture appears to behave correct
 
 1. **Pin the evidence.** Record repository, exact historical revision, current revision, affected entrypoints, dependencies, and relevant versions/environment. If the SHA cannot be verified, say so. Avoid claiming a baseline is working solely because it was labeled stable.
 2. **Reproduce and compare.** Run the same meaningful input through both revisions when feasible; capture observed results and failures. If execution is unavailable, distinguish static inference from reproduction. Identify the first relevant semantic or interface divergence, not merely the first changed line.
-3. **Reconstruct intent.** Derive the intended observable contract from documented requirements, public interfaces, consumers, tests, and historical behavior. Classify each historical property as guaranteed, accidental, obsolete, or unresolved. Check whether today's specification intentionally changed.
+3. **Reconstruct intent.** Start with the user's current requirements and settled decisions. Check supported callers, saved data, public interfaces and relevant tests. Classify each historical property as guaranteed, accidental, obsolete or unresolved. A working old revision alone creates no support obligation.
 4. **Locate the owner.** Identify the single component responsible for interpreting/normalizing incoming representations; separate external dependency contract, local boundary conversion, domain semantics, and downstream consumers. Do not move authority into a second competing adapter.
 5. **Design the correction.** Prefer one narrow, typed/canonical internal representation and explicit handling of each *documented or observed supported* external variant. Preserve semantic distinctions; fail clearly on invalid, ambiguous, or unsupported values. Do not guess future shapes or broadly catch all exceptions.
-6. **Validate behavior and resilience.** Add a focused regression for the original failure; paired tests for historical and current supported shapes yielding equal semantics; an invalid/unknown control that fails or stays unknown; and a downstream/entrypoint test proving the observable obligation. Where feasible test an actual integration with supported dependency versions.
+6. **Validate the repair.** Use the smallest check that exposes the failure and proves the required outcome at the affected entrypoint. Include invalid or ambiguous inputs when the distinction matters. Test old and new representations together only when both remain supported. Exercise real dependency versions where their behavior matters.
 7. **Inspect the change surface.** Confirm no duplicate interpretation, shadow owner, newly hidden fallback, unintended API break, or performance/cost regression. Compare actual behavior after the fix, not only unit tests of the adapter.
-8. **Report uncertainty.** State evidence not obtained, untested versions or representations, and any compatibility policy requiring maintainer decisions.
+8. **Report uncertainty.** Identify missing evidence that could change the conclusion. Revisit settled decisions only when requirements or relevant evidence change.
 
 ## DECISION RULES
 
-- If the old behavior contradicts a deliberate documented new contract, do **not** restore it; define an explicit migration or report `LEAVE ALONE`.
+- When an internal interface and all its callers change together, verify the result directly. Skip compatibility wrappers, approval requests and migration documents unless a current requirement calls for them.
+- A disposable cache can be rebuilt. If the user still needs saved work, verify it opens intact, directly or after migration. Honor any explicit support commitments.
 - If the two revisions differ because the underlying fact changed, do **not** force equal outputs.
 - If the public dependency contract only permits one type, do **not** add speculative alternatives merely for imagined future-proofing.
-- If multiple return shapes have the same meaning, adapt them at one rightful boundary and test semantic equivalence.
+- If multiple supported return shapes have the same meaning, adapt them at one rightful boundary and test semantic equivalence.
 - If supported variants have different meanings, represent that distinction explicitly rather than flattening them.
 - If a stable commit is unavailable or unverifiable, investigate current contracts; mark the historical comparison as unverified.
 
 ## DO NOT REPORT
 
-- Harmless representation changes handled by a documented interface.
-- Intended breaking changes with an explicit migration path.
+- Intentional changes that preserve all remaining obligations, even if the old representation disappears.
 - Differences caused by input, configuration, or environmental drift unless controlled for.
 - A supposed regression inferred solely from a source diff, passing old tests, or a commit message.
 - A reason to build generic normalization infrastructure without multiple real supported consumers or variants.
@@ -60,7 +60,7 @@ This skill owns **historical behavioral contract recovery and durable repair des
 
 ## PREFER
 
-Small contract-preserving change > broad compatibility framework. One interpretation boundary > distributed call-site patches. Real supported variation > speculative future variants. Typed explicit results > exception-text/string guessing. Focused counterfactual tests > snapshots of historical implementation.
+Restore only the behavior still required. Express it in code and focused tests at the responsible boundary. Keep revision history in the review. Update docs only for a concrete reader need or explicit request.
 
 ## OUTPUT
 
@@ -68,10 +68,10 @@ Return `# Known-Good Contract Reconstruction` with:
 
 - **Baseline:** historical/current revision, verification status, environment and evidence.
 - **Contract:** observable promises, evidence, intentional changes, uncertain assumptions.
-- **Divergence:** first semantic/interface break and its reachable consequence.
+- **Divergence:** first relevant difference and its observable effect, if any.
 - **Ownership:** external producer, canonical normalizer/owner, affected consumers.
-- **Correction:** smallest implementation, deleted workarounds, and why it survives proven supported variations.
-- **Proof matrix:** same-meaning old/current supported cases, invalid/ambiguous control, affected entrypoint, integration coverage and results.
+- **Correction:** smallest fix for any demonstrated regression and why it covers supported variants.
+- **Proof matrix:** applicable checks and results for the affected entrypoint and supported variants. Keep historical comparisons separate from current support.
 - **Limits:** unchecked versions, uninspected paths, unresolved decisions.
 
 End with exactly one:
@@ -81,4 +81,4 @@ End with exactly one:
 - `LEAVE ALONE` — the suspected regression is positively explained by intentional contract evolution or verified supported behavior; unresolved baseline or contract evidence belongs to `INSUFFICIENT EVIDENCE`.
 - `INSUFFICIENT EVIDENCE` — baseline, contract, or divergence not established.
 
-Do not claim tests passed unless they actually ran. If implementing, preserve the project's existing change/test workflow and add a focused regression for each reproduced defect.
+Report only observed test results. If implementing, follow the project's workflow and reuse or add a focused regression for each reproduced defect.

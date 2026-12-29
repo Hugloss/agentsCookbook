@@ -21,26 +21,31 @@ Default to read-only review. Change only the records and fields the user authori
 
 ## PROVE
 
-### Task scope
+Scope issues to the user's current goal, audience and workload. State settled choices once where they affect implementation. Reuse them across runs without asking again unless requirements or relevant evidence change. Flag superseded scope in existing records without silently changing them.
 
-First check which earlier requirements still apply to the user's current goal, audience and workload. Flag superseded scope without silently closing or rewriting existing records. A future deployment checklist does not automatically belong in a prototype backlog.
+### Personal use
 
-Map each current requirement to a task and a decisive check. Give each task one useful outcome that can close even if later improvements never ship. Aim for a few days where a safe boundary exists. Keep the milestone open until all required outcomes are verified.
+- For a public download used privately without sharing or sale, skip license research and legal sign-off when no login, payment or acceptance of terms is required. Handle actual access steps or known restrictions only where they apply.
+- Update internal interfaces and their callers together without a backward compatibility ticket or sign-off. Skip legacy wrappers and migrations unless a supported consumer, saved data the user needs or an explicit commitment requires them. A disposable cache can be rebuilt.
+- Make intent clear in code and tests. Include docs only on request or for a specific reader need, such as correcting a setup command after verifying it. Keep agent notes, run logs and repository history out of docs.
 
-- Give a substantial refactor or rewrite its own task when it can be delivered and verified separately. If the functional change requires it first, link it as a prerequisite and explain why. Keep changes together when separating them would break current behavior or an agreed compatibility commitment.
-- Before deferring a correction, identify which supported paths would still fail and which checks would lose coverage. If closing now requires hiding a failure, duplicating a decision that must stay consistent or weakening a required check, keep the correction in scope or mark it as blocking.
-- Honor requested fixes, including small ones. For additional guards, cite a current requirement, a reported problem or a concrete path to material harm in normal use. Skip guesses about future clients or load. If a possible glitch is minor, obvious and easy to undo, wait for a report before adding a ticket, acceptance criterion or blocker.
-- A review can end with no new tasks. Propose a separate follow-up only for a demonstrated need. Reuse an existing task where possible and create records only when authorized.
+### Task boundaries
 
-Keep Linear focused on independently closable current delivery gates. Link the relevant tasks, state the exit criteria and preserve explicit blockers. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
+Honor requested fixes, however small. Add guards only for a current requirement, a reported problem or a concrete risk of material harm in normal use. Leave hypothetical clients, future load and unreported minor reversible glitches out of tickets, acceptance criteria and follow-ups. A review can end with no new tasks.
+
+Map each requirement to a task and a decisive check. Reuse existing tasks. Give each task one useful outcome that can close even if later work never ships. Aim for a few days where a safe split exists. Separate a substantial refactor if independently deliverable and verifiable. Link it as a prerequisite if required first. Keep coupled changes together when splitting would break supported behavior.
+
+Before deferring a correction, identify remaining failures and lost coverage. Keep the correction in scope or blocking if closure would hide a failure, duplicate a decision that must stay consistent or weaken a required check.
+
+Keep Linear focused on current outcomes. Link tasks and preserve explicit blockers. Keep the milestone open until all required outcomes are verified. Private work can stay entirely in Linear. Group longer programs by project and leave later GitHub tasks discoverable without an open parent. Canceling a record cannot satisfy a prerequisite.
 
 ### Issue handoff
 
 Write for a coding agent opening the issue without the conversation. Lead with the requested outcome or observed problem. Separate observations from guesses. Give the shortest verified starting point, such as a failing example, a command or the definition behind a public entry point. Name the focused check and what it should show. If the owner is unknown, give the next question that would locate it.
 
-Give each independently verifiable outcome its own checkbox. Keep failure cases with the guarantee they test. Link to maintained completion rules the reader can access. Keep task-specific evidence and exclusions in the issue.
+Give each independently verifiable outcome its own checkbox. Keep checks and failure cases with the outcome they test. Link to maintained completion rules the reader can access. Keep task-specific evidence and material exclusions in the issue. Omit boilerplate about skipped precautions.
 
-When reviewing a parent plan, compare its opening directions with live issue states, merged work and remaining evidence. Replace stale starting points with the next useful action. Keep historical results separate.
+Check a parent plan against live issue states, merged work and remaining evidence. Lead with the next useful action.
 
 For native dependency links, identify the exact prerequisite each consumer needs. Keep the relationship in the tracker and explain the required input in the issue. Avoid maintaining a second blocker list in prose. Preserve explicit references when required or when native links are unavailable. A parent, a related issue or a preferred order alone does not establish a blocker.
 
@@ -64,7 +69,7 @@ Higher implementation cost alone is no reason to reject a quality improvement or
 
 ## PREFER
 
-Reduce repeated checks, handoffs and tracking overhead. Share a check across tasks when it proves each obligation on the applicable revision and environment. Avoid tickets for individual PR steps.
+Reuse checks across tasks and runs while they prove each obligation for the current behavior and environment. Avoid tickets for individual PR steps.
 
 For example, if both interactive and unattended installs must preserve settings, a prompt that protects only interactive users leaves the fix open. Verify both paths before closure. A broader loader rewrite can proceed separately if neither path depends on it.
 
@@ -72,7 +77,7 @@ Before adding a Linear gate, check existing gates, available capacity and whethe
 
 ## OUTPUT
 
-For each proposed task, give the outcome, observable exit criteria, verification, blockers and separate follow-ups. Explain any disputed split or dependency.
+For each proposed task, give the outcome, observable exit criteria and verification. Include only real blockers and demonstrated follow-ups. Explain any disputed split or dependency.
 
 For backlog reconciliation, report the scope, observed counts before and after, separate archive projections and any unknowns. Distinguish proposed, attempted and verified changes. For each acceptance unit give its source, disposition, owner, evidence, remaining blockers and readback where applicable. Respect the report audience.
 
