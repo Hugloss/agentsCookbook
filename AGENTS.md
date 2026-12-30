@@ -1,6 +1,6 @@
 # AGENTS.md — agentsCookbook
 
-> Repository-wide contributor and coding-agent instructions. This repository is a **PUBLIC, portable prompt/methodology library**, not a host runtime, sandbox, benchmark execution engine or private workspace. Read [README.md](README.md), [docs/architecture.md](docs/architecture.md), [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and the actual target skill before editing.
+> This **public, portable prompt library** owns the methods and their installation. For a skill edit, read the target skill, its catalog boundary and the [authoring contract](CONTRIBUTING.md#skill-contract). Use the [README](README.md) for user-facing behavior, [architecture](docs/architecture.md) for ownership changes and [security policy](SECURITY.md) for sensitive changes. Reuse context already checked for this task.
 
 ## Canonical mission and ownership
 
@@ -41,6 +41,8 @@
 10. **No fixed quota.** Do not require agents to invent defects, fill a minimum count, or run expensive duplicate reviews merely because a flow describes nine reviewers.
 
 Use [CONTRIBUTING.md](CONTRIBUTING.md) and `skill-contract-review` for the authoring contract. The recommended prompt structure is **INVARIANT → HUNT → PROVE → DO NOT REPORT → PREFER → OUTPUT** when that form fits the task.
+
+Test what a user or host depends on. Check actual bindings, permissions and behavior. Allow guides and prompt headings to be reworded freely unless a consumer parses them. Update the current instructions when the reader's next action changes. Keep progress reports in the issue or handoff.
 
 ## Reviewer authority and run-artifact security
 
