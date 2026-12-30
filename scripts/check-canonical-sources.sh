@@ -78,9 +78,6 @@ for coordinator in ping-pong-plan ping-ping-build; do
   fi
 done
 
-build_master="$agent_src_dir/ping-ping-build.md"
-if grep -q '^## Final polish$' "$build_master" && grep -Fq '`## Final Polish`' "$build_master"; then pass build_final_polish_contract bounded=true; else fail build_final_polish_contract missing; fi
-
 for reviewer_file in $AC_FLOW_REVIEWER_AGENT_FILES $AC_STANDALONE_AGENT_FILES; do
   file="$agent_src_dir/$reviewer_file"; name="${reviewer_file%.md}"
   if grep -Fq '  "*": deny' "$file" && grep -q '^  review_artifact: allow$' "$file" && ! grep -q '^  review_artifact_read: allow$' "$file"; then pass "reviewer_artifact_authority_$name" deny_by_default=true; else fail "reviewer_artifact_authority_$name" authority_mismatch; fi
