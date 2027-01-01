@@ -65,6 +65,14 @@ State common rules once in the handoff. Give each milestone a stable local ID an
 
 Before an investigation starts, define the question, evidence needed for either answer and next action for each outcome. A complete trial that misses its target can close the investigation with evidence. Record the next action and keep the unmet delivery criterion with its owner. Missing observations leave the decision unresolved. Never turn a delivery commitment into an experiment just because a result was unfavorable.
 
+### Large generated data
+
+When work generates a large file or many files that add up across runs, identify what needs to be retained. For bulk data to be versioned in the repository, **explicitly require Git LFS** in the milestone’s acceptance criteria. Name the data types and repository paths, estimate sizes per run and across retained versions, and check repository policy, access, storage quotas and download budgets before publishing. Use observed sizes or a representative sample when volume is uncertain.
+
+For example, track `runs/*/samples/*.parquet` in the repository's `.gitattributes` before adding the samples. Keep small fixtures, manifests and readable results, including failures, in ordinary Git. Exclude disposable caches. Verify that Git contains LFS pointers and a fresh checkout can fetch the actual data and match the original sizes and hashes.
+
+If policy, access or capacity prevents LFS use, identify the affected publication step and the decision needed. Continue independent work. Preserve required evidence. Never silently fall back to ordinary Git or assume permission to incur charges or rewrite history.
+
 ## VERIFICATION SCOPE
 
 Declare checks and scope before execution. These labels are optional and can be used independently.
