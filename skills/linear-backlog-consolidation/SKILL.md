@@ -45,6 +45,8 @@ Write for a coding agent opening the issue without the conversation. Lead with t
 
 Give each independently verifiable outcome its own checkbox. Keep checks and failure cases with the outcome they test. Link to maintained completion rules the reader can access. Keep task-specific evidence and material exclusions in the issue. Omit boilerplate about skipped precautions.
 
+For large generated files or collections to be versioned in the repository, state **which data must use Git LFS** in the owning issue, including after a split or transfer. Name the permitted paths, expected volume across versions and scoped `.gitattributes` rules. Keep small fixtures, manifests and results in ordinary Git. Require a check of repository policy, access, storage quotas and download budgets before publication. Verify committed pointers and fetch the actual files in a fresh checkout to compare sizes and hashes. If LFS is unavailable, flag the affected step and preserve the evidence pending a storage decision. A ticket alone cannot authorize spending or rewriting history.
+
 Tie each test request to a realistic failure and what a user or caller would observe. Reuse existing coverage, including checks already run by a combined command. Drop acceptance criteria that merely count files, match guide wording or require links to past work. For example, verify that an oversized input is rejected and a valid one succeeds. Rewrapping the guide must leave that test green.
 
 Before proposing removal, check what the assertion protects. Retain real architectural boundaries and exact values required by supported consumers. Replace any lost coverage with a behavioral check. A wording-only assertion needs no replacement test or follow-up ticket.
